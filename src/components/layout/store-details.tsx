@@ -60,7 +60,7 @@ export function StoreContact({
   );
 }
 
-export function StoreSocials({ settings }: { settings: StoreSettings }) {
+export function StoreSocials({ settings, onDark = false }: { settings: StoreSettings; onDark?: boolean }) {
   const wa = whatsappHref(settings.contactPhone);
   const links: {
     href: string;
@@ -85,7 +85,9 @@ export function StoreSocials({ settings }: { settings: StoreSettings }) {
 
   const tone: Record<string, string> = {
     Instagram: "border-[#E4405F]/40 text-[#E4405F] hover:bg-[#E4405F] hover:text-white",
-    TikTok: "border-espresso/20 text-espresso hover:bg-espresso hover:text-[#25F4EE]",
+    TikTok: onDark
+      ? "border-on-dark/40 text-on-dark hover:bg-on-dark hover:text-ground"
+      : "border-espresso/20 text-espresso hover:bg-espresso hover:text-[#25F4EE]",
     Snapchat: "border-[#FFFC00] bg-[#FFFC00] text-espresso hover:brightness-95",
     WhatsApp: "border-channel bg-channel text-white hover:bg-channel/90",
   };
