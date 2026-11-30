@@ -18,16 +18,34 @@ function HomeAnnouncement({ location, phone }: { location: string; phone: string
   );
 }
 
+const UNUSED_ANNOUNCEMENT = "EllzLuxe Fragranz · WhatsApp 0593634512";
+
+function customAnnouncement(value: string) {
+  const text = value.trim();
+  if (!text || text === UNUSED_ANNOUNCEMENT) return "";
+  return text;
+}
+
 export function PublicAnnouncement({
   location,
   phone,
   message,
+  announcement = "",
 }: {
   location: string;
   phone: string;
   message: string;
+  announcement?: string;
 }) {
   const pathname = usePathname();
-  if (pathname === "/") return <HomeAnnouncement location={location} phone={formatGhanaPhone(phone)} />;
-  return <AnnouncementBar message={message} />;
+  const custom = customAnnouncement(announcement);
+  if (pathname === "/") {
+    if (!custom) return <HomeAnnouncement location={location} phone={formatGhanaPhone(phone)} />;
+    return (
+      <div className="border-b border-espresso/10 bg-white text-espresso">
+        <p className="px-4 py-2 text-center text-[13px] leading-5">{custom}</p>
+      </div>
+    );
+  }
+  return <AnnouncementBar message={custom || message} />;
 }

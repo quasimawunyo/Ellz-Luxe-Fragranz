@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CatalogProduct } from "@/lib/catalog/types";
+import { previewCartLine } from "@/lib/cart/preview";
 import { isDiscounted, isNewProduct, primaryImage, shopVariants } from "@/lib/catalog/helpers";
 import { isSoldOut } from "@/lib/stock";
 import { buttonVariants } from "@/components/ui/button";
@@ -19,6 +20,16 @@ export function ProductCard({ product, saleRunning = false }: { product: Catalog
   const several = variants.length > 1;
   const soldOut = !variants.length || variants.every((item) => isSoldOut(item));
   const badge = soldOut ? "Sold out" : saleRunning && isDiscounted(product) ? "Sale" : saleRunning && isNewProduct(product) ? "New" : null;
+  const line = variant
+    ? previewCartLine({
+        variant,
+        productId: product.id,
+        productName: product.name,
+        productSlug: product.slug,
+        imageUrl: image?.url,
+        imageAlt: image?.alt,
+      })
+    : undefined;
 
   return (
     <article className="group">
@@ -59,7 +70,7 @@ export function ProductCard({ product, saleRunning = false }: { product: Catalog
               Add to cart
             </Link>
           ) : variant ? (
-            <QuickAdd variantId={variant.id} wide />
+            <QuickAdd variantId={variant.id} wide line={line} />
           ) : null}
         </div>
       </div>
@@ -89,7 +100,7 @@ export function ProductCard({ product, saleRunning = false }: { product: Catalog
             Add to cart
           </Link>
         ) : variant ? (
-          <QuickAdd variantId={variant.id} wide />
+          <QuickAdd variantId={variant.id} wide line={line} />
         ) : null}
       </div>
     </article>

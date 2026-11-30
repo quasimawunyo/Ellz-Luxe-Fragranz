@@ -8,10 +8,12 @@ export function AddToCartButton({
   label = "Add to cart",
   className,
   disabled,
+  added = false,
 }: {
   label?: string;
   className?: string;
   disabled?: boolean;
+  added?: boolean;
 }) {
   const { pending } = useFormStatus();
 
@@ -22,6 +24,8 @@ export function AddToCartButton({
           <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden />
           Adding…
         </>
+      ) : added ? (
+        "Added"
       ) : (
         label
       )}

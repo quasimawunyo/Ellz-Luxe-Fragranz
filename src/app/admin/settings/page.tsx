@@ -27,6 +27,7 @@ export default async function AdminSettingsPage() {
         <div>
           <Label htmlFor="announcement">Announcement</Label>
           <Input id="announcement" name="announcement" defaultValue={settings.announcement} />
+          <p className="mt-1 text-sm text-taupe">Leave empty to use the default text.</p>
         </div>
         <div>
           <Label htmlFor="contactEmail">Contact email</Label>
@@ -121,6 +122,7 @@ export default async function AdminSettingsPage() {
         <div>
           <Label htmlFor="heroSubline">Subline</Label>
           <Textarea id="heroSubline" name="heroSubline" defaultValue={settings.heroSubline} maxLength={220} />
+          <p className="mt-1 text-sm text-taupe">Leave empty to use the default text.</p>
         </div>
         <div>
           <Label htmlFor="heroPrimaryLabel">Shop button</Label>

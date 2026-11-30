@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CatalogProduct } from "@/lib/catalog/types";
+import { previewCartLine } from "@/lib/cart/preview";
 import { primaryImage, shopVariants } from "@/lib/catalog/helpers";
 import { isSoldOut } from "@/lib/stock";
 import { buttonVariants } from "@/components/ui/button";
@@ -43,7 +44,22 @@ function ShelfCard({ product }: { product: CatalogProduct }) {
         </Link>
       );
     }
-    if (variant) return <QuickAdd variantId={variant.id} wide />;
+    if (variant) {
+      return (
+        <QuickAdd
+          variantId={variant.id}
+          wide
+          line={previewCartLine({
+            variant,
+            productId: product.id,
+            productName: product.name,
+            productSlug: product.slug,
+            imageUrl: image?.url,
+            imageAlt: image?.alt,
+          })}
+        />
+      );
+    }
     return null;
   }
 

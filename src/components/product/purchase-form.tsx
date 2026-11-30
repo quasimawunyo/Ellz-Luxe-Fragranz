@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { addToCartAction } from "@/app/actions/cart";
+import { useAddToCart } from "@/components/cart/use-add-to-cart";
+import { previewCartLine } from "@/lib/cart/preview";
 import { AddToCartButton } from "@/components/product/add-to-cart-button";
 import { QuantitySelector } from "@/components/product/quantity-selector";
 import { Price } from "@/components/ui/price";
@@ -27,6 +28,8 @@ export function PurchaseForm({
   currencyCode = "GHS",
   deliveryPromise,
   shopPhone,
+  imageUrl,
+  imageAlt,
 }: {
   variants: ProductVariant[];
   selectedId: string;
@@ -36,14 +39,26 @@ export function PurchaseForm({
   currencyCode?: string;
   deliveryPromise?: string;
   shopPhone?: string;
+  imageUrl?: string | null;
+  imageAlt?: string | null;
 }) {
   const router = useRouter();
-  const [state, formAction] = useActionState(addToCartAction, null);
   const formRef = useRef<HTMLFormElement>(null);
   const [currentId, setCurrentId] = useState(selectedId);
   const selected = variants.find((variant) => variant.id === currentId) ?? variants[0];
   const soldOut = !selected || isSoldOut(selected);
   const max = selected ? maxPurchasable(selected) : 1;
+  const preview = selected
+    ? previewCartLine({
+        variant: selected,
+        productId,
+        productName,
+        productSlug,
+        imageUrl,
+        imageAlt,
+      })
+    : undefined;
+  const { state, action, added } = useAddToCart(preview);
   const quantityError = state?.fields?.quantity;
   const size = bottleSizeLabel(selected);
   const several = variants.length > 1;
@@ -60,7 +75,7 @@ export function PurchaseForm({
   }
 
   return (
-    <form ref={formRef} action={formAction} className="mt-8 space-y-5">
+    <form ref={formRef} action={action} className="mt-8 space-y-5">
       {several ? (
         <fieldset>
           <legend className="text-sm font-medium">Size</legend>
@@ -110,7 +125,7 @@ export function PurchaseForm({
         </p>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
-        {soldOut ? <WaitlistButton productId={productId} /> : <AddToCartButton className="w-full sm:w-auto" />}
+        {soldOut ? <WaitlistButton productId={productId} /> : <AddToCartButton added={added} className="w-full sm:w-auto" />}
         <LikeButton productId={productId} name={productName} />
       </div>
       {soldOut ? <p className="text-sm text-taupe">Out of stock. Join the restock list to be notified.</p> : null}

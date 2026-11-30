@@ -124,6 +124,8 @@ export default async function ProductPage({
             currencyCode={settings.currencyCode}
             deliveryPromise={settings.deliveryPromise}
             shopPhone={settings.contactPhone}
+            imageUrl={product.images[0]?.url}
+            imageAlt={product.images[0]?.alt}
           />
           {product.notes.top.length || product.notes.heart.length || product.notes.base.length ? (
             <dl className="mt-10 space-y-4 border-t border-espresso/10 pt-8 text-sm">

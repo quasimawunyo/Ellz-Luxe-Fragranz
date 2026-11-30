@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CartLive } from "@/components/cart/cart-live";
 import { PublicAnnouncement } from "@/components/layout/public-announcement";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
@@ -53,7 +54,12 @@ async function ChromeHeader() {
 
   return (
     <>
-      <PublicAnnouncement location={settings.location} phone={settings.contactPhone} message={settings.deliveryPromise} />
+      <PublicAnnouncement
+        location={settings.location}
+        phone={settings.contactPhone}
+        message={settings.deliveryPromise}
+        announcement={settings.announcement}
+      />
       <Header
         cartCount={cartCount}
         signedIn={signedIn}
@@ -93,10 +99,16 @@ async function ChromeExtras() {
 }
 
 export async function SiteShell({ children }: { children: React.ReactNode }) {
-  const cart = await resolveCart().catch(() => null);
+  const cart = await resolveCart().catch(() => ({
+    lines: [],
+    subtotalMinor: 0,
+    currencyCode: "GHS",
+    itemCount: 0,
+  }));
   return (
+    <CartLive initial={cart}>
     <SiteChrome
-      cartCount={cart?.itemCount ?? 0}
+      cartCount={cart.itemCount}
       header={
         <Suspense fallback={<Header cartCount={0} signedIn={false} ready={false} />}>
           <ChromeHeader />
@@ -110,5 +122,6 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
     >
       {children}
     </SiteChrome>
+    </CartLive>
   );
 }

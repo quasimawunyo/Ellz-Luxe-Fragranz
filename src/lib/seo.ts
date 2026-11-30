@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-const SHARE_IMAGE = "/images/story.jpg";
+const SHARE_IMAGE = "/images/og-share.jpg";
+const SHARE_ALT = "EllzLuxe Fragranz perfume bottles lined up at the boutique";
 
 export function pageMetadata(input: {
   title?: string;
@@ -10,6 +11,9 @@ export function pageMetadata(input: {
   index?: boolean;
 }): Metadata {
   const image = input.image ?? SHARE_IMAGE;
+  const images = input.image
+    ? [{ url: image, alt: "Perfume bottles at EllzLuxe Fragranz" }]
+    : [{ url: SHARE_IMAGE, width: 1200, height: 630, alt: SHARE_ALT }];
   const metadata: Metadata = {
     description: input.description,
     alternates: { canonical: input.path },
@@ -17,7 +21,11 @@ export function pageMetadata(input: {
       title: input.title ?? "EllzLuxe Fragranz",
       description: input.description,
       url: input.path,
-      images: [{ url: image, alt: "Perfume bottles at EllzLuxe Fragranz" }],
+      images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      images,
     },
   };
   if (input.title) metadata.title = input.title;

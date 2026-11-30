@@ -1,28 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
-import { addToCartAction } from "@/app/actions/cart";
+import { useAddToCart } from "@/components/cart/use-add-to-cart";
 import { AddToCartButton } from "@/components/product/add-to-cart-button";
+import type { ResolvedCartLine } from "@/lib/cart/types";
 
 export function QuickAdd({
   variantId,
   disabled,
   wide,
   label = "Add to cart",
+  line,
 }: {
   variantId: string;
   disabled?: boolean;
   wide?: boolean;
   label?: string;
+  line?: ResolvedCartLine;
 }) {
-  const [state, formAction] = useActionState(addToCartAction, null);
+  const { state, action, added } = useAddToCart(line);
 
   return (
-    <form action={formAction} className={wide ? "w-full" : undefined}>
+    <form action={action} className={wide ? "w-full" : undefined}>
       <input type="hidden" name="variantId" value={variantId} />
       <input type="hidden" name="quantity" value="1" />
-      <AddToCartButton label={label} disabled={disabled} className={wide ? "w-full rounded-full" : undefined} />
+      <AddToCartButton label={label} added={added} disabled={disabled} className={wide ? "w-full rounded-full" : undefined} />
       {state?.ok ? (
         <p role="status" className="mt-2 text-xs text-leaf">
           Added to cart. <Link href="/cart" className="underline">View cart</Link>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, Package, Search, ShoppingBag, User, X } from "lucide-react";
+import { useCartLive } from "@/components/cart/cart-live";
 import { SavedHeartLink } from "@/components/layout/saved-heart-link";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { BrandLogo } from "@/components/brand/logo";
@@ -75,6 +76,8 @@ export function Header({
   const headerRef = useRef<HTMLElement>(null);
   const router = useRouter();
   const pathname = usePathname();
+  const liveCart = useCartLive();
+  const count = liveCart?.cart.itemCount ?? cartCount;
   const [seenPath, setSeenPath] = useState(pathname);
   if (pathname !== seenPath) {
     setSeenPath(pathname);
@@ -191,11 +194,11 @@ export function Header({
               <span className="hidden size-11 lg:inline-block" aria-hidden />
             )}
             <SavedHeartLink className="hidden size-11 place-items-center hover:text-champagne lg:grid" />
-            <Link href="/cart" className="relative grid size-11 shrink-0 place-items-center" aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}>
+            <Link href="/cart" className="relative grid size-11 shrink-0 place-items-center" aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}>
               <ShoppingBag className="size-[18px]" strokeWidth={1.75} aria-hidden />
-              {ready && cartCount > 0 ? (
+              {ready && count > 0 ? (
                 <span className="absolute right-0 top-0 grid size-4 place-items-center rounded-full bg-leaf text-[9px] font-medium text-snow">
-                  {cartCount}
+                  {count}
                 </span>
               ) : null}
             </Link>
@@ -305,7 +308,7 @@ export function Header({
           ) : null}
         </nav>
       ) : null}
-      {ready ? <MobileNav cartCount={cartCount} signedIn={signedIn} /> : null}
+      {ready ? <MobileNav cartCount={count} signedIn={signedIn} /> : null}
     </>
   );
 }
