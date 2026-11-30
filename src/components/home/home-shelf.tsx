@@ -34,8 +34,21 @@ function ShelfCard({ product }: { product: CatalogProduct }) {
   const onSale = variant != null && variant.compareAtMinor != null && variant.compareAtMinor > variant.priceMinor;
   const href = `/product/${product.slug}`;
 
+  function cartAction() {
+    if (soldOut) return <WaitlistButton productId={product.id} wide className="min-h-11" />;
+    if (several) {
+      return (
+        <Link href={href} className={cn(buttonVariants({ variant: "shop" }), "w-full")}>
+          Add to cart
+        </Link>
+      );
+    }
+    if (variant) return <QuickAdd variantId={variant.id} wide />;
+    return null;
+  }
+
   return (
-    <article className="flex h-full flex-col">
+    <article className="group flex h-full flex-col">
       <div className="relative">
         <Link href={href} prefetch className="block">
           <div className="relative aspect-square overflow-hidden rounded-2xl bg-espresso/5">
@@ -60,6 +73,9 @@ function ShelfCard({ product }: { product: CatalogProduct }) {
           name={product.name}
           className="absolute right-1.5 top-1.5 size-11 rounded-full bg-white/90 text-espresso hover:bg-white"
         />
+        <div className="absolute inset-x-3 bottom-3 hidden opacity-0 transition group-hover:opacity-100 lg:block">
+          {cartAction()}
+        </div>
       </div>
       <div className="mt-3 flex flex-1 flex-col">
         <Link href={href} prefetch className="block">
@@ -78,17 +94,7 @@ function ShelfCard({ product }: { product: CatalogProduct }) {
             <span className="mt-2 block min-h-6" />
           )}
         </Link>
-        <div className="mt-auto pt-3">
-          {soldOut ? (
-            <WaitlistButton productId={product.id} wide className="min-h-11" />
-          ) : several ? (
-            <Link href={href} className={cn(buttonVariants({ variant: "shop", size: "default" }), "w-full")}>
-              Choose size
-            </Link>
-          ) : variant ? (
-            <QuickAdd variantId={variant.id} wide />
-          ) : null}
-        </div>
+        <div className="mt-auto pt-3 lg:hidden">{cartAction()}</div>
       </div>
     </article>
   );
