@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { FlashSales, picturesForFlashSales } from "@/components/home/flash-sales";
-import { HomeCollections, HomeHero, HomeHouses } from "@/components/home/home-hero";
+import { HomeCollections, HomeHero, HomeTrust } from "@/components/home/home-hero";
 import { NewsletterBand } from "@/components/home/newsletter-band";
 import { HomeShelf } from "@/components/home/home-shelf";
 import { primaryImage, takeUniqueBottles } from "@/lib/catalog/helpers";
@@ -71,7 +71,7 @@ export default async function HomePage() {
         })()}
         featured={featured[0] ?? null}
       />
-      <HomeHouses products={published} />
+      <HomeTrust location={settings.location} phone={settings.contactPhone} />
       <HomeCollections collections={collections} products={published} />
 
       <section className="overflow-x-hidden bg-white px-4 py-12" aria-label="New arrivals">
