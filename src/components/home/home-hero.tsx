@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { featuredBottleOffer, heroHeadlineParts, trustStrip } from "@/lib/home-hero";
+import { featuredBottleOffer, heroHeadlineParts, trustStrip, visibleHeadline } from "@/lib/home-hero";
 import { primaryImage, shopVariants } from "@/lib/catalog/helpers";
 import type { CatalogCollection, CatalogProduct } from "@/lib/catalog/types";
 import { formatMoney } from "@/lib/money";
@@ -42,11 +42,19 @@ export function HomeHero({
             {eyebrow}
           </p>
         ) : null}
-        <h1 className={`hero-rise order-2 font-serif text-[2.5rem] font-medium leading-[1.05] [animation-delay:80ms] md:text-[2.75rem] lg:text-[clamp(2.5rem,4vw,4.25rem)] ${placed}`}>
-          {title.before}
-          {title.gold ? <span className="italic text-gold">{title.gold}</span> : null}
-          {title.after}
-        </h1>
+        <div className={`@container hero-rise order-2 [animation-delay:80ms] ${placed}`}>
+          <h1 className="font-serif font-medium leading-[1.12] text-[clamp(2.25rem,10.5cqw,4.5rem)] lg:text-[clamp(2.25rem,13.8cqw,4.5rem)]">
+            {title.gold ? (
+              <>
+                <span className="block whitespace-nowrap">{title.before}</span>
+                <span className="block whitespace-nowrap italic text-gold">{title.gold}</span>
+                {title.after.trim() ? <span className="block whitespace-nowrap">{title.after}</span> : null}
+              </>
+            ) : (
+              visibleHeadline(headline)
+            )}
+          </h1>
+        </div>
         <div className="hero-photo relative order-3 lg:order-none lg:col-start-2 lg:row-span-6 lg:row-start-1">
           <div className="rounded-[28px] border border-gold/40 p-2.5">
             <div className="relative aspect-[3/2] overflow-hidden rounded-[22px] bg-ground-deep">
@@ -58,32 +66,13 @@ export function HomeHero({
                 sizes="(min-width: 768px) 42vw, 100vw"
                 className="object-cover"
               />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-24 bg-gradient-to-t from-ground-deep/55 to-transparent lg:block" aria-hidden />
-              {featured && offer ? (
-                <div className="absolute bottom-4 right-4 hidden w-full max-w-[min(240px,calc(100%-16rem))] rounded-2xl border border-gold/50 bg-ground-deep/80 p-3 backdrop-blur-md lg:block">
-                  <p className="text-[11px] uppercase tracking-[0.18em] text-gold">Featured</p>
-                  <p className="mt-1 truncate font-serif text-base leading-tight">{featured.name}</p>
-                  <p className="truncate text-sm text-muted-dark">{featured.brand}</p>
-                  <p className="mt-1 text-sm">From {formatMoney(offer.priceMinor)}</p>
-                  {offer.left != null ? <p className="text-sm text-gold">Only {offer.left} left</p> : null}
-                  <Link href={`/product/${featured.slug}`} className="mt-1 inline-flex min-h-11 items-center text-[12px] uppercase tracking-[0.16em] text-gold">
-                    View bottle
-                  </Link>
-                </div>
-              ) : null}
-              <Link
-                href="/new"
-                className="hero-lift absolute bottom-4 left-4 hidden min-h-11 items-center rounded-full border border-gold/60 bg-ground px-5 text-[12px] uppercase tracking-[0.16em] text-on-dark lg:inline-flex"
-              >
-                Shop new arrivals
-              </Link>
             </div>
           </div>
           {featured && offer ? (
             <Link
               href={`/product/${featured.slug}`}
               data-featured-strip
-              className="mt-3 flex h-16 items-center gap-3 rounded-2xl border border-gold/40 bg-ground-deep px-4 lg:hidden"
+              className="mt-3 flex h-16 items-center gap-3 rounded-2xl border border-gold/40 bg-ground-deep px-4"
             >
               <span className="min-w-0 flex-1 truncate font-serif text-on-dark">{featured.name}</span>
               <span className="shrink-0 text-sm text-muted-dark">From {formatMoney(offer.priceMinor)}</span>
@@ -92,22 +81,30 @@ export function HomeHero({
           ) : null}
         </div>
         <p className={`hero-rise order-4 max-w-[60ch] text-base leading-7 text-muted-dark [animation-delay:160ms] md:text-lg ${placed}`}>{subline}</p>
-        <div className={`hero-rise order-5 flex flex-col gap-3 [animation-delay:240ms] sm:flex-row lg:pr-0 max-lg:pr-16 ${placed}`}>
-          <Link
-            href="/shop"
-            className="hero-lift inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-gold px-7 text-sm font-medium text-ground sm:w-auto"
-          >
-            {primaryLabel}
-            <span aria-hidden>→</span>
-          </Link>
-          {whatsappHref ? (
-            <a
-              href={whatsappHref}
-              className="hero-lift inline-flex min-h-[52px] w-full items-center justify-center rounded-full border border-gold px-7 text-sm text-on-dark sm:w-auto"
+        <div className={`hero-rise order-5 [animation-delay:240ms] ${placed}`}>
+          <div className="flex flex-col gap-3 sm:flex-row max-lg:pr-16">
+            <Link
+              href="/shop"
+              className="hero-lift inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-gold px-7 text-sm font-medium text-ground sm:w-auto"
             >
-              {secondaryLabel}
-            </a>
-          ) : null}
+              {primaryLabel}
+              <span aria-hidden>→</span>
+            </Link>
+            {whatsappHref ? (
+              <a
+                href={whatsappHref}
+                className="hero-lift inline-flex min-h-[52px] w-full items-center justify-center rounded-full border border-gold px-7 text-sm text-on-dark sm:w-auto"
+              >
+                {secondaryLabel}
+              </a>
+            ) : null}
+          </div>
+          <Link
+            href="/new"
+            className="hero-lift mt-3 hidden min-h-11 items-center rounded-full border border-gold/60 bg-ground px-5 text-[12px] uppercase tracking-[0.16em] text-on-dark lg:inline-flex"
+          >
+            Shop new arrivals
+          </Link>
         </div>
         {brands.length ? (
           <div className={`hero-rise order-6 border-t border-gold/30 pt-5 [animation-delay:320ms] ${placed}`}>
