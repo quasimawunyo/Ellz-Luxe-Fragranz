@@ -377,7 +377,7 @@ export const DEMO_SETTINGS: StoreSettings = {
   scentFamilies: [...SCENT_FAMILIES],
   brandOfTheMonth: "",
   heroEyebrow: "Perfume boutique, Pantang",
-  heroHeadline: "your scent. *your signature.*",
+  heroHeadline: "Your scent. *Your signature.*",
   heroSubline: "",
   heroPrimaryLabel: "Shop all perfumes",
   heroSecondaryLabel: "Order on WhatsApp",

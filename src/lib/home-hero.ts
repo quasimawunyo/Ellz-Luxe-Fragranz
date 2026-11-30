@@ -5,7 +5,7 @@ import { lowStockThreshold } from "@/lib/stock";
 
 export const HERO_DEFAULTS = {
   eyebrow: "Perfume boutique, Pantang",
-  headline: "your scent. *your signature.*",
+  headline: "Your scent. *Your signature.*",
   primaryLabel: "Shop all perfumes",
   secondaryLabel: "Order on WhatsApp",
   imageUrl: "/images/hero-lineup.jpg",

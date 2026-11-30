@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { heroFieldProblem, heroHeadlineParts, heroSubline, visibleHeadline } from "@/lib/home-hero";
+import { HERO_DEFAULTS, heroFieldProblem, heroHeadlineParts, heroSubline, visibleHeadline } from "@/lib/home-hero";
 
 describe("homepage hero copy", () => {
+  it("starts each sentence with a capital", () => {
+    expect(HERO_DEFAULTS.headline).toBe("Your scent. *Your signature.*");
+  });
+
   it("puts the phrase inside asterisks in gold", () => {
     expect(heroHeadlineParts("your scent. *your signature.*")).toEqual({
       before: "your scent. ",

@@ -5,7 +5,7 @@ import { FlashSales, picturesForFlashSales } from "@/components/home/flash-sales
 import { HomeCollections, HomeHero, HomeTrust } from "@/components/home/home-hero";
 import { NewsletterBand } from "@/components/home/newsletter-band";
 import { ProductCard, ProductGrid } from "@/components/product/product-card";
-import { primaryImage, stockedCollections, takeUniqueBottles, unusedPicture } from "@/lib/catalog/helpers";
+import { primaryImage, takeUniqueBottles } from "@/lib/catalog/helpers";
 import { getCollections, getDiscountedProducts, getFeaturedProducts, getNewArrivals, getPublishedProducts, getStoreSettings } from "@/lib/catalog/queries";
 import { env } from "@/lib/env";
 import { HERO_DEFAULTS, heroSubline, topVisibleBrands } from "@/lib/home-hero";
@@ -30,9 +30,6 @@ export default async function HomePage() {
     approvedShopRating(),
     headers().then((value) => value.get("x-nonce") ?? undefined),
   ]);
-  const categoryOrder = ["col-women", "col-men", "col-unisex", "col-gifts"];
-  const stockedIds = new Set(stockedCollections(collections, published).map((collection) => collection.id));
-  const shopBy = categoryOrder.flatMap((id) => collections.filter((collection) => collection.id === id && stockedIds.has(collection.id)));
   const telephone = ghanaWaDigits(settings.contactPhone);
   const localBusiness = {
     "@context": "https://schema.org",
@@ -54,18 +51,6 @@ export default async function HomePage() {
   const arrivalCards = takeUniqueBottles(arrivals, seenIds, seenPictures, pictureOf, 8);
   const bestCards = takeUniqueBottles(featured, seenIds, seenPictures, pictureOf);
   const flash = takeUniqueBottles(picturesForFlashSales(discounted, discounted.length), seenIds, seenPictures, pictureOf);
-  const categoryCovers = shopBy.map((collection) => ({
-    collection,
-    imageUrl: unusedPicture(
-      [
-        collection.imageUrl,
-        ...published
-          .filter((product) => product.collectionIds.includes(collection.id))
-          .map((product) => primaryImage(product)?.url),
-      ],
-      seenPictures,
-    ),
-  }));
 
   return (
     <>
@@ -104,35 +89,6 @@ export default async function HomePage() {
               ))}
             </div>
           ) : null}
-        </div>
-      </section>
-
-      <section className="bg-ivory px-4 py-12">
-        <div className="mx-auto max-w-7xl">
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="font-serif text-3xl">Shop by category</h2>
-            <Link href="/collections" className="inline-flex min-h-11 shrink-0 items-center text-sm text-taupe hover:text-espresso">
-              All categories
-            </Link>
-          </div>
-          <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {categoryCovers.map(({ collection, imageUrl }) => (
-              <Link key={collection.id} href={`/collections/${collection.slug}`} prefetch className="min-w-0">
-                <div className="relative aspect-[4/5] overflow-hidden bg-espresso/5">
-                  {imageUrl ? (
-                    <Image
-                      src={imageUrl}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 25vw, 50vw"
-                      className="object-cover"
-                    />
-                  ) : null}
-                </div>
-                <span className="mt-3 block font-serif text-lg leading-tight">{collection.name.replace(" fragrances", "")}</span>
-              </Link>
-            ))}
-          </div>
         </div>
       </section>
 

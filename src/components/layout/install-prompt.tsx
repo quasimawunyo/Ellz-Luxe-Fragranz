@@ -13,7 +13,7 @@ const STARTED_KEY = "elf-install-started";
 const MIN_VIEWS = 3;
 const MIN_ON_SITE_MS = 30_000;
 const LATER_MS = 14 * 24 * 60 * 60 * 1000;
-const BLOCKED = ["/cart", "/checkout", "/login", "/signup", "/track"];
+const BLOCKED = ["/", "/cart", "/checkout", "/login", "/signup", "/track"];
 
 function readStore(key: string) {
   try {
@@ -180,6 +180,13 @@ export function InstallPrompt({ cartCount = 0 }: { cartCount?: number }) {
     cartCount < 1 &&
     !blockedPath(pathname) &&
     surface !== "none";
+
+  useEffect(() => {
+    if (!open) return;
+    document.body.classList.add("install-sheet-open");
+    return () => document.body.classList.remove("install-sheet-open");
+  }, [open]);
+
   if (!open) return null;
 
   const instructions =

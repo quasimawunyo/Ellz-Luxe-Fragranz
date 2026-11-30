@@ -109,7 +109,7 @@ export default async function AdminSettingsPage() {
           <p className="mt-1 text-sm text-taupe">Admin note: leave this blank until you name the brand. The shop will not choose one.</p>
         </div>
         <h2 className="pt-4 text-lg font-semibold">Homepage hero</h2>
-        <p className="text-sm text-taupe">Wrap the gold phrase in asterisks, for example your scent. *your signature.* Leave the subline empty to name the brands with the most bottles.</p>
+        <p className="text-sm text-taupe">Wrap the gold phrase in asterisks, for example Your scent. *Your signature.* Leave the subline empty to name the brands with the most bottles.</p>
         <div>
           <Label htmlFor="heroEyebrow">Eyebrow</Label>
           <Input id="heroEyebrow" name="heroEyebrow" defaultValue={settings.heroEyebrow} maxLength={80} />
