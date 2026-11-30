@@ -137,9 +137,9 @@ export function HomeHero({
 
 export function HomeTrust({ location, phone }: { location: string; phone: string }) {
   const items = [
-    { title: "Authentic bottles", detail: "See and smell them in person" },
-    location ? { title: "Free pickup", detail: location } : null,
-    { title: "Delivery across Ghana", detail: "Fee quoted on WhatsApp" },
+    { title: "Authentic bottles", detail: "From direct official distributors" },
+    location ? { title: "Location", detail: location } : null,
+    { title: "Fast delivery", detail: "Within 48 hours in Accra and 1 to 3 days across Ghana" },
     phone ? { title: "Order on WhatsApp", detail: formatGhanaPhone(phone) } : null,
   ].filter((item): item is { title: string; detail: string } => Boolean(item));
   return (
