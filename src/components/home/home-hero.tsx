@@ -35,7 +35,7 @@ export function HomeHero({
   const placed = "lg:order-none lg:col-start-1";
   return (
     <section className="bg-ground text-on-dark">
-      <div className="mx-auto grid max-w-7xl gap-4 px-4 pb-16 pt-5 lg:grid-cols-2 lg:items-center lg:gap-x-16 lg:gap-y-5 lg:pb-32 lg:pt-14">
+      <div className="mx-auto grid max-w-7xl gap-4 px-4 pb-8 pt-6 md:pb-10 md:pt-8 lg:grid-cols-2 lg:items-center lg:gap-x-16 lg:gap-y-5 lg:pb-8 lg:pt-10">
         {eyebrow ? (
           <p className={`hero-rise order-1 flex items-center gap-3 text-[12px] uppercase tracking-[0.22em] text-gold ${placed}`}>
             <span className="h-px w-8 bg-gold" aria-hidden />
