@@ -142,6 +142,45 @@ body.install-sheet-open [data-chat="whatsapp"] {
   pointer-events: none;
 }
 
+.home-shelf {
+  display: flex;
+  gap: 20px;
+  margin-top: 2rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.home-shelf::-webkit-scrollbar {
+  display: none;
+}
+
+.home-shelf > * {
+  flex: 0 0 auto;
+  width: 44%;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .home-shelf > * {
+    width: 38%;
+  }
+}
+
+@media (min-width: 1200px) {
+  .home-shelf {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .home-shelf > * {
+    width: auto;
+    min-width: 0;
+  }
+}
+
 .hero-lift:hover {
   transform: translateY(-2px);
   filter: brightness(1.08);

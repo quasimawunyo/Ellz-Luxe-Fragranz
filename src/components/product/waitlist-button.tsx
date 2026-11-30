@@ -7,7 +7,7 @@ import { FormGuard } from "@/components/forms/form-guard";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export function WaitlistButton({ productId, wide }: { productId: string; wide?: boolean }) {
+export function WaitlistButton({ productId, wide, className }: { productId: string; wide?: boolean; className?: string }) {
   const { isWaiting, addWaiting } = useSavedLists();
   const waiting = isWaiting(productId);
   const [open, setOpen] = useState(false);
@@ -23,7 +23,7 @@ export function WaitlistButton({ productId, wide }: { productId: string; wide?: 
 
   if (!open) {
     return (
-      <button type="button" className={cn(buttonVariants({ variant: "shop", size: "sm" }), wide && "w-full")} onClick={() => setOpen(true)}>
+      <button type="button" className={cn(buttonVariants({ variant: "shop", size: "sm" }), wide && "w-full", className)} onClick={() => setOpen(true)}>
         Notify me
       </button>
     );

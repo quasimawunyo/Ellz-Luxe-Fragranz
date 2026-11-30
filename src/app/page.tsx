@@ -4,9 +4,9 @@ import { headers } from "next/headers";
 import { FlashSales, picturesForFlashSales } from "@/components/home/flash-sales";
 import { HomeCollections, HomeHero, HomeTrust } from "@/components/home/home-hero";
 import { NewsletterBand } from "@/components/home/newsletter-band";
-import { ProductCard, ProductGrid } from "@/components/product/product-card";
+import { HomeShelf } from "@/components/home/home-shelf";
 import { primaryImage, takeUniqueBottles } from "@/lib/catalog/helpers";
-import { getCollections, getDiscountedProducts, getFeaturedProducts, getNewArrivals, getPublishedProducts, getStoreSettings } from "@/lib/catalog/queries";
+import { getCollections, getDiscountedProducts, getFeaturedProducts, getPublishedProducts, getStoreSettings } from "@/lib/catalog/queries";
 import { env } from "@/lib/env";
 import { HERO_DEFAULTS, heroSubline, topVisibleBrands } from "@/lib/home-hero";
 import { pageMetadata } from "@/lib/seo";
@@ -20,10 +20,9 @@ export const metadata = pageMetadata({
 });
 
 export default async function HomePage() {
-  const [featured, discounted, arrivals, collections, settings, published, rating, nonce] = await Promise.all([
+  const [featured, discounted, collections, settings, published, rating, nonce] = await Promise.all([
     getFeaturedProducts(),
     getDiscountedProducts(),
-    getNewArrivals(),
     getCollections(),
     getStoreSettings(),
     getPublishedProducts(),
@@ -47,9 +46,10 @@ export default async function HomePage() {
   };
   const seenIds = new Set<string>();
   const seenPictures = new Set<string>();
-  const pictureOf = (product: (typeof arrivals)[number]) => primaryImage(product)?.url;
-  const arrivalCards = takeUniqueBottles(arrivals, seenIds, seenPictures, pictureOf, 8);
-  const bestCards = takeUniqueBottles(featured, seenIds, seenPictures, pictureOf);
+  const pictureOf = (product: (typeof published)[number]) => primaryImage(product)?.url;
+  const newest = [...published].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const arrivalCards = takeUniqueBottles(newest, seenIds, seenPictures, pictureOf, 5);
+  const bestCards = takeUniqueBottles(featured, seenIds, seenPictures, pictureOf, 5);
   const flash = takeUniqueBottles(picturesForFlashSales(discounted, discounted.length), seenIds, seenPictures, pictureOf);
 
   return (
@@ -74,30 +74,27 @@ export default async function HomePage() {
       <HomeTrust location={settings.location} phone={settings.contactPhone} />
       <HomeCollections collections={collections} products={published} />
 
-      <section className="bg-white px-4 py-12" aria-label="New arrivals">
-        <div className="mx-auto max-w-7xl">
+      <section className="overflow-x-hidden bg-white px-4 py-12" aria-label="New arrivals">
+        <div className="mx-auto min-w-0 max-w-7xl">
           <div className="flex items-end justify-between gap-4">
             <h2 className="font-serif text-3xl">New arrivals</h2>
             <Link href="/new" className="inline-flex min-h-11 shrink-0 items-center text-sm text-taupe hover:text-espresso">
               View all
             </Link>
           </div>
-          {arrivalCards.length ? (
-            <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
-              {arrivalCards.map((product) => (
-                <ProductCard key={product.id} product={product} saleRunning={discounted.length > 0} />
-              ))}
-            </div>
-          ) : null}
+          <HomeShelf products={arrivalCards} />
         </div>
       </section>
 
-      <section className="bg-white px-4 py-14">
-        <div className="mx-auto max-w-7xl">
-          <h2 className="font-serif text-3xl">Best sellers</h2>
-          <div className="mt-10">
-            <ProductGrid products={bestCards} viewAllHref="/shop" saleRunning={discounted.length > 0} className="grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:gap-y-12" />
+      <section className="overflow-x-hidden bg-white px-4 py-14" aria-label="Best sellers">
+        <div className="mx-auto min-w-0 max-w-7xl">
+          <div className="flex items-end justify-between gap-4">
+            <h2 className="font-serif text-3xl">Best sellers</h2>
+            <Link href="/shop" className="inline-flex min-h-11 shrink-0 items-center text-sm text-taupe hover:text-espresso">
+              View all
+            </Link>
           </div>
+          <HomeShelf products={bestCards} />
         </div>
       </section>
 
