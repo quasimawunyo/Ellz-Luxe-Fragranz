@@ -1,5 +1,5 @@
 export const DELIVERY_PROMISE =
-  "Pickup is free at Ells Luxe Annex. Delivery across Ghana: within 48 hours in Accra and 1 to 3 days across Ghana.";
+  "Pickup is free at Ells Luxe Annex. Delivery is within 48 hours in Accra, and 1 to 3 working days across Ghana.";
 
 export const AUTHENTICITY_NOTE =
   "Most of our bottles come from these houses: Afnan Perfumes, Amaran, Armaf, Fragrance World, French Avenue, Giorgio Armani, Khadlaj Perfumes, L'Affair, Lattafa, Maison Alhambra, Parfum de Mirage, and Versace. You can visit Ells Luxe Annex, Pantang, and see the bottle.";

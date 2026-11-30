@@ -7,7 +7,7 @@ export const HOME_DESCRIPTION =
 
 export const PAGE_DESCRIPTIONS = {
   home: HOME_DESCRIPTION,
-  shop: "Browse all perfumes at EllzLuxe Fragranz. Filter by brand, collection and price. Free pickup in Pantang, delivery across Ghana in 24 to 72 hours.",
+  shop: "Browse all perfumes at EllzLuxe Fragranz. Filter by brand, collection and price. Free pickup in Pantang. Delivery within 48 hours in Accra, and 1 to 3 working days across Ghana.",
   new: "New arrivals at EllzLuxe Fragranz: the latest perfumes added to the shop. Free pickup in Pantang, delivery across Ghana.",
   collections:
     "Shop perfumes by collection: floral, fresh and citrus, men's, oud and oriental, unisex, women's, and woody and amber.",
