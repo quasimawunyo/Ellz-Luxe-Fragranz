@@ -2,19 +2,24 @@ import { deleteCategoryAction, saveCategoryAction } from "@/app/actions/admin";
 import { ActionForm } from "@/components/forms/form-status";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
+import { categoryCountText, categoryProductCounts } from "@/lib/catalog/helpers";
 import { getAllProductsForAdmin, getCategories } from "@/lib/catalog/queries";
 
 export const metadata = { title: "Categories · Shop desk" };
 
 export default async function CategoriesPage() {
   const [categories, products] = await Promise.all([getCategories(), getAllProductsForAdmin()]);
-  const counts = new Map<string, number>();
-  for (const product of products) counts.set(product.categoryId, (counts.get(product.categoryId) ?? 0) + 1);
+  const counts = categoryProductCounts(products);
 
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="font-serif text-4xl">Categories</h1>
       <p className="mt-2 text-sm text-taupe">A category with no bottles on the shop stays out of the menus.</p>
+      {counts.sharedPublished > 0 ? (
+        <p className="mt-2 text-sm text-taupe">
+          {counts.sharedPublished} {counts.sharedPublished === 1 ? "product is" : "products are"} in more than one category, so the counts below include {counts.sharedPublished === 1 ? "it" : "them"} more than once.
+        </p>
+      ) : null}
       <ActionForm action={saveCategoryAction} className="mt-6 grid gap-3 rounded-[1.25rem] border border-espresso/10 bg-white p-5 sm:grid-cols-2">
         <div>
           <Label htmlFor="new-name">Name</Label>
@@ -30,10 +35,11 @@ export default async function CategoriesPage() {
       </ActionForm>
       <ul className="mt-6 space-y-4">
         {categories.map((category) => {
-          const count = counts.get(category.id) ?? 0;
+          const onShop = counts.onShop.get(category.id) ?? 0;
+          const hidden = counts.hidden.get(category.id) ?? 0;
           return (
             <li key={category.id} className="rounded-[1.25rem] border border-espresso/10 bg-white p-5">
-              <p className="text-sm text-taupe">{count} {count === 1 ? "product" : "products"}</p>
+              <p className="text-sm text-taupe">{categoryCountText(onShop, hidden)}</p>
               <ActionForm action={saveCategoryAction} className="mt-3 grid gap-3 sm:grid-cols-2">
                 <input type="hidden" name="id" value={category.id} />
                 <div>

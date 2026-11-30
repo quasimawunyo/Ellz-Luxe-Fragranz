@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { discountedVariantOffers, filterProducts, homepageNewArrivals, isDiscounted, isNewProduct, publicDescription, shelfDescription, stockedCategories, stockedCollections, takeUniqueBottles, unusedPicture } from "@/lib/catalog/helpers";
+import { categoryCountText, categoryDeleteError, categoryProductCounts, discountedVariantOffers, filterProducts, homepageNewArrivals, isDiscounted, isNewProduct, publicDescription, shelfDescription, stockedCategories, stockedCollections, takeUniqueBottles, unusedPicture } from "@/lib/catalog/helpers";
 import { DEMO_PRODUCTS } from "@/lib/catalog/seed";
 
 describe("catalog filters", () => {
@@ -74,6 +74,30 @@ describe("catalog filters", () => {
     };
     expect(isDiscounted(discounted)).toBe(true);
     expect(discountedVariantOffers(discounted).map((variant) => variant.priceMinor)).toEqual([40000]);
+  });
+
+  it("counts each published product once and keeps drafts hidden", () => {
+    const products = [
+      { id: "yara", categoryId: "edp", status: "published" },
+      { id: "yara", categoryId: "edp", status: "published" },
+      { id: "asad", categoryId: "edp", status: "draft" },
+      { id: "set", categoryId: "gifts", status: "draft" },
+      { id: "shared", categoryId: "edp", status: "published" },
+      { id: "shared", categoryId: "gifts", status: "published" },
+    ];
+    const counts = categoryProductCounts(products);
+    expect(counts.onShop.get("edp")).toBe(2);
+    expect(counts.hidden.get("edp")).toBe(1);
+    expect(counts.onShop.get("gifts") ?? 0).toBe(1);
+    expect(counts.hidden.get("gifts")).toBe(1);
+    expect(counts.sharedPublished).toBe(1);
+    expect(categoryCountText(9, 0)).toBe("9 products");
+    expect(categoryCountText(1, 0)).toBe("1 product");
+    expect(categoryCountText(9, 2)).toBe("9 on the shop, 2 hidden");
+    expect(categoryDeleteError(16, 125)).toBe(
+      "This category has 16 on the shop, 125 hidden. Move or archive its products first.",
+    );
+    expect(categoryDeleteError(0, 0)).toBeNull();
   });
 
   it("keeps each bottle and each picture once", () => {

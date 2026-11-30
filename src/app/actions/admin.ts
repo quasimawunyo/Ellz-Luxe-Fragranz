@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured } from "@/lib/env";
+import { categoryDeleteError, categoryProductCounts } from "@/lib/catalog/helpers";
 import { productInputSchema } from "@/lib/validations";
 import { parseSizeRows } from "@/lib/catalog/save-sizes";
 import { recordStaffActivity } from "@/lib/admin/activity";
@@ -55,8 +56,13 @@ export async function deleteCategoryAction(_prev: { error?: string; ok?: boolean
   await requireAdmin();
   const admin = needDb();
   const id = String(formData.get("id") ?? "");
-  const { count } = await admin.from("products").select("id", { count: "exact", head: true }).eq("category_id", id);
-  if ((count ?? 0) > 0) return { error: "Move or archive its products first." };
+  const { data: held, error: heldError } = await admin.from("products").select("id, status, category_id").eq("category_id", id);
+  if (heldError) return { error: "The category could not be deleted." };
+  const heldCounts = categoryProductCounts(
+    (held ?? []).map((row) => ({ id: String(row.id), categoryId: String(row.category_id ?? id), status: String(row.status ?? "") })),
+  );
+  const blocked = categoryDeleteError(heldCounts.onShop.get(id) ?? 0, heldCounts.hidden.get(id) ?? 0);
+  if (blocked) return { error: blocked };
   const { error } = await admin.from("categories").delete().eq("id", id);
   if (error) return { error: "The category could not be deleted." };
   updateTag("storefront");

@@ -75,6 +75,41 @@ export function stockedCollections<T extends { id: string }>(
   return collections.filter((collection) => stocked.has(collection.id));
 }
 
+export function categoryProductCounts(products: { id: string; categoryId: string; status: string }[]) {
+  const seen = new Set<string>();
+  const onShop = new Map<string, Set<string>>();
+  const hidden = new Map<string, Set<string>>();
+  for (const product of products) {
+    if (!product.id || !product.categoryId) continue;
+    const placement = `${product.categoryId}\0${product.id}`;
+    if (seen.has(placement)) continue;
+    seen.add(placement);
+    const bucket = product.status === "published" ? onShop : hidden;
+    const ids = bucket.get(product.categoryId) ?? new Set<string>();
+    ids.add(product.id);
+    bucket.set(product.categoryId, ids);
+  }
+  const sizes = (groups: Map<string, Set<string>>) => new Map([...groups].map(([id, ids]) => [id, ids.size]));
+  const publishedPlacements = [...onShop.values()].reduce((sum, ids) => sum + ids.size, 0);
+  const distinctPublished = new Set([...onShop.values()].flatMap((ids) => [...ids])).size;
+  return {
+    onShop: sizes(onShop),
+    hidden: sizes(hidden),
+    sharedPublished: publishedPlacements - distinctPublished,
+  };
+}
+
+export function categoryCountText(onShop: number, hidden: number) {
+  if (hidden > 0) return `${onShop} on the shop, ${hidden} hidden`;
+  return `${onShop} ${onShop === 1 ? "product" : "products"}`;
+}
+
+export function categoryDeleteError(onShop: number, hidden: number) {
+  const total = onShop + hidden;
+  if (total === 0) return null;
+  return `This category has ${categoryCountText(onShop, hidden)}. Move or archive its products first.`;
+}
+
 export function stockedCategories<T extends { id: string }>(
   categories: T[],
   products: Pick<Product, "categoryId" | "status">[],

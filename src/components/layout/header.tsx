@@ -169,7 +169,7 @@ export function Header({
               className={`hidden size-11 items-center justify-center whitespace-nowrap lg:inline-flex min-[1180px]:h-auto min-[1180px]:w-auto min-[1180px]:min-h-11 min-[1180px]:px-2 min-[1180px]:text-[12px] min-[1180px]:uppercase min-[1180px]:tracking-[0.14em] min-[1280px]:text-[13.5px] min-[1280px]:tracking-[0.16em] ${navCurrent(pathname, "/track") ? "text-gold-ink" : "text-taupe hover:text-espresso"}`}
             >
               <Package className="size-[18px] min-[1180px]:hidden" strokeWidth={1.75} aria-hidden />
-              <span className="sr-only min-[1180px]:static min-[1180px]:m-0 min-[1180px]:h-auto min-[1180px]:w-auto min-[1180px]:overflow-visible min-[1180px]:p-0 min-[1180px]:[clip:auto]">Track order</span>
+              <span className="sr-only min-[1180px]:static min-[1180px]:m-0 min-[1180px]:h-auto min-[1180px]:w-auto min-[1180px]:overflow-visible min-[1180px]:p-0 min-[1180px]:[clip:auto] min-[1180px]:[clip-path:none]">Track order</span>
             </Link>
             <button
               type="button"
