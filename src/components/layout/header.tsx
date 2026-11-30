@@ -137,8 +137,8 @@ export function Header({
           </button>
           <BrandLogo
             className="justify-self-center lg:col-start-1 lg:justify-self-start"
-            imageClassName="h-12 w-auto lg:h-16"
-            size={176}
+            imageClassName="h-16 w-auto lg:h-20"
+            size={240}
             priority
           />
           <nav className="hidden min-w-0 items-center justify-center gap-x-4 lg:flex xl:gap-x-6" aria-label="Main navigation">
