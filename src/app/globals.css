@@ -137,6 +137,11 @@ body.install-sheet-open [data-chat="whatsapp"] {
   display: none;
 }
 
+[data-chat="whatsapp"][data-behind="strip"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .hero-lift:hover {
   transform: translateY(-2px);
   filter: brightness(1.08);

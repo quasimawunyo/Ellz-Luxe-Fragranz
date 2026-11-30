@@ -1,7 +1,28 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { whatsappHref } from "@/lib/whatsapp";
 
 export function WhatsAppButton({ phone }: { phone: string }) {
   const href = whatsappHref(phone, "Hello, I have a question about EllzLuxe Fragranz.");
+  const [behindStrip, setBehindStrip] = useState(false);
+  useEffect(() => {
+    const strip = document.querySelector("[data-featured-strip]");
+    const narrow = window.matchMedia("(max-width: 1023px)");
+    if (!strip) return;
+    let visible = false;
+    const apply = () => setBehindStrip(narrow.matches && visible);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      apply();
+    });
+    observer.observe(strip);
+    narrow.addEventListener("change", apply);
+    return () => {
+      observer.disconnect();
+      narrow.removeEventListener("change", apply);
+    };
+  }, []);
   if (!href) return null;
 
   return (
@@ -10,7 +31,10 @@ export function WhatsAppButton({ phone }: { phone: string }) {
       target="_blank"
       rel="noreferrer"
       aria-label="Chat on WhatsApp"
+      aria-hidden={behindStrip || undefined}
+      tabIndex={behindStrip ? -1 : undefined}
       data-chat="whatsapp"
+      data-behind={behindStrip ? "strip" : undefined}
       className="fixed bottom-[4.75rem] right-4 z-40 grid size-14 place-items-center rounded-full bg-channel text-white shadow-[0_8px_24px_rgba(37,211,102,0.45)] transition-transform hover:scale-105 lg:bottom-6 lg:right-6"
     >
       <svg viewBox="0 0 24 24" aria-hidden className="size-7 fill-current">

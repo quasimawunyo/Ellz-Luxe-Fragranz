@@ -84,6 +84,7 @@ export function HomeHero({
           {featured && offer ? (
             <Link
               href={`/product/${featured.slug}`}
+              data-featured-strip
               className="mt-3 flex h-16 items-center gap-3 rounded-2xl border border-gold/40 bg-ground-deep px-4 lg:hidden"
             >
               <span className="min-w-0 flex-1 truncate font-serif text-on-dark">{featured.name}</span>
