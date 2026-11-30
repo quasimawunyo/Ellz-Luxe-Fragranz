@@ -11,6 +11,10 @@ import { LikeButton } from "@/components/product/like-button";
 import { WaitlistButton } from "@/components/product/waitlist-button";
 import type { ProductVariant } from "@/lib/catalog/types";
 import { bottleSizeLabel } from "@/lib/catalog/helpers";
+import { deliveryQuoteMessage } from "@/lib/shop-copy";
+import { whatsappHref } from "@/lib/whatsapp";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
 import { isSoldOut, maxPurchasable, storefrontStockLabel } from "@/lib/stock";
 
@@ -21,6 +25,8 @@ export function PurchaseForm({
   productSlug,
   productName,
   currencyCode = "GHS",
+  deliveryPromise,
+  shopPhone,
 }: {
   variants: ProductVariant[];
   selectedId: string;
@@ -28,6 +34,8 @@ export function PurchaseForm({
   productSlug: string;
   productName: string;
   currencyCode?: string;
+  deliveryPromise?: string;
+  shopPhone?: string;
 }) {
   const router = useRouter();
   const [state, formAction] = useActionState(addToCartAction, null);
@@ -116,6 +124,28 @@ export function PurchaseForm({
           {state.error}
         </p>
       ) : null}
+      {deliveryPromise ? <p className="text-sm leading-6 text-taupe">{deliveryPromise}</p> : null}
+      {shopPhone && selected ? (
+        <QuoteLink
+          phone={shopPhone}
+          message={deliveryQuoteMessage([{ name: productName, sizeMl: selected.sizeMl }])}
+        />
+      ) : null}
+      <p className="text-sm">
+        <Link href="/authenticity" className="underline underline-offset-4">
+          Authentic bottles. How we promise it.
+        </Link>
+      </p>
     </form>
+  );
+}
+
+function QuoteLink({ phone, message }: { phone: string; message: string }) {
+  const href = whatsappHref(phone, message);
+  if (!href) return null;
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: "whatsapp" }), "inline-flex px-5")}>
+      Get a delivery quote on WhatsApp
+    </a>
   );
 }

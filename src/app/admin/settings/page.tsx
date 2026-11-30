@@ -73,7 +73,12 @@ export default async function AdminSettingsPage() {
           <Textarea id="aboutStory" name="aboutStory" defaultValue={settings.aboutStory} />
         </div>
         <div>
-          <Label htmlFor="shippingNote">Shipping note (shown on product pages)</Label>
+          <Label htmlFor="deliveryPromise">Delivery line</Label>
+          <Textarea id="deliveryPromise" name="deliveryPromise" defaultValue={settings.deliveryPromise} />
+          <p className="mt-1 text-sm text-taupe">Shown in the header, on the bottle, in the cart, at checkout, and on Shipping.</p>
+        </div>
+        <div>
+          <Label htmlFor="shippingNote">Shipping note</Label>
           <Textarea id="shippingNote" name="shippingNote" defaultValue={settings.shippingNote} />
         </div>
         <div>
@@ -87,6 +92,21 @@ export default async function AdminSettingsPage() {
         <div>
           <Label htmlFor="termsNote">Terms</Label>
           <Textarea id="termsNote" name="termsNote" defaultValue={settings.termsNote} />
+        </div>
+        <div>
+          <Label htmlFor="authenticityNote">Authenticity page</Label>
+          <Textarea id="authenticityNote" name="authenticityNote" defaultValue={settings.authenticityNote} />
+          <p className="mt-1 text-sm text-taupe">Admin note: this is the public page. Do not write official distributor unless you have written that yourself.</p>
+        </div>
+        <div>
+          <Label htmlFor="scentFamilies">Scent families</Label>
+          <Textarea id="scentFamilies" name="scentFamilies" defaultValue={settings.scentFamilies.join("\n")} />
+          <p className="mt-1 text-sm text-taupe">One family per line. These are the choices on a bottle.</p>
+        </div>
+        <div>
+          <Label htmlFor="brandOfTheMonth">Brand of the month</Label>
+          <Input id="brandOfTheMonth" name="brandOfTheMonth" defaultValue={settings.brandOfTheMonth} />
+          <p className="mt-1 text-sm text-taupe">Admin note: leave this blank until you name the brand. The shop will not choose one.</p>
         </div>
         <h2 className="pt-4 text-lg font-semibold">Delivery</h2>
         <p className="text-sm text-taupe">

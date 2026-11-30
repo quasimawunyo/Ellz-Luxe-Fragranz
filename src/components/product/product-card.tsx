@@ -3,31 +3,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CatalogProduct } from "@/lib/catalog/types";
-import { isDiscounted, isNewProduct, lowestPrice, primaryImage, shopVariants } from "@/lib/catalog/helpers";
+import { isDiscounted, isNewProduct, primaryImage, shopVariants } from "@/lib/catalog/helpers";
 import { isSoldOut } from "@/lib/stock";
 import { buttonVariants } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
-import { formatMoney } from "@/lib/money";
 import { QuickAdd } from "@/components/product/quick-add";
 import { LikeButton } from "@/components/product/like-button";
 import { WaitlistButton } from "@/components/product/waitlist-button";
 import { cn } from "@/lib/utils";
 
-export function ProductCard({ product }: { product: CatalogProduct }) {
+export function ProductCard({ product, saleRunning = false }: { product: CatalogProduct; saleRunning?: boolean }) {
   const image = primaryImage(product);
   const variants = shopVariants(product);
-  const variant = variants.find((item) => !isSoldOut(item)) ?? variants[0];
+  const variant = [...variants].sort((a, b) => a.priceMinor - b.priceMinor)[0];
   const several = variants.length > 1;
-  const soldOut = !variant || isSoldOut(variant);
-  const badge = soldOut
-    ? "Sold out"
-    : isDiscounted(product)
-      ? "Sale"
-      : isNewProduct(product)
-        ? "New"
-        : product.isDemonstration
-          ? "Tester"
-          : null;
+  const soldOut = !variants.length || variants.every((item) => isSoldOut(item));
+  const badge = soldOut ? "Sold out" : saleRunning && isDiscounted(product) ? "Sale" : saleRunning && isNewProduct(product) ? "New" : null;
 
   return (
     <article className="group">
@@ -76,18 +67,19 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
       <h3 className="mt-1 font-serif text-lg leading-snug sm:text-xl">
         <Link href={`/product/${product.slug}`} prefetch>{product.name}</Link>
       </h3>
-      {product.isDemonstration && badge !== "Tester" ? (
-        <p className="mt-1 text-xs text-taupe">Tester</p>
-      ) : null}
-      {several ? (
-        <p className="mt-3 text-xl font-semibold tracking-tight text-leaf sm:text-[1.75rem]">From {formatMoney(lowestPrice(product))}</p>
-      ) : variant ? (
-        <Price
-          amountMinor={variant.priceMinor}
-          compareAtMinor={variant.compareAtMinor}
-          showSave
-          className="mt-3 text-xl font-semibold tracking-tight text-leaf sm:text-[1.75rem]"
-        />
+      {product.isDemonstration ? <p className="mt-1 text-xs text-taupe">Tester</p> : null}
+      {variant ? (
+        <div className="mt-3">
+          {variant.sizeMl ? <p className="text-sm text-taupe">{variant.sizeMl} ml{several ? " and other sizes" : ""}</p> : null}
+          <Price
+            amountMinor={variant.priceMinor}
+            compareAtMinor={variant.compareAtMinor}
+            className="text-xl font-semibold tracking-tight text-leaf sm:text-[1.75rem]"
+          />
+          {product.reviewCount ? (
+            <p className="mt-1 text-sm text-taupe">★ {product.reviewAverage?.toFixed(1)} ({product.reviewCount})</p>
+          ) : null}
+        </div>
       ) : null}
       <div className="mt-3 lg:hidden">
         {soldOut ? (
@@ -108,10 +100,12 @@ export function ProductGrid({
   products,
   className,
   viewAllHref,
+  saleRunning = false,
 }: {
   products: CatalogProduct[];
   className?: string;
   viewAllHref?: string;
+  saleRunning?: boolean;
 }) {
   return (
     <div
@@ -122,7 +116,7 @@ export function ProductGrid({
       )}
     >
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+        <ProductCard key={product.id} product={product} saleRunning={saleRunning} />
       ))}
       {viewAllHref ? (
         <Link

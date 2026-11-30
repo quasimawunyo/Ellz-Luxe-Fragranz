@@ -86,7 +86,14 @@ export async function saveSettingsAction(_prev: { error?: string; ok?: boolean; 
     ["returns_note", formData.get("returnsNote")],
     ["privacy_note", formData.get("privacyNote")],
     ["terms_note", formData.get("termsNote")],
+    ["delivery_promise", formData.get("deliveryPromise")],
+    ["authenticity_note", formData.get("authenticityNote")],
+    ["brand_of_the_month", formData.get("brandOfTheMonth")],
   ] as const;
+  const scentFamilies = String(formData.get("scentFamilies") ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
   for (const [key, value] of entries) {
     await admin.from("store_settings").upsert({ key, value: String(value ?? "") });
   }
@@ -114,6 +121,7 @@ export async function saveSettingsAction(_prev: { error?: string; ok?: boolean; 
       description: String(formData.get("deliveryPickupNote") ?? "").trim() || "Collect your order at Ells Luxe Annex.",
     },
   ];
+  await admin.from("store_settings").upsert({ key: "scent_families", value: scentFamilies });
   await admin.from("store_settings").upsert({ key: "delivery_methods", value: deliveryMethods });
   const hidden = new Set(["contact_phone", "momo_number", "momo_merchant_id", "bank_account"]);
   const changed = entries
@@ -136,6 +144,7 @@ export async function saveSettingsAction(_prev: { error?: string; ok?: boolean; 
   revalidatePath("/legal/terms");
   revalidatePath("/legal/shipping");
   revalidatePath("/legal/returns");
+  revalidatePath("/authenticity");
   revalidatePath("/admin/settings");
   return { ok: true as const, message: "Settings saved." };
 }
@@ -164,6 +173,7 @@ export async function saveProductAction(_prev: { error?: string; ok?: boolean; m
     topNotes: String(formData.get("topNotes") ?? ""),
     heartNotes: String(formData.get("heartNotes") ?? ""),
     baseNotes: String(formData.get("baseNotes") ?? ""),
+    audience: String(formData.get("audience") ?? "") || undefined,
     isDemonstration: formData.get("isDemonstration") === "on",
     imageUrl: String(formData.get("imageUrl") ?? "").trim() || undefined,
     imageAlt: String(formData.get("imageAlt") ?? "").trim() || undefined,
@@ -191,6 +201,8 @@ export async function saveProductAction(_prev: { error?: string; ok?: boolean; m
     top_notes: parsed.data.topNotes?.split(",").map((n) => n.trim()).filter(Boolean) ?? [],
     heart_notes: parsed.data.heartNotes?.split(",").map((n) => n.trim()).filter(Boolean) ?? [],
     base_notes: parsed.data.baseNotes?.split(",").map((n) => n.trim()).filter(Boolean) ?? [],
+    audience: parsed.data.audience ?? null,
+    scent_families: formData.getAll("scentFamilies").map((value) => String(value)).filter((value) => /^[a-z0-9-]+$/.test(value)),
   });
   if (error) return { error: error.message };
 

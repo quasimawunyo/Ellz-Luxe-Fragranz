@@ -26,6 +26,8 @@ export default async function ShopPage({
         filters={result.filters}
         collections={result.collections}
         categories={result.categories}
+        facets={result.facets}
+        saleRunning={result.saleRunning}
       />
     </div>
   );

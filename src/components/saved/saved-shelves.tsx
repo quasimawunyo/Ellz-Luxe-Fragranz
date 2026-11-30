@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui/states";
 import { useSavedLists } from "@/lib/saved/use-saved-lists";
 import type { CatalogProduct } from "@/lib/catalog/types";
 
-export function SavedShelves({ products }: { products: CatalogProduct[] }) {
+export function SavedShelves({ products, saleRunning = false }: { products: CatalogProduct[]; saleRunning?: boolean }) {
   const { likes, waiting } = useSavedLists();
   const liked = products.filter((product) => likes.includes(product.id));
   const restock = products.filter((product) => waiting.includes(product.id));
@@ -18,7 +18,7 @@ export function SavedShelves({ products }: { products: CatalogProduct[] }) {
         <p className="mt-2 text-sm text-taupe">Bottles you marked with the heart.</p>
         <div className="mt-8">
           {liked.length ? (
-            <ProductGrid products={liked} />
+            <ProductGrid products={liked} saleRunning={saleRunning} />
           ) : (
             <EmptyState title="No liked bottles yet">
               <p>
@@ -33,7 +33,7 @@ export function SavedShelves({ products }: { products: CatalogProduct[] }) {
         <p className="mt-2 text-sm text-taupe">We will email you when these return. This is not a paid hold.</p>
         <div className="mt-8">
           {restock.length ? (
-            <ProductGrid products={restock} />
+            <ProductGrid products={restock} saleRunning={saleRunning} />
           ) : (
             <EmptyState title="Nothing on the restock list">
               <p>When a bottle is out of stock, choose Notify me.</p>

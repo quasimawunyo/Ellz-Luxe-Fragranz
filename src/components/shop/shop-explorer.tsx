@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ProductGrid } from "@/components/product/product-card";
 import { ShopFilters } from "@/components/shop/filters";
 import { EmptyState } from "@/components/ui/states";
-import { PAGE_SIZE, searchHaystack } from "@/lib/catalog/helpers";
+import { PAGE_SIZE, searchHaystack, type ShopFacet } from "@/lib/catalog/helpers";
 import type { CatalogCategory, CatalogCollection, CatalogProduct } from "@/lib/catalog/types";
 import type { ShopFilters as ShopFilterValues } from "@/lib/validations";
 
@@ -14,11 +14,15 @@ export function ShopExplorer({
   filters,
   collections,
   categories,
+  facets,
+  saleRunning,
 }: {
   products: CatalogProduct[];
   filters: ShopFilterValues;
   collections: CatalogCollection[];
   categories: CatalogCategory[];
+  facets: { for: ShopFacet[]; scent: ShopFacet[]; size: ShopFacet[] };
+  saleRunning: boolean;
 }) {
   const [query, setQuery] = useState(filters.q ?? "");
   const [page, setPage] = useState(filters.page);
@@ -44,6 +48,7 @@ export function ShopExplorer({
               filters={filters}
               collections={collections}
               categories={categories}
+              facets={facets}
               query={query}
               onQueryChange={changeQuery}
             />
@@ -55,6 +60,7 @@ export function ShopExplorer({
             filters={filters}
             collections={collections}
             categories={categories}
+            facets={facets}
             query={query}
             onQueryChange={changeQuery}
           />
@@ -63,12 +69,11 @@ export function ShopExplorer({
       <div>
         <div aria-live="polite">
           {visible.length ? (
-            <ProductGrid products={visible} />
+            <ProductGrid products={visible} saleRunning={saleRunning} />
           ) : (
-            <EmptyState title="No products match">
-              <p>Try a different search, or reset filters.</p>
+            <EmptyState title="No bottles match. Clear filters.">
               <Link href="/shop" className="mt-3 inline-block underline">
-                Reset shop
+                Clear filters
               </Link>
             </EmptyState>
           )}

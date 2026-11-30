@@ -30,7 +30,7 @@ export function FlashSales({ products }: { products: CatalogProduct[] }) {
   return (
     <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+        <ProductCard key={product.id} product={product} saleRunning />
       ))}
     </div>
   );

@@ -4,6 +4,7 @@ import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { ProductGrid } from "@/components/product/product-card";
 import { EmptyState } from "@/components/ui/states";
 import { HOUSE_BRANDS, getHouseBrand } from "@/lib/catalog/brands";
+import { isDiscounted } from "@/lib/catalog/helpers";
 import { getPublishedProducts } from "@/lib/catalog/queries";
 import { pageMetadata } from "@/lib/seo";
 import { brandMetaDescription } from "@/lib/seo-copy";
@@ -29,9 +30,9 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
   const brand = getHouseBrand(slug);
   if (!brand) notFound();
 
-  const products = (await getPublishedProducts()).filter(
-    (product) => product.brand.toLowerCase() === brand.name.toLowerCase(),
-  );
+  const published = await getPublishedProducts();
+  const products = published.filter((product) => product.brand.toLowerCase() === brand.name.toLowerCase());
+  const saleRunning = published.some(isDiscounted);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
@@ -63,7 +64,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
       </div>
       <div className="mt-12">
         {products.length ? (
-          <ProductGrid products={products} />
+          <ProductGrid products={products} saleRunning={saleRunning} />
         ) : (
           <EmptyState title="No bottles listed yet" />
         )}

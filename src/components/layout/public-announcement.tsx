@@ -3,8 +3,8 @@
 import { usePathname } from "next/navigation";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 
-export function PublicAnnouncement({ location, phone }: { location: string; phone: string }) {
+export function PublicAnnouncement({ message }: { message: string }) {
   const pathname = usePathname();
   if (pathname === "/") return null;
-  return <AnnouncementBar location={location} phone={phone} />;
+  return <AnnouncementBar message={message} />;
 }

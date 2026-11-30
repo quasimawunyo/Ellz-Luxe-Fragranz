@@ -31,6 +31,7 @@ export function CheckoutView({
   couponCode,
   discountMinor,
   couponError,
+  deliveryPromise,
 }: {
   fullName: string;
   email: string;
@@ -42,6 +43,7 @@ export function CheckoutView({
   couponCode: string | null;
   discountMinor: number;
   couponError: string | null;
+  deliveryPromise: string;
 }) {
   const [region, setRegion] = useState<(typeof GHANA_REGIONS)[number]>("Greater Accra");
   const [deliveryMethodId, setDeliveryMethodId] = useState(deliveryMethods[0]?.id ?? "accra");
@@ -171,6 +173,7 @@ export function CheckoutView({
             {quoted ? "Quoted for your location" : deliveryMethodId === "pickup" ? "Free" : <Price amountMinor={shipping} currencyCode={currencyCode} />}
           </span>
         </p>
+        <p className="mt-3 text-sm leading-6 text-taupe">{deliveryPromise}</p>
         <p className="mt-4 flex justify-between border-t border-espresso/10 pt-4 text-xl font-semibold text-leaf">
           <span className="text-espresso">{quoted ? "Goods total" : "Total"}</span>
           <Price amountMinor={totalMinor} currencyCode={currencyCode} />

@@ -23,6 +23,9 @@ const ACTION_LABELS: Record<string, string> = {
   coupon: "Changed a coupon",
   settings: "Changed settings",
   test: "Marked an order as a test",
+  review_request: "Asked for a review",
+  review_approve: "Approved a review",
+  review_hide: "Hid a review",
 };
 
 export function activityLabel(action: string) {

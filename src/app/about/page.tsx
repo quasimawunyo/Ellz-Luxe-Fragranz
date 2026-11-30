@@ -32,8 +32,13 @@ export default async function AboutPage() {
       </div>
       <div className="mt-10">
         <p>{settings.aboutStory}</p>
+        <p className="mt-6">{settings.deliveryPromise}</p>
         <p className="mt-6">{settings.shippingNote}</p>
-        <p className="mt-6">Delivery is between 24-72 hours.</p>
+        <p className="mt-6">
+          <Link href="/authenticity" className="underline underline-offset-4">
+            Our authenticity promise
+          </Link>
+        </p>
         <StoreContact settings={settings} className="mt-8 space-y-2 text-sm text-taupe" />
         <div className="mt-10 flex flex-wrap gap-3">
           <Link href="/shop" className={cn(buttonVariants({ variant: "shop" }), "px-8")}>

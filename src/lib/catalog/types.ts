@@ -38,6 +38,10 @@ export type CatalogProduct = {
   categoryId: string;
   categoryName?: string;
   collectionIds: string[];
+  audience?: "him" | "her" | "unisex" | null;
+  scentFamilies?: string[];
+  reviewAverage?: number | null;
+  reviewCount?: number;
   featured: boolean;
   newArrival: boolean;
   status: ProductStatus;
@@ -87,6 +91,10 @@ export type StoreSettings = {
   privacyNote: string;
   termsNote: string;
   aboutStory: string;
+  deliveryPromise: string;
+  authenticityNote: string;
+  scentFamilies: string[];
+  brandOfTheMonth: string;
   deliveryMethods: DeliveryMethod[];
 };
 

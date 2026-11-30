@@ -32,6 +32,11 @@ export function Footer({
                 {showSale ? <li><Link href="/sale">Flash sales</Link></li> : null}
                 {showGifts ? <li><Link href="/collections/gift-and-discovery-sets">Gifts</Link></li> : null}
                 <li><Link href="/brands">Brands</Link></li>
+                <li><Link href="/collections/bundle-deals">Bundle deals</Link></li>
+                <li><Link href="/collections/body-mist-and-beauty">Body mist and beauty</Link></li>
+                {settings.brandOfTheMonth ? (
+                  <li><Link href={`/shop?brand=${encodeURIComponent(settings.brandOfTheMonth)}`}>Brand of the month</Link></li>
+                ) : null}
               </ul>
             </div>
             <div>
@@ -39,6 +44,7 @@ export function Footer({
               <ul className="mt-3 space-y-1 text-sm text-taupe [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
                 <li><Link href="/contact">Contact</Link></li>
                 <li><Link href="/track">Track order</Link></li>
+                <li><Link href="/authenticity">Authenticity</Link></li>
                 <li><Link href="/legal/shipping">Shipping</Link></li>
                 <li><Link href="/legal/returns">Returns</Link></li>
               </ul>

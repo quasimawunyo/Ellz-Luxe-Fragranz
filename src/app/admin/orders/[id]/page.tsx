@@ -12,6 +12,7 @@ import {
   setOrderTestAction,
 } from "@/app/actions/order-desk";
 import { CopyText } from "@/components/admin/copy-text";
+import { AskForReview } from "@/components/admin/ask-for-review";
 import { CustomerWhatsApp } from "@/components/admin/customer-whatsapp";
 import { StatusPill } from "@/components/admin/status-pill";
 import { restoreCouponUseAction } from "@/app/actions/coupons";
@@ -274,6 +275,10 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           <p className="mt-3 text-sm text-taupe">No payments yet.</p>
         )}
       </section>
+
+      {!order.isTest && (order.fulfillmentStatus === "collected" || order.fulfillmentStatus === "delivered") ? (
+        <AskForReview orderId={order.id} />
+      ) : null}
 
       {next ? (
         <ActionForm action={advanceOrderAction} className="mt-8 space-y-3 rounded-[1.25rem] border border-espresso/10 bg-white p-5">

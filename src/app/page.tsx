@@ -69,7 +69,7 @@ export default async function HomePage() {
     <>
       <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }} />
       <HomeHero />
-      <HeroAnnouncement location={settings.location} phone={settings.contactPhone} />
+      <HeroAnnouncement message={settings.deliveryPromise} />
 
       <section className="bg-white px-4 py-12" aria-label="New arrivals">
         <div className="mx-auto max-w-7xl">
@@ -82,7 +82,7 @@ export default async function HomePage() {
           {arrivalCards.length ? (
             <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
               {arrivalCards.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard key={product.id} product={product} saleRunning={discounted.length > 0} />
               ))}
             </div>
           ) : null}
@@ -122,7 +122,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl">
           <h2 className="font-serif text-3xl">Best sellers</h2>
           <div className="mt-10">
-            <ProductGrid products={bestCards} viewAllHref="/shop" className="grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:gap-y-12" />
+            <ProductGrid products={bestCards} viewAllHref="/shop" saleRunning={discounted.length > 0} className="grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:gap-y-12" />
           </div>
         </div>
       </section>

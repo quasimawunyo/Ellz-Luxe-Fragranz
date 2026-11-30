@@ -1,4 +1,5 @@
 import { brandMatches } from "@/lib/catalog/brands";
+import { forLabel } from "@/lib/shop-copy";
 import type { ShopFilters } from "@/lib/validations";
 import type { CatalogProduct as Product } from "@/lib/catalog/types";
 import { isSoldOut } from "@/lib/stock";
@@ -138,6 +139,8 @@ export function searchHaystack(product: Product) {
     ...product.notes.heart,
     ...product.notes.base,
     ...shopVariants(product).map((variant) => variant.sku),
+    forLabel(product.audience) ? `for ${forLabel(product.audience).toLowerCase()}` : "",
+    ...(product.scentFamilies ?? []).flatMap((family) => [family, family.replaceAll("-", " ")]),
   ]
     .join(" ")
     .toLowerCase();
@@ -159,6 +162,15 @@ export function filterProducts(
   }
   if (filters.brand) {
     result = result.filter((product) => brandMatches(product.brand, filters.brand!));
+  }
+  if (filters.for) {
+    result = result.filter((product) => product.audience === filters.for);
+  }
+  if (filters.scent) {
+    result = result.filter((product) => (product.scentFamilies ?? []).includes(filters.scent!));
+  }
+  if (filters.size) {
+    result = result.filter((product) => shopVariants(product).some((variant) => variant.sizeMl === filters.size));
   }
   if (filters.collection && collectionProductIds) {
     result = result.filter((product) => collectionProductIds.has(product.id));
@@ -195,6 +207,36 @@ export function filterProducts(
   }
 
   return result;
+}
+
+export type ShopFacet = { value: string; label: string; count: number };
+
+export function shopFacets(
+  products: Product[],
+  filters: ShopFilters,
+  families: { slug: string; name: string }[],
+): { for: ShopFacet[]; scent: ShopFacet[]; size: ShopFacet[] } {
+  const count = (patch: Partial<ShopFilters>) =>
+    filterProducts(products, { ...filters, q: undefined, page: 1, ...patch }).length;
+  const audiences = [
+    { value: "him", label: "Him" },
+    { value: "her", label: "Her" },
+    { value: "unisex", label: "Unisex" },
+  ] as const;
+  const sizes = [...new Set(products.flatMap((product) => shopVariants(product).map((variant) => variant.sizeMl).filter((size): size is number => size != null)))].sort(
+    (a, b) => a - b,
+  );
+  return {
+    for: audiences
+      .map((option) => ({ ...option, count: count({ for: option.value }) }))
+      .filter((option) => option.count > 0),
+    scent: families
+      .map((family) => ({ value: family.slug, label: family.name, count: count({ scent: family.slug }) }))
+      .filter((option) => option.count > 0),
+    size: sizes
+      .map((size) => ({ value: String(size), label: `${size} ml`, count: count({ size }) }))
+      .filter((option) => option.count > 0),
+  };
 }
 
 export function paginate<T>(items: T[], page: number, pageSize = PAGE_SIZE) {

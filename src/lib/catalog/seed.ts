@@ -1,3 +1,4 @@
+import { AUTHENTICITY_NOTE, DELIVERY_PROMISE, SCENT_FAMILIES } from "@/lib/shop-copy";
 import type {
   CatalogCategory,
   CatalogCollection,
@@ -371,6 +372,10 @@ export const DEMO_SETTINGS: StoreSettings = {
     "Prices are in Ghana cedis. An order is a request to buy. It is not paid until payment is confirmed. Delivery, pickup, and fees are on the Shipping page. Ghana law applies. Questions: WhatsApp 0593634512 or ellzluxefragranz@gmail.com.",
   aboutStory:
     "EllzLuxe Fragranz is a Ghana-based fragrance boutique at Ells Luxe Annex, Pantang. We carry houses including Lattafa, Armaf, Fragrance World, Khadlaj, and others listed on the Brands page.",
+  deliveryPromise: DELIVERY_PROMISE,
+  authenticityNote: AUTHENTICITY_NOTE,
+  scentFamilies: [...SCENT_FAMILIES],
+  brandOfTheMonth: "",
   deliveryMethods: [
     {
       id: "accra",

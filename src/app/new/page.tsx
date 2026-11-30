@@ -3,7 +3,7 @@ import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { ProductGrid } from "@/components/product/product-card";
 import { EmptyState } from "@/components/ui/states";
 import { getPublishedProducts } from "@/lib/catalog/queries";
-import { homepageNewArrivals } from "@/lib/catalog/helpers";
+import { homepageNewArrivals, isDiscounted } from "@/lib/catalog/helpers";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
@@ -14,7 +14,9 @@ export const metadata = pageMetadata({
 });
 
 export default async function NewArrivalsPage() {
-  const products = homepageNewArrivals(await getPublishedProducts());
+  const published = await getPublishedProducts();
+  const products = homepageNewArrivals(published);
+  const saleRunning = published.some(isDiscounted);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
@@ -22,7 +24,7 @@ export default async function NewArrivalsPage() {
       <h1 className="mt-8 font-serif text-4xl">New arrivals</h1>
       <div className="mt-10">
         {products.length ? (
-          <ProductGrid products={products} />
+          <ProductGrid products={products} saleRunning={saleRunning} />
         ) : (
           <EmptyState title="No new bottles right now">
             <Link href="/shop">Shop all perfumes</Link>
