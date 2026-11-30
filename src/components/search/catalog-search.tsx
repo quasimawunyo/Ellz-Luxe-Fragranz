@@ -7,7 +7,15 @@ import { Input } from "@/components/ui/input";
 import { searchHaystack } from "@/lib/catalog/helpers";
 import type { CatalogProduct } from "@/lib/catalog/types";
 
-export function CatalogSearch({ products, initialQuery }: { products: CatalogProduct[]; initialQuery: string }) {
+export function CatalogSearch({
+  products,
+  initialQuery,
+  saleRunning = false,
+}: {
+  products: CatalogProduct[];
+  initialQuery: string;
+  saleRunning?: boolean;
+}) {
   const [query, setQuery] = useState(initialQuery);
   const needle = query.trim().toLowerCase();
   const matches = needle ? products.filter((product) => searchHaystack(product).includes(needle)) : [];
@@ -28,7 +36,7 @@ export function CatalogSearch({ products, initialQuery }: { products: CatalogPro
       </div>
       <div className="mt-12" aria-live="polite">
         {needle && matches.length ? (
-          <ProductGrid products={matches} />
+          <ProductGrid products={matches} saleRunning={saleRunning} />
         ) : (
           <EmptyState title={needle ? "No matches" : "Search for a perfume"}>
             <p>Try citrus, oud, musk, or a product name.</p>

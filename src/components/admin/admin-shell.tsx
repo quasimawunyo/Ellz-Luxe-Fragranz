@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Home,
   Inbox,
+  MessageSquare,
   LineChart,
   Package,
   Percent,
@@ -64,6 +65,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
       { href: "/admin/delivery", label: "Delivery", icon: Truck, match: (path) => path.startsWith("/admin/delivery") },
       { href: "/admin/connections", label: "Connections", icon: Plug, match: (path) => path.startsWith("/admin/connections") },
       { href: "/admin/inbox", label: "Inbox", icon: Inbox, match: (path) => path.startsWith("/admin/inbox") },
+      { href: "/admin/reviews", label: "Reviews", icon: MessageSquare, match: (path) => path.startsWith("/admin/reviews") },
       { href: "/admin/settings", label: "Settings", icon: Settings, match: (path) => path.startsWith("/admin/settings") },
     ],
   },
@@ -73,11 +75,13 @@ function NavLinks({
   pathname,
   onNavigate,
   inboxCount,
+  reviewCount,
   showActivity,
 }: {
   pathname: string;
   onNavigate?: () => void;
   inboxCount: number;
+  reviewCount: number;
   showActivity: boolean;
 }) {
   return (
@@ -103,6 +107,7 @@ function NavLinks({
                     <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
                     {item.label}
                     {item.href === "/admin/inbox" && inboxCount > 0 ? <span className="ml-auto text-xs">{inboxCount}</span> : null}
+                    {item.href === "/admin/reviews" && reviewCount > 0 ? <span className="ml-auto text-xs">{reviewCount}</span> : null}
                   </Link>
                 </li>
               );
@@ -168,12 +173,14 @@ export function AdminShell({
   name,
   email,
   inboxCount = 0,
+  reviewCount = 0,
   showActivity = false,
   children,
 }: {
   name: string;
   email: string | null;
   inboxCount?: number;
+  reviewCount?: number;
   showActivity?: boolean;
   children: React.ReactNode;
 }) {
@@ -190,7 +197,7 @@ export function AdminShell({
       <div className="flex min-h-screen">
         <aside className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col bg-espresso text-ivory print:hidden lg:flex">
           <DeskMark />
-          <NavLinks pathname={pathname} inboxCount={inboxCount} showActivity={showActivity} />
+          <NavLinks pathname={pathname} inboxCount={inboxCount} reviewCount={reviewCount} showActivity={showActivity} />
           <Person name={name} email={email} />
         </aside>
 
@@ -218,7 +225,7 @@ export function AdminShell({
               </button>
             </div>
             <DeskMark />
-            <NavLinks pathname={pathname} inboxCount={inboxCount} showActivity={showActivity} onNavigate={() => setOpen(false)} />
+            <NavLinks pathname={pathname} inboxCount={inboxCount} reviewCount={reviewCount} showActivity={showActivity} onNavigate={() => setOpen(false)} />
             <Person name={name} email={email} />
           </div>
         </div>

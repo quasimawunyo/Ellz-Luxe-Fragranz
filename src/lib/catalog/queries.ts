@@ -1,12 +1,14 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { DEMO_CATEGORIES, DEMO_COLLECTIONS, DEMO_FAQS, DEMO_PRODUCTS, DEMO_SETTINGS } from "@/lib/catalog/seed";
-import { filterProducts, homepageNewArrivals, isDiscounted, paginate, relatedProducts, stockedCategories, stockedCollections } from "@/lib/catalog/helpers";
+import { filterProducts, homepageNewArrivals, isDiscounted, paginate, relatedProducts, shopFacets, stockedCategories, stockedCollections } from "@/lib/catalog/helpers";
 import type { CatalogProduct, StoreSettings } from "@/lib/catalog/types";
 import { readJsonCookie, writeJsonCookie } from "@/lib/cookies/json-cookie";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createUserSupabase } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/admin";
+import { averageRating } from "@/lib/reviews/text";
+import { AUTHENTICITY_NOTE, DELIVERY_PROMISE, SCENT_FAMILIES, scentSlug } from "@/lib/shop-copy";
 import { shopFilterSchema, type ShopFilters } from "@/lib/validations";
 
 const STOCK_COOKIE = "elf_stock";
@@ -67,8 +69,28 @@ async function readStoreSettings(supabase: NonNullable<Awaited<ReturnType<typeof
     privacyNote: String(map.privacy_note ?? DEMO_SETTINGS.privacyNote),
     termsNote: String(map.terms_note ?? DEMO_SETTINGS.termsNote),
     aboutStory: String(map.about_story ?? DEMO_SETTINGS.aboutStory),
+    deliveryPromise: String(map.delivery_promise ?? "").trim() || DELIVERY_PROMISE,
+    authenticityNote: String(map.authenticity_note ?? "").trim() || AUTHENTICITY_NOTE,
+    scentFamilies: scentFamilyNames(map.scent_families),
+    brandOfTheMonth: String(map.brand_of_the_month ?? "").trim(),
     deliveryMethods: (map.delivery_methods as StoreSettings["deliveryMethods"]) ?? DEMO_SETTINGS.deliveryMethods,
   };
+}
+
+function scentFamilyNames(value: unknown) {
+  const names = Array.isArray(value)
+    ? value.map((item) => String(item).trim()).filter(Boolean)
+    : typeof value === "string"
+      ? value.split("\n").map((item) => item.trim()).filter(Boolean)
+      : [];
+  const source = names.length ? names : [...SCENT_FAMILIES];
+  const seen = new Set<string>();
+  return source.filter((name) => {
+    const slug = scentSlug(name);
+    if (!slug || seen.has(slug)) return false;
+    seen.add(slug);
+    return true;
+  });
 }
 
 const cachedStoreSettings = unstable_cache(
@@ -171,6 +193,13 @@ async function fetchCatalog(supabase: NonNullable<ReturnType<typeof createServic
     supabase.from("categories").select("id, name"),
   ]);
   if (!products?.length) return null;
+  const { data: approvedReviews } = await supabase.from("reviews").select("product_id, rating").eq("status", "approved");
+  const ratingsByProduct = new Map<string, number[]>();
+  for (const row of approvedReviews ?? []) {
+    const ratings = ratingsByProduct.get(row.product_id) ?? [];
+    ratings.push(Number(row.rating));
+    ratingsByProduct.set(row.product_id, ratings);
+  }
 
   return withCategoryNames(products.map((product) => ({
     id: product.id,
@@ -183,6 +212,10 @@ async function fetchCatalog(supabase: NonNullable<ReturnType<typeof createServic
     collectionIds: (links ?? [])
       .filter((link) => link.product_id === product.id)
       .map((link) => link.collection_id),
+    audience: product.audience === "him" || product.audience === "her" || product.audience === "unisex" ? product.audience : null,
+    scentFamilies: Array.isArray(product.scent_families) ? product.scent_families.map((item: string) => String(item)) : [],
+    reviewAverage: averageRating(ratingsByProduct.get(product.id) ?? []),
+    reviewCount: ratingsByProduct.get(product.id)?.length ?? 0,
     featured: product.featured,
     newArrival: Boolean(product.new_arrival),
     status: product.status,
@@ -290,35 +323,54 @@ export async function getRelated(product: CatalogProduct) {
   return relatedProducts(product, await getPublishedProducts());
 }
 
+function oneParam(value: string | string[] | undefined) {
+  const text = (Array.isArray(value) ? value[0] : value)?.trim();
+  return text || undefined;
+}
+
 export async function queryShop(raw: Record<string, string | string[] | undefined>) {
+  const audience = oneParam(raw.for);
   const parsed = shopFilterSchema.safeParse({
-    q: Array.isArray(raw.q) ? raw.q[0] : raw.q,
-    collection: Array.isArray(raw.collection) ? raw.collection[0] : raw.collection,
-    category: Array.isArray(raw.category) ? raw.category[0] : raw.category,
-    brand: Array.isArray(raw.brand) ? raw.brand[0] : raw.brand,
-    min: Array.isArray(raw.min) ? raw.min[0] : raw.min,
-    max: Array.isArray(raw.max) ? raw.max[0] : raw.max,
-    sort: Array.isArray(raw.sort) ? raw.sort[0] : raw.sort,
-    arrival: Array.isArray(raw.arrival) ? raw.arrival[0] : raw.arrival,
-    page: Array.isArray(raw.page) ? raw.page[0] : raw.page,
+    q: oneParam(raw.q),
+    collection: oneParam(raw.collection),
+    category: oneParam(raw.category),
+    brand: oneParam(raw.brand),
+    for: audience === "him" || audience === "her" || audience === "unisex" ? audience : undefined,
+    scent: oneParam(raw.scent),
+    size: oneParam(raw.size),
+    min: oneParam(raw.min),
+    max: oneParam(raw.max),
+    sort: oneParam(raw.sort),
+    arrival: oneParam(raw.arrival),
+    page: oneParam(raw.page),
   });
   const filters: ShopFilters = parsed.success
     ? parsed.data
     : { sort: "featured", page: 1 };
 
-  const [collections, products, categories] = await Promise.all([
+  const [collections, products, categories, settings] = await Promise.all([
     getCollections(),
     getPublishedProducts(),
     getCategories(),
+    getStoreSettings(),
   ]);
   const collection = collections.find(
     (item) => item.slug === filters.collection || item.id === filters.collection,
   );
   const scoped = { ...filters, collection: collection?.id ?? filters.collection };
-  const browse = filterProducts(products, { ...scoped, q: undefined });
-  const filtered = filters.q ? filterProducts(products, scoped) : browse;
+  const priced = {
+    ...scoped,
+    min: filters.min != null ? filters.min * 100 : undefined,
+    max: filters.max != null ? filters.max * 100 : undefined,
+  };
+  const browse = filterProducts(products, { ...priced, q: undefined });
+  const filtered = filters.q ? filterProducts(products, priced) : browse;
+  const families = settings.scentFamilies.map((name) => ({ slug: scentSlug(name), name }));
   return {
     filters,
+    facets: shopFacets(products, priced, families),
+    families,
+    saleRunning: products.some(isDiscounted),
     collections: stockedCollections(collections, products),
     categories: stockedCategories(categories, products),
     browse,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { getCategories, getProductById } from "@/lib/catalog/queries";
+import { getCategories, getProductById, getStoreSettings } from "@/lib/catalog/queries";
+import { FOR_OPTIONS, scentSlug } from "@/lib/shop-copy";
 import { saveProductAction } from "@/app/actions/admin";
 import { ActionForm } from "@/components/forms/form-status";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,8 @@ export default async function AdminProductPage({
   const isNew = id === "new";
   const product = isNew ? null : await getProductById(id);
   if (!isNew && !product) notFound();
-  const categories = await getCategories();
+  const [categories, settings] = await Promise.all([getCategories(), getStoreSettings()]);
+  const families = settings.scentFamilies.map((name) => ({ slug: scentSlug(name), name }));
   const image = product?.images[0];
   const orderedIds = new Set<string>();
   if (product?.variants.length) {
@@ -101,6 +103,32 @@ export default async function AdminProductPage({
             ))}
           </select>
         </div>
+        <div>
+          <Label htmlFor="audience">For</Label>
+          <select id="audience" name="audience" defaultValue={product?.audience ?? ""} className="min-h-11 w-full border border-espresso/15 bg-white px-3 text-sm">
+            <option value="">Not set</option>
+            {FOR_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </div>
+        <fieldset>
+          <legend className="text-sm">Scent families</legend>
+          <div className="mt-2 space-y-2">
+            {families.map((family) => (
+              <label key={family.slug} className="flex min-h-11 items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  name="scentFamilies"
+                  value={family.slug}
+                  defaultChecked={product?.scentFamilies?.includes(family.slug)}
+                  className="size-5"
+                />
+                {family.name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <div>
           <Label htmlFor="description">Description</Label>
           <Textarea id="description" name="description" defaultValue={product?.description} required />

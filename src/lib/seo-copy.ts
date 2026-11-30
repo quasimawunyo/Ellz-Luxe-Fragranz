@@ -17,6 +17,8 @@ export const PAGE_DESCRIPTIONS = {
   faq: "Answers about ordering, delivery across Ghana, payment, choosing a fragrance, and returns at EllzLuxe Fragranz.",
   search: "Search EllzLuxe Fragranz by perfume name, brand, notes or description.",
   track: "Track your EllzLuxe Fragranz order with your order number and the email used at checkout.",
+  authenticity:
+    "How EllzLuxe Fragranz chooses bottles, and the houses most of them come from. Visit Ells Luxe Annex, Pantang.",
   shipping: "How delivery and free pickup work for an order from EllzLuxe Fragranz, Pantang, Ghana.",
   returns: "How returns and replacements work after you buy from EllzLuxe Fragranz, Pantang, Ghana.",
   privacy: "How your name, phone, and order details are used at EllzLuxe Fragranz, Pantang, Ghana.",

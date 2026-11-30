@@ -8,6 +8,9 @@ import { Price } from "@/components/ui/price";
 import { EmptyState } from "@/components/ui/states";
 import { resolveCart } from "@/lib/cart/store";
 import { bottleSizeLabel } from "@/lib/catalog/helpers";
+import { getStoreSettings } from "@/lib/catalog/queries";
+import { deliveryQuoteMessage } from "@/lib/shop-copy";
+import { whatsappHref } from "@/lib/whatsapp";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 import { cn } from "@/lib/utils";
@@ -20,7 +23,11 @@ export const metadata = pageMetadata({
 });
 
 export default async function CartPage() {
-  const cart = await resolveCart();
+  const [cart, settings] = await Promise.all([resolveCart(), getStoreSettings()]);
+  const quote = whatsappHref(
+    settings.contactPhone,
+    deliveryQuoteMessage(cart.lines.map((line) => ({ name: line.productName, sizeMl: sizeMlFromLabel(line.label) }))),
+  );
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
@@ -108,9 +115,12 @@ export default async function CartPage() {
             <p className="mt-2 text-3xl font-semibold text-leaf">
               <Price amountMinor={cart.subtotalMinor} currencyCode={cart.currencyCode} />
             </p>
-            <p className="mt-3 text-sm leading-6 text-taupe">
-              Pickup is free. Delivery is quoted on WhatsApp from your location after you place the order.
-            </p>
+            <p className="mt-3 text-sm leading-6 text-taupe">{settings.deliveryPromise}</p>
+            {quote ? (
+              <a href={quote} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: "whatsapp" }), "mt-4 flex")}>
+                Get a delivery quote on WhatsApp
+              </a>
+            ) : null}
             <Link href="/checkout" className={cn(buttonVariants({ variant: "shop" }), "mt-6 flex")}>
               Checkout
             </Link>
@@ -120,4 +130,9 @@ export default async function CartPage() {
       )}
     </div>
   );
+}
+
+function sizeMlFromLabel(label: string) {
+  const match = label.match(/(\d+)\s*ml/i);
+  return match ? Number(match[1]) : null;
 }

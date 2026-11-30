@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { loadLaunchAttention } from "@/lib/admin/launch-checks";
+import { countPendingReviews } from "@/lib/reviews/store";
 import { loadSalesSummary } from "@/lib/admin/summary";
 import { formatMoney } from "@/lib/money";
 import { emptySalesNote, previousCompare, rangePhrase, readSalesQuery } from "@/lib/admin/summary-format";
@@ -31,7 +32,11 @@ export default async function AdminHomePage({
   searchParams: Promise<{ range?: string; from?: string; to?: string }>;
 }) {
   const query = readSalesQuery(await searchParams);
-  const [summary, attention] = await Promise.all([loadSalesSummary(query.preset, query.from, query.to), loadLaunchAttention()]);
+  const [summary, attention, pendingReviews] = await Promise.all([
+    loadSalesSummary(query.preset, query.from, query.to),
+    loadLaunchAttention(),
+    countPendingReviews(),
+  ]);
   const phrase = rangePhrase(summary.range.preset);
   const today = accraToday();
   const peak = Math.max(1, ...summary.days.map((day) => day.revenueMinor));
@@ -54,7 +59,7 @@ export default async function AdminHomePage({
         </Link>
       </header>
 
-      {attention.lines.length ? (
+      {attention.lines.length || pendingReviews ? (
         <section className="rounded-[1.25rem] border border-amber-200 bg-amber-50 p-5">
           <h2 className="font-serif text-2xl">Before you sell</h2>
           <ul className="mt-3 space-y-3">
@@ -66,6 +71,13 @@ export default async function AdminHomePage({
                 {line.details.length ? <p className="mt-1 text-sm text-taupe">{line.details.join(" · ")}</p> : null}
               </li>
             ))}
+            {pendingReviews ? (
+              <li>
+                <Link href="/admin/reviews" className="text-sm underline">
+                  {pendingReviews} {pendingReviews === 1 ? "review is" : "reviews are"} waiting to be read.
+                </Link>
+              </li>
+            ) : null}
             {attention.lowStock.map((size) => (
               <li key={size.variantId}>
                 <Link href={`/admin/products/stock/${size.variantId}`} className="text-sm underline">

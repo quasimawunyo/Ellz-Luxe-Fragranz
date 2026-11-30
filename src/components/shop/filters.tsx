@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { HOUSE_BRANDS } from "@/lib/catalog/brands";
 import type { CatalogCategory, CatalogCollection } from "@/lib/catalog/types";
+import type { ShopFacet } from "@/lib/catalog/helpers";
 import type { ShopFilters } from "@/lib/validations";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
@@ -11,6 +12,7 @@ export function ShopFilters({
   filters,
   collections,
   categories,
+  facets,
   idPrefix,
   query,
   onQueryChange,
@@ -18,6 +20,7 @@ export function ShopFilters({
   filters: ShopFilters;
   collections: CatalogCollection[];
   categories: CatalogCategory[];
+  facets: { for: ShopFacet[]; scent: ShopFacet[]; size: ShopFacet[] };
   idPrefix: string;
   query: string;
   onQueryChange: (value: string) => void;
@@ -85,6 +88,19 @@ export function ShopFilters({
           ))}
         </select>
       </div>
+      <FacetSelect id={fieldId("for")} name="for" label="For" value={filters.for ?? ""} options={facets.for} />
+      <FacetSelect id={fieldId("scent")} name="scent" label="Scent family" value={filters.scent ?? ""} options={facets.scent} />
+      <FacetSelect id={fieldId("size")} name="size" label="Size" value={filters.size ? String(filters.size) : ""} options={facets.size} />
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <Label htmlFor={fieldId("min")}>Price from</Label>
+          <Input id={fieldId("min")} name="min" inputMode="numeric" defaultValue={filters.min ?? ""} placeholder="GH₵" />
+        </div>
+        <div>
+          <Label htmlFor={fieldId("max")}>Price to</Label>
+          <Input id={fieldId("max")} name="max" inputMode="numeric" defaultValue={filters.max ?? ""} placeholder="GH₵" />
+        </div>
+      </div>
       <label className="flex min-h-11 items-center gap-3 text-sm">
         <input type="checkbox" name="arrival" value="1" defaultChecked={filters.arrival === "1"} className="size-5" />
         New arrivals
@@ -107,8 +123,37 @@ export function ShopFilters({
         Apply
       </Button>
       <Link href="/shop" className="flex min-h-11 items-center justify-center text-sm text-taupe">
-        Reset
+        Clear filters
       </Link>
     </form>
+  );
+}
+
+function FacetSelect({
+  id,
+  name,
+  label,
+  value,
+  options,
+}: {
+  id: string;
+  name: string;
+  label: string;
+  value: string;
+  options: ShopFacet[];
+}) {
+  if (!options.length && !value) return null;
+  return (
+    <div>
+      <Label htmlFor={id}>{label}</Label>
+      <select id={id} name={name} defaultValue={value} className="min-h-11 w-full border border-espresso/15 bg-white px-3 text-sm">
+        <option value="">All</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label} ({option.count})
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }

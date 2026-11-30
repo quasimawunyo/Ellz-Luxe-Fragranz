@@ -90,6 +90,7 @@ export default async function CheckoutPage() {
         couponCode={couponCode}
         discountMinor={discountMinor}
         couponError={couponError}
+        deliveryPromise={settings.deliveryPromise}
       />
     </div>
   );
