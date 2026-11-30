@@ -28,7 +28,7 @@ describe("homepage hero copy", () => {
 
   it("names only the brands it is given", () => {
     expect(heroSubline([{ name: "Lattafa" }, { name: "Armaf" }], "")).toBe(
-      "Lattafa, Armaf and more. Authentic bottles from our boutique at Ells Luxe Annex. Pickup is free, and we deliver across Ghana.",
+      "Lattafa, Armaf and more. See and smell them at Ells Luxe Annex, Pantang. Pickup is free. Delivery is within 48 hours in Accra, and 1 to 3 working days across Ghana.",
     );
     expect(heroSubline([{ name: "Lattafa" }], "A shorter line.")).toBe("A shorter line.");
   });

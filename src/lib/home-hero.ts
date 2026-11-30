@@ -85,7 +85,7 @@ export function heroSubline(brands: { name: string }[], custom: string) {
   if (written) return written;
   const names = brands.slice(0, 4).map((brand) => brand.name);
   const lead = names.length ? `${names.join(", ")} and more. ` : "";
-  return `${lead}Authentic bottles from our boutique at Ells Luxe Annex. Pickup is free, and we deliver across Ghana.`;
+  return `${lead}See and smell them at Ells Luxe Annex, Pantang. Pickup is free. Delivery is within 48 hours in Accra, and 1 to 3 working days across Ghana.`;
 }
 
 export function featuredBottleOffer(product: CatalogProduct) {
