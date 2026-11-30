@@ -1,11 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { featuredBottleOffer, heroHeadlineParts } from "@/lib/home-hero";
+import { featuredBottleOffer, heroHeadlineParts, trustStrip } from "@/lib/home-hero";
 import { primaryImage, shopVariants } from "@/lib/catalog/helpers";
 import type { CatalogCollection, CatalogProduct } from "@/lib/catalog/types";
 import { formatMoney } from "@/lib/money";
-import { formatGhanaPhone } from "@/lib/whatsapp";
 
 export function HomeHero({
   eyebrow,
@@ -136,82 +134,20 @@ export function HomeHero({
   );
 }
 
-export function HomeTrust({ location, phone }: { location: string; phone: string }) {
-  const items = [
-    { title: "Authentic bottles", detail: "See and smell them in person" },
-    location ? { title: "Free pickup", detail: location } : null,
-    { title: "Delivery across Ghana", detail: "Fee quoted on WhatsApp" },
-    phone ? { title: "Order on WhatsApp", detail: formatGhanaPhone(phone) } : null,
-  ].filter((item): item is { title: string; detail: string } => Boolean(item));
+export function HomeTrust({ location }: { location: string }) {
   return (
-    <section className="relative z-10 -mt-11 px-4" aria-label="Shop promises">
-      <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-px overflow-hidden rounded-3xl bg-white shadow-[0_18px_50px_rgba(13,18,15,0.12)] lg:grid-cols-4">
-        {items.map((item) => {
-          const Icon = TRUST_ICONS[item.title] ?? ShieldIcon;
-          return (
-            <li key={item.title} className="bg-snow px-4 py-5">
-              <Icon />
-              <p className="mt-3 text-sm font-medium text-espresso">{item.title}</p>
-              <p className="mt-1 text-sm leading-5 text-taupe">{item.detail}</p>
-            </li>
-          );
-        })}
+    <section className="border-y border-espresso/10 bg-white" aria-label="Shop promises">
+      <ul className="mx-auto grid max-w-7xl grid-cols-2 md:grid-cols-4">
+        {trustStrip(location).map((item) => (
+          <li key={item.title} className="border-espresso/10 px-4 py-4 max-md:border-b max-md:odd:border-r max-md:[&:nth-child(n+3)]:border-b-0 md:border-b-0 md:border-r md:py-5 md:pl-6 md:pr-5 md:last:border-r-0 lg:py-6 lg:pl-8 lg:pr-6">
+            <p className="text-[16px] font-medium tracking-[0.04em] text-espresso md:text-[17px]">{item.title}</p>
+            <p className="mt-1 text-[14px] leading-5 text-taupe md:text-[15px]">{item.detail}</p>
+          </li>
+        ))}
       </ul>
     </section>
   );
 }
-
-function TrustSvg({ children }: { children: ReactNode }) {
-  return (
-    <svg viewBox="0 0 24 24" className="size-7 text-leaf" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-      {children}
-    </svg>
-  );
-}
-
-function ShieldIcon() {
-  return (
-    <TrustSvg>
-      <path d="M12 3 5 6v6c0 4.2 2.8 7.2 7 9 4.2-1.8 7-4.8 7-9V6l-7-3Z" />
-      <path d="m9 12 2 2 4-4" />
-    </TrustSvg>
-  );
-}
-
-function PinIcon() {
-  return (
-    <TrustSvg>
-      <path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z" />
-      <circle cx="12" cy="11" r="2" />
-    </TrustSvg>
-  );
-}
-
-function TruckIcon() {
-  return (
-    <TrustSvg>
-      <path d="M3 7h11v8H3z" />
-      <path d="M14 10h4l3 3v2h-7" />
-      <circle cx="7" cy="17.5" r="1.5" />
-      <circle cx="17" cy="17.5" r="1.5" />
-    </TrustSvg>
-  );
-}
-
-function ChatIcon() {
-  return (
-    <TrustSvg>
-      <path d="M5 16.5 3.5 20 8 18h8a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v9.5Z" />
-    </TrustSvg>
-  );
-}
-
-const TRUST_ICONS: Record<string, () => ReactNode> = {
-  "Authentic bottles": ShieldIcon,
-  "Free pickup": PinIcon,
-  "Delivery across Ghana": TruckIcon,
-  "Order on WhatsApp": ChatIcon,
-};
 
 const HERO_COLLECTIONS = [
   { slug: "mens-fragrances", title: "For him" },

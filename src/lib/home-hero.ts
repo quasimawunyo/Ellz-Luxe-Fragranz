@@ -3,6 +3,16 @@ import { lowestPrice, shopVariants } from "@/lib/catalog/helpers";
 import type { CatalogProduct } from "@/lib/catalog/types";
 import { lowStockThreshold } from "@/lib/stock";
 
+export function trustStrip(location: string) {
+  const place = location.trim() || "Ells Luxe Annex, Pantang";
+  return [
+    { title: "Authentic Bottles", detail: "Original fragrance you can see and smell in person" },
+    { title: "Delivery Across Ghana", detail: "48 hours in Accra, 1 to 3 working days everywhere else" },
+    { title: "Simple Payment", detail: "Mobile money, paid securely online" },
+    { title: "Visit Us In Pantang", detail: `${place}. Pickup is free` },
+  ];
+}
+
 export const HERO_DEFAULTS = {
   eyebrow: "Perfume boutique, Pantang",
   headline: "Your scent. *Your signature.*",

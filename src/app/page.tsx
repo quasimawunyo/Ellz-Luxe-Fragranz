@@ -71,7 +71,6 @@ export default async function HomePage() {
         })()}
         featured={featured[0] ?? null}
       />
-      <HomeTrust location={settings.location} phone={settings.contactPhone} />
       <HomeCollections collections={collections} products={published} />
 
       <section className="overflow-x-hidden bg-white px-4 py-12" aria-label="New arrivals">
@@ -97,6 +96,8 @@ export default async function HomePage() {
           <HomeShelf products={bestCards} />
         </div>
       </section>
+
+      <HomeTrust location={settings.location} />
 
       {flash.length ? (
         <section className="bg-white px-4 py-14">
