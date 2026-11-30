@@ -139,9 +139,9 @@ export function HomeTrust({ location }: { location: string }) {
     <section className="border-y border-espresso/10 bg-white" aria-label="Shop promises">
       <ul className="mx-auto grid max-w-7xl grid-cols-2 md:grid-cols-4">
         {trustStrip(location).map((item) => (
-          <li key={item.title} className="border-espresso/10 px-4 py-4 max-md:border-b max-md:odd:border-r max-md:[&:nth-child(n+3)]:border-b-0 md:border-b-0 md:border-r md:py-5 md:pl-6 md:pr-5 md:last:border-r-0 lg:py-6 lg:pl-8 lg:pr-6">
-            <p className="text-[16px] font-medium tracking-[0.04em] text-espresso md:text-[17px]">{item.title}</p>
-            <p className="mt-1 text-[14px] leading-5 text-taupe md:text-[15px]">{item.detail}</p>
+          <li key={item.title} className="border-espresso/10 px-4 py-3 max-md:border-b max-md:odd:border-r max-md:[&:nth-child(n+3)]:border-b-0 md:border-b-0 md:border-r md:py-3.5 md:pl-5 md:pr-4 md:last:border-r-0 lg:py-4 lg:pl-6 lg:pr-5">
+            <p className="text-[15px] font-medium tracking-[0.03em] text-espresso md:text-[16px]">{item.title}</p>
+            <p className="mt-0.5 text-[13px] leading-5 text-taupe md:text-[14px]">{item.detail}</p>
           </li>
         ))}
       </ul>
