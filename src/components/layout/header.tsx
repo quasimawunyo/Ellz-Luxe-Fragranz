@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { Menu, Package, Search, ShoppingBag, User, X } from "lucide-react";
 import { SavedHeartLink } from "@/components/layout/saved-heart-link";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { BrandLogo } from "@/components/brand/logo";
@@ -42,7 +42,6 @@ const SHOP = [
   { href: "/collections/mens-fragrances", label: "Men" },
   { href: "/collections/unisex-fragrances", label: "Unisex" },
   { href: "/collections/gift-and-discovery-sets", label: "Gifts" },
-  { href: "/track", label: "Track order" },
 ];
 
 export function Header({
@@ -158,6 +157,20 @@ export function Header({
             })}
           </nav>
           <div className="flex shrink-0 items-center justify-end">
+            {ready && isAdmin ? (
+              <Link href="/admin" className="hidden min-h-11 items-center px-2 text-[13.5px] uppercase tracking-[0.16em] text-gold-ink lg:inline-flex">
+                Admin
+              </Link>
+            ) : null}
+            <Link
+              href="/track"
+              prefetch
+              aria-current={navCurrent(pathname, "/track") ? "page" : undefined}
+              className={`hidden size-11 items-center justify-center whitespace-nowrap lg:inline-flex min-[1180px]:h-auto min-[1180px]:w-auto min-[1180px]:min-h-11 min-[1180px]:px-2 min-[1180px]:text-[12px] min-[1180px]:uppercase min-[1180px]:tracking-[0.14em] min-[1280px]:text-[13.5px] min-[1280px]:tracking-[0.16em] ${navCurrent(pathname, "/track") ? "text-gold-ink" : "text-taupe hover:text-espresso"}`}
+            >
+              <Package className="size-[18px] min-[1180px]:hidden" strokeWidth={1.75} aria-hidden />
+              <span className="sr-only min-[1180px]:static min-[1180px]:m-0 min-[1180px]:h-auto min-[1180px]:w-auto min-[1180px]:overflow-visible min-[1180px]:p-0 min-[1180px]:[clip:auto]">Track order</span>
+            </Link>
             <button
               type="button"
               className="grid size-11 shrink-0 place-items-center text-espresso"
@@ -171,16 +184,9 @@ export function Header({
               <ThemeToggle className="text-espresso hover:text-champagne" />
             </span>
             {ready ? (
-              <>
-                {isAdmin ? (
-                  <Link href="/admin" className="hidden min-h-11 items-center px-2 text-[13.5px] uppercase tracking-[0.16em] text-gold-ink lg:inline-flex">
-                    Admin
-                  </Link>
-                ) : null}
-                <Link href={signedIn ? "/account" : "/login"} className="hidden size-11 place-items-center hover:text-champagne lg:grid" aria-label={signedIn ? "Account" : "Log in"}>
-                  <User className="size-[18px]" strokeWidth={1.75} aria-hidden />
-                </Link>
-              </>
+              <Link href={signedIn ? "/account" : "/login"} className="hidden size-11 place-items-center hover:text-champagne lg:grid" aria-label={signedIn ? "Account" : "Log in"}>
+                <User className="size-[18px]" strokeWidth={1.75} aria-hidden />
+              </Link>
             ) : (
               <span className="hidden size-11 lg:inline-block" aria-hidden />
             )}
@@ -267,6 +273,16 @@ export function Header({
                 </Link>
               );
             })}
+            <Link
+              href="/track"
+              prefetch
+              aria-current={navCurrent(pathname, "/track") ? "page" : undefined}
+              className={`flex min-h-14 items-center gap-3 border-b border-espresso/10 font-serif text-2xl ${navCurrent(pathname, "/track") ? "text-gold-ink" : "text-espresso"}`}
+              onClick={() => setOpen(false)}
+            >
+              <Package className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+              Track order
+            </Link>
           </div>
           <p className="mt-10 text-sm text-taupe">Browse</p>
           <div className="mt-2 grid grid-cols-2 gap-x-8">

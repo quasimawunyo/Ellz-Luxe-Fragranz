@@ -13,7 +13,8 @@ import { annexOrderWhatsAppHref } from "@/lib/whatsapp";
 import { OpenAnnexWhatsApp } from "@/components/checkout/open-annex-whatsapp";
 import { resumePaymentAction } from "@/app/actions/orders";
 import { ActionForm } from "@/components/forms/form-status";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
@@ -114,6 +115,12 @@ export default async function ConfirmationPage({
       <p className="mt-6 text-sm text-taupe">
         Delivering to {order.fullName}, {order.addressLine}, {order.locality}, {order.region}.
       </p>
+      <p className="mt-4 text-sm text-taupe">
+        Order number <span className="font-medium text-espresso">{order.orderNumber}</span>
+      </p>
+      <Link href="/track" className={cn(buttonVariants({ variant: "shop" }), "mt-4 inline-flex px-8")}>
+        Track your order
+      </Link>
       {canResumeHostedPay ? (
         <ActionForm action={resumePaymentAction} className="mt-6">
           <input type="hidden" name="orderId" value={order.id} />

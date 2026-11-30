@@ -124,6 +124,9 @@ export default async function CartPage() {
             <Link href="/checkout" className={cn(buttonVariants({ variant: "shop" }), "mt-6 flex")}>
               Checkout
             </Link>
+            <Link href="/track" className="mt-4 inline-flex min-h-11 items-center text-sm text-taupe hover:text-espresso">
+              Already ordered? Track your order
+            </Link>
             <p className="mt-3 text-xs text-taupe">No account needed.</p>
           </aside>
         </div>
