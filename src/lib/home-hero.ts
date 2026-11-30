@@ -84,8 +84,8 @@ export function heroSubline(brands: { name: string }[], custom: string) {
   const written = custom.trim();
   if (written) return written;
   const names = brands.slice(0, 4).map((brand) => brand.name);
-  const lead = names.length ? `${names.join(", ")} and more. ` : "";
-  return `${lead}See and smell them at Ells Luxe Annex, Pantang. Pickup is free. Delivery is within 48 hours in Accra, and 1 to 3 working days across Ghana.`;
+  const houses = names.length ? ` ${names.join(", ")} and more.` : "";
+  return `We do authentic Middle Eastern and niche perfumes in Ghana.${houses}`;
 }
 
 export function featuredBottleOffer(product: CatalogProduct) {
