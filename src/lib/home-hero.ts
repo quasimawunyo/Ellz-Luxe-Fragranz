@@ -50,6 +50,23 @@ export function safeHeroImage(url: string) {
   return HERO_DEFAULTS.imageUrl;
 }
 
+export function housesWeCarry(products: CatalogProduct[]) {
+  const counts = new Map<string, number>();
+  for (const product of products) {
+    if (product.status !== "published" || shopVariants(product).length === 0) continue;
+    const name = product.brand.trim();
+    if (!name) continue;
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([name]) => {
+      const house = getHouseBrand(name);
+      const slug = house?.slug ?? name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      return { name: house?.name ?? name, href: `/brands/${slug}` };
+    });
+}
+
 export function topVisibleBrands(products: CatalogProduct[], limit = 5) {
   const counts = new Map<string, number>();
   for (const product of products) {

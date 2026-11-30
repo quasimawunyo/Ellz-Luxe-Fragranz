@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { featuredBottleOffer, heroHeadlineParts } from "@/lib/home-hero";
+import { featuredBottleOffer, heroHeadlineParts, housesWeCarry } from "@/lib/home-hero";
 import { primaryImage, shopVariants } from "@/lib/catalog/helpers";
 import type { CatalogCollection, CatalogProduct } from "@/lib/catalog/types";
 import { formatMoney } from "@/lib/money";
-import { formatGhanaPhone } from "@/lib/whatsapp";
 
 export function HomeHero({
   eyebrow,
@@ -135,23 +134,29 @@ export function HomeHero({
   );
 }
 
-export function HomeTrust({ location, phone }: { location: string; phone: string }) {
-  const items = [
-    { title: "Authentic bottles", detail: "From direct official distributors" },
-    location ? { title: "Location", detail: location } : null,
-    { title: "Fast delivery", detail: "Within 48 hours in Accra and 1 to 3 days across Ghana" },
-    phone ? { title: "Order on WhatsApp", detail: formatGhanaPhone(phone) } : null,
-  ].filter((item): item is { title: string; detail: string } => Boolean(item));
+export function HomeHouses({ products }: { products: CatalogProduct[] }) {
+  const houses = housesWeCarry(products);
+  if (!houses.length) return null;
   return (
-    <section className="border-y border-espresso/10 bg-white" aria-label="Shop promises">
-      <ul className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-y divide-espresso/10 md:grid-cols-4 md:divide-y-0">
-        {items.map((item) => (
-          <li key={item.title} className="px-4 py-3 md:px-6">
-            <p className="text-[13px] font-semibold leading-5 text-espresso">{item.title}</p>
-            <p className="mt-0.5 text-xs leading-4 text-taupe">{item.detail}</p>
-          </li>
-        ))}
-      </ul>
+    <section className="relative z-10 -mt-11 px-2 sm:px-4" aria-label="Houses we carry">
+      <div className="mx-auto max-w-7xl rounded-3xl bg-snow px-2 py-6 text-center shadow-[0_18px_50px_rgba(13,18,15,0.12)] sm:px-6 md:px-10 md:py-8">
+        <p className="font-serif text-[18px] leading-snug text-espresso md:text-2xl">
+          We carry authentic and original fragrance from all the following houses:
+        </p>
+        <ul className="mt-3 flex flex-wrap items-center justify-center">
+          {houses.map((house, index) => (
+            <li key={house.href} className="inline-flex items-center">
+              <Link
+                href={house.href}
+                className="inline-flex min-h-11 items-center px-1.5 text-[12px] uppercase tracking-[0.16em] text-taupe hover:text-leaf md:text-[13px]"
+              >
+                {house.name}
+              </Link>
+              {index < houses.length - 1 ? <span className="size-1 shrink-0 rounded-full bg-gold" aria-hidden /> : null}
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
