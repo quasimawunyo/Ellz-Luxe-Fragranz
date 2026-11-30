@@ -119,7 +119,7 @@ export function Header({
     <>
       <header
         ref={headerRef}
-        className={`sticky top-0 z-40 text-on-dark ${scrolled ? "border-b border-gold bg-ground/90 backdrop-blur-md" : "bg-ground"}`}
+        className={`sticky top-0 z-40 border-b border-espresso/10 text-espresso ${scrolled ? "bg-white/90 backdrop-blur-md" : "bg-white"}`}
       >
         <div className="mx-auto grid max-w-7xl grid-cols-[2.75rem_1fr_auto] items-center px-3 py-2 lg:grid-cols-[auto_1fr_auto] lg:gap-8 lg:px-4 lg:py-3">
           <button
@@ -136,7 +136,7 @@ export function Header({
           </button>
           <BrandLogo
             className="justify-self-center lg:col-start-1 lg:justify-self-start"
-            imageClassName="h-9 w-auto mix-blend-lighten lg:h-11"
+            imageClassName="h-12 w-auto lg:h-16"
             size={176}
             priority
           />
@@ -149,7 +149,7 @@ export function Header({
                   href={item.href}
                   prefetch
                   aria-current={current ? "page" : undefined}
-                  className={`inline-flex min-h-11 items-center whitespace-nowrap text-[12px] uppercase tracking-[0.14em] xl:text-[13.5px] xl:tracking-[0.16em] ${current ? "text-gold" : "text-muted-dark hover:text-on-dark"}`}
+                  className={`inline-flex min-h-11 items-center whitespace-nowrap text-[12px] uppercase tracking-[0.14em] xl:text-[13.5px] xl:tracking-[0.16em] ${current ? "text-gold-ink" : "text-taupe hover:text-espresso"}`}
                 >
                   {item.label}
                 </Link>
@@ -159,7 +159,7 @@ export function Header({
           <div className="flex shrink-0 items-center justify-end">
             <button
               type="button"
-              className="grid size-11 shrink-0 place-items-center text-on-dark"
+              className="grid size-11 shrink-0 place-items-center text-espresso"
               aria-label="Search"
               aria-expanded={searchOpen}
               onClick={() => setSearchOpen((value) => !value)}
@@ -167,23 +167,23 @@ export function Header({
               <Search className="size-[18px]" strokeWidth={1.75} aria-hidden />
             </button>
             <span className="hidden lg:contents">
-              <ThemeToggle className="text-on-dark hover:text-gold" />
+              <ThemeToggle className="text-espresso hover:text-champagne" />
             </span>
             {ready ? (
               <>
                 {isAdmin ? (
-                  <Link href="/admin" className="hidden min-h-11 items-center px-2 text-[13.5px] uppercase tracking-[0.16em] text-gold lg:inline-flex">
+                  <Link href="/admin" className="hidden min-h-11 items-center px-2 text-[13.5px] uppercase tracking-[0.16em] text-gold-ink lg:inline-flex">
                     Admin
                   </Link>
                 ) : null}
-                <Link href={signedIn ? "/account" : "/login"} className="hidden size-11 place-items-center hover:text-gold lg:grid" aria-label={signedIn ? "Account" : "Log in"}>
+                <Link href={signedIn ? "/account" : "/login"} className="hidden size-11 place-items-center hover:text-champagne lg:grid" aria-label={signedIn ? "Account" : "Log in"}>
                   <User className="size-[18px]" strokeWidth={1.75} aria-hidden />
                 </Link>
               </>
             ) : (
               <span className="hidden size-11 lg:inline-block" aria-hidden />
             )}
-            <SavedHeartLink className="hidden size-11 place-items-center hover:text-gold lg:grid" />
+            <SavedHeartLink className="hidden size-11 place-items-center hover:text-champagne lg:grid" />
             <Link href="/cart" className="relative grid size-11 shrink-0 place-items-center" aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}>
               <ShoppingBag className="size-[18px]" strokeWidth={1.75} aria-hidden />
               {ready && cartCount > 0 ? (
@@ -195,7 +195,7 @@ export function Header({
           </div>
         </div>
         {searchOpen ? (
-          <div className="border-t border-gold/30 bg-ground">
+          <div className="border-t border-espresso/10 bg-white">
             <form
               className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3"
               onSubmit={(event) => {
@@ -204,7 +204,7 @@ export function Header({
                 router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
               }}
             >
-              <Search className="size-4 text-muted-dark" aria-hidden />
+              <Search className="size-4 text-taupe" aria-hidden />
               <label className="sr-only" htmlFor="site-search">
                 Search products
               </label>
@@ -215,7 +215,7 @@ export function Header({
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Search perfumes"
                 autoComplete="off"
-                className="h-11 flex-1 bg-transparent text-sm text-on-dark outline-none"
+                className="h-11 flex-1 bg-transparent text-sm text-espresso outline-none"
               />
             </form>
             {needle ? <SearchMatches matches={matches} query={searchQuery} onPick={() => setSearchOpen(false)} /> : null}
@@ -224,19 +224,19 @@ export function Header({
       </header>
       {open ? (
         <nav
-          className="fixed inset-x-0 bottom-0 z-[60] overflow-y-auto bg-ground-deep px-6 pb-10 pt-6 text-on-dark lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-[60] overflow-y-auto bg-white px-6 pb-10 pt-6 text-espresso lg:hidden"
           style={{ top: panelTop }}
           aria-label="Menu"
         >
           <form
-            className="flex items-center gap-3 rounded-full border border-gold/30 px-5"
+            className="flex items-center gap-3 rounded-full border border-espresso/15 px-5"
             onSubmit={(event) => {
               event.preventDefault();
               setOpen(false);
               router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
             }}
           >
-            <Search className="size-4 text-muted-dark" aria-hidden />
+            <Search className="size-4 text-taupe" aria-hidden />
             <label className="sr-only" htmlFor="site-search-mobile">
               Search products
             </label>
@@ -246,7 +246,7 @@ export function Header({
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Search perfumes"
               autoComplete="off"
-              className="h-12 flex-1 bg-transparent text-sm text-on-dark outline-none"
+              className="h-12 flex-1 bg-transparent text-sm text-espresso outline-none"
             />
           </form>
           {needle ? <SearchMatches matches={matches} query={searchQuery} onPick={() => setOpen(false)} /> : null}
@@ -259,7 +259,7 @@ export function Header({
                   href={item.href}
                   prefetch
                   aria-current={current ? "page" : undefined}
-                  className={`flex min-h-14 items-center border-b border-gold/20 font-serif text-2xl ${current ? "text-gold" : "text-on-dark"}`}
+                  className={`flex min-h-14 items-center border-b border-espresso/10 font-serif text-2xl ${current ? "text-gold-ink" : "text-espresso"}`}
                   onClick={() => setOpen(false)}
                 >
                   {item.label}
@@ -267,14 +267,14 @@ export function Header({
               );
             })}
           </div>
-          <p className="mt-10 text-sm text-muted-dark">Browse</p>
+          <p className="mt-10 text-sm text-taupe">Browse</p>
           <div className="mt-2 grid grid-cols-2 gap-x-8">
             {shopLinks.map((link) => (
               <Link
                 key={link.href + link.label}
                 href={link.href}
                 prefetch
-                className="flex min-h-11 items-center border-b border-gold/20 py-3 text-sm"
+                className="flex min-h-11 items-center border-b border-espresso/10 py-3 text-sm"
                 onClick={() => setOpen(false)}
               >
                 {link.label}
@@ -321,7 +321,7 @@ function SearchMatches({
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-dark">No matches for {query.trim()}.</p>
+        <p className="text-sm text-taupe">No matches for {query.trim()}.</p>
       )}
     </div>
   );

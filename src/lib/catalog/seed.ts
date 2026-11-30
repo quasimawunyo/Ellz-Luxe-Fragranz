@@ -381,8 +381,8 @@ export const DEMO_SETTINGS: StoreSettings = {
   heroSubline: "",
   heroPrimaryLabel: "Shop all perfumes",
   heroSecondaryLabel: "Order on WhatsApp",
-  heroImageUrl: "/images/hero.jpg",
-  heroImageAlt: "A glass perfume bottle spraying on a dark wood table",
+  heroImageUrl: "/images/hero-lineup.jpg",
+  heroImageAlt: "Perfume bottles lined up on a marble table at dusk, with a lantern and an arched window",
   deliveryMethods: [
     {
       id: "accra",

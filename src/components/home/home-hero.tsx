@@ -98,7 +98,7 @@ export function HomeHero({
                 sizes="(min-width: 1024px) 42vw, 100vw"
                 className="object-cover"
               />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ground-deep/80 to-transparent" aria-hidden />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ground-deep/55 to-transparent" aria-hidden />
               {featured && offer ? (
                 <div className="absolute bottom-3 left-3 max-w-56 rounded-2xl border border-gold/50 bg-ground-deep/75 p-3 backdrop-blur-md">
                   <p className="text-[11px] uppercase tracking-[0.18em] text-gold">Featured</p>
@@ -191,19 +191,18 @@ export function HomeCollections({
             <Link
               key={tile.slug}
               href={tile.href}
-              className="hero-lift group relative flex min-h-44 overflow-hidden rounded-[20px] border border-transparent bg-ground p-5 text-on-dark hover:border-gold"
+              className="hero-lift group relative flex min-h-44 overflow-hidden rounded-[20px] border border-espresso/10 bg-snow p-5 text-espresso hover:border-gold"
             >
-              <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(201,164,92,0.22),transparent_58%)]" aria-hidden />
               {tile.photo ? (
                 <span className="pointer-events-none absolute inset-y-0 right-0 w-1/2">
                   <Image src={tile.photo} alt="" fill sizes="(min-width: 1024px) 12vw, 25vw" className="object-cover" />
-                  <span className="absolute inset-0 bg-gradient-to-r from-ground to-ground/20" aria-hidden />
+                  <span className="absolute inset-0 bg-gradient-to-r from-snow to-transparent" aria-hidden />
                 </span>
               ) : null}
               <span className="relative flex flex-col">
                 <span className="font-serif text-2xl leading-tight">{tile.title}</span>
-                <span className="mt-2 text-sm text-muted-dark">{tile.name}</span>
-                <span className="mt-auto pt-6 text-[12px] uppercase tracking-[0.16em] text-gold">Shop now</span>
+                <span className="mt-2 text-sm text-taupe">{tile.name}</span>
+                <span className="mt-auto pt-6 text-[12px] uppercase tracking-[0.16em] text-gold-ink">Shop now</span>
               </span>
             </Link>
           ))}

@@ -8,8 +8,8 @@ export const HERO_DEFAULTS = {
   headline: "your scent. *your signature.*",
   primaryLabel: "Shop all perfumes",
   secondaryLabel: "Order on WhatsApp",
-  imageUrl: "/images/hero.jpg",
-  imageAlt: "A glass perfume bottle spraying on a dark wood table",
+  imageUrl: "/images/hero-lineup.jpg",
+  imageAlt: "Perfume bottles lined up on a marble table at dusk, with a lantern and an arched window",
   whatsappMessage: "Hello EllzLuxe, I would like help choosing a perfume.",
 } as const;
 

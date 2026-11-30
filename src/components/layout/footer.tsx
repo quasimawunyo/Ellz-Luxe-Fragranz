@@ -62,7 +62,7 @@ export function Footer({
         </div>
       </div>
       <div className="border-t border-espresso/10 px-4 py-4 text-center text-xs text-taupe">
-        © {new Date().getFullYear()} EllzLuxe Fragranz
+        © {new Date().getFullYear()} EllzLuxe Fragranz · Vantage Bridge Technologies
       </div>
     </footer>
   );
