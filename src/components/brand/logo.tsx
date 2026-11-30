@@ -4,12 +4,14 @@ import { cn } from "@/lib/utils";
 
 export function BrandLogo({
   className,
+  imageClassName,
   size = 160,
   priority = false,
   href = "/",
   label = "EllzLuxe Fragranz home",
 }: {
   className?: string;
+  imageClassName?: string;
   size?: number;
   priority?: boolean;
   href?: string | false;
@@ -18,11 +20,11 @@ export function BrandLogo({
   const image = (
     <Image
       src="/images/logo.png"
-      alt={label}
+      alt={href ? "" : label}
       width={size}
       height={size}
       priority={priority}
-      className="h-auto w-full bg-transparent object-contain"
+      className={cn("h-auto w-full bg-transparent object-contain", imageClassName)}
     />
   );
   const classes = cn("inline-flex shrink-0 bg-transparent", className);

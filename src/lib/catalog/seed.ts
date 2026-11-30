@@ -376,6 +376,13 @@ export const DEMO_SETTINGS: StoreSettings = {
   authenticityNote: AUTHENTICITY_NOTE,
   scentFamilies: [...SCENT_FAMILIES],
   brandOfTheMonth: "",
+  heroEyebrow: "Perfume boutique, Pantang",
+  heroHeadline: "your scent. *your signature.*",
+  heroSubline: "",
+  heroPrimaryLabel: "Shop all perfumes",
+  heroSecondaryLabel: "Order on WhatsApp",
+  heroImageUrl: "/images/hero.jpg",
+  heroImageAlt: "A glass perfume bottle spraying on a dark wood table",
   deliveryMethods: [
     {
       id: "accra",

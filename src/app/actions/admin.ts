@@ -9,7 +9,8 @@ import { productInputSchema } from "@/lib/validations";
 import { parseSizeRows } from "@/lib/catalog/save-sizes";
 import { recordStaffActivity } from "@/lib/admin/activity";
 import { formatMoney, minorFromCedisInput } from "@/lib/money";
-import { isR2Configured, uploadProductPhoto } from "@/lib/storage/r2";
+import { heroFieldProblem, safeHeroImage } from "@/lib/home-hero";
+import { isR2Configured, uploadProductPhoto, uploadSitePhoto } from "@/lib/storage/r2";
 import type { DeliveryMethod } from "@/lib/catalog/types";
 
 function needDb() {
@@ -66,6 +67,39 @@ export async function deleteCategoryAction(_prev: { error?: string; ok?: boolean
 
 export async function saveSettingsAction(_prev: { error?: string; ok?: boolean; message?: string } | null, formData: FormData) {
   const auth = await requireAdmin();
+  const heroInput = {
+    headline: String(formData.get("heroHeadline") ?? ""),
+    subline: String(formData.get("heroSubline") ?? ""),
+    eyebrow: String(formData.get("heroEyebrow") ?? ""),
+    primaryLabel: String(formData.get("heroPrimaryLabel") ?? ""),
+    secondaryLabel: String(formData.get("heroSecondaryLabel") ?? ""),
+    imageAlt: String(formData.get("heroImageAlt") ?? ""),
+  };
+  const heroProblem = heroFieldProblem(heroInput);
+  if (heroProblem) return { error: heroProblem.error, focus: heroProblem.focus };
+  let heroImageUrl = String(formData.get("heroImageUrl") ?? "").trim();
+  const heroFile = formData.get("heroImageFile");
+  if (heroFile instanceof File && heroFile.size > 0) {
+    if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(heroFile.type)) {
+      return { error: "Use a JPEG, PNG, WebP, or AVIF photo.", focus: "heroImageFile" };
+    }
+    if (heroFile.size > 5_000_000) return { error: "The hero photo must be under 5 MB.", focus: "heroImageFile" };
+    if (!isR2Configured()) return { error: "Photo storage is not ready. Paste an image address instead.", focus: "heroImageUrl" };
+    try {
+      const sharp = (await import("sharp")).default;
+      const body = await sharp(Buffer.from(await heroFile.arrayBuffer()))
+        .rotate()
+        .resize({ width: 1600, withoutEnlargement: true })
+        .webp({ quality: 72 })
+        .toBuffer();
+      heroImageUrl = await uploadSitePhoto({ name: "hero", body: new Uint8Array(body), contentType: "image/webp" });
+    } catch {
+      return { error: "The hero photo could not be saved. Paste an image address instead.", focus: "heroImageFile" };
+    }
+  }
+  if (heroImageUrl && safeHeroImage(heroImageUrl) !== heroImageUrl) {
+    return { error: "Use a photo already on this shop, or upload one.", focus: "heroImageUrl" };
+  }
   const admin = needDb();
   const current = await admin.from("store_settings").select("key, value");
   const before = new Map((current.data ?? []).map((row) => [String(row.key), JSON.stringify(row.value ?? "")]));
@@ -89,6 +123,13 @@ export async function saveSettingsAction(_prev: { error?: string; ok?: boolean; 
     ["delivery_promise", formData.get("deliveryPromise")],
     ["authenticity_note", formData.get("authenticityNote")],
     ["brand_of_the_month", formData.get("brandOfTheMonth")],
+    ["hero_eyebrow", heroInput.eyebrow],
+    ["hero_headline", heroInput.headline],
+    ["hero_subline", heroInput.subline],
+    ["hero_primary_label", heroInput.primaryLabel],
+    ["hero_secondary_label", heroInput.secondaryLabel],
+    ["hero_image_url", heroImageUrl],
+    ["hero_image_alt", heroInput.imageAlt],
   ] as const;
   const scentFamilies = String(formData.get("scentFamilies") ?? "")
     .split("\n")

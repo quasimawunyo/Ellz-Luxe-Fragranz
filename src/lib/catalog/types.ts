@@ -95,6 +95,13 @@ export type StoreSettings = {
   authenticityNote: string;
   scentFamilies: string[];
   brandOfTheMonth: string;
+  heroEyebrow: string;
+  heroHeadline: string;
+  heroSubline: string;
+  heroPrimaryLabel: string;
+  heroSecondaryLabel: string;
+  heroImageUrl: string;
+  heroImageAlt: string;
   deliveryMethods: DeliveryMethod[];
 };
 

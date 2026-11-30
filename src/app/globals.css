@@ -14,6 +14,12 @@
   --foreground: var(--espresso);
   --muted: var(--taupe);
   --ring: var(--champagne);
+  --gold: #c9a45c;
+  --gold-ink: #8a6a24;
+  --ground: #141a16;
+  --ground-deep: #0d120f;
+  --on-dark: #f3eee4;
+  --muted-dark: #d2ccbf;
 }
 
 .dark {
@@ -39,6 +45,12 @@
   --color-channel: var(--channel);
   --color-white: var(--white);
   --color-snow: var(--snow);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-ground: var(--ground);
+  --color-ground-deep: var(--ground-deep);
+  --color-on-dark: var(--on-dark);
+  --color-muted-dark: var(--muted-dark);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-outfit);
@@ -78,13 +90,52 @@ h3,
 }
 
 :focus-visible {
-  outline: 2px solid var(--champagne);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
 .luxe-panel {
   border: 1px solid color-mix(in srgb, var(--espresso) 12%, transparent);
   background: var(--white);
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-photo {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-rise {
+  animation: hero-rise 0.7s ease both;
+}
+
+.hero-photo {
+  animation: hero-photo 1.2s ease both;
+}
+
+.hero-lift {
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.hero-lift:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -94,5 +145,14 @@ h3,
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .hero-rise,
+  .hero-photo,
+  .hero-lift,
+  .hero-lift:hover {
+    animation: none;
+    transform: none;
+    transition: none;
   }
 }

@@ -53,7 +53,7 @@ async function ChromeHeader() {
 
   return (
     <>
-      <PublicAnnouncement message={settings.deliveryPromise} />
+      <PublicAnnouncement location={settings.location} phone={settings.contactPhone} message={settings.deliveryPromise} />
       <Header
         cartCount={cartCount}
         signedIn={signedIn}

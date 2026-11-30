@@ -35,3 +35,21 @@ export async function uploadProductPhoto(input: { productId: string; body: Uint8
   );
   return productImageUrl(env.r2PublicBaseUrl, key);
 }
+
+export async function uploadSitePhoto(input: { name: string; body: Uint8Array; contentType: string }) {
+  if (!isR2Configured() || !env.r2Bucket || !env.r2PublicBaseUrl) {
+    throw new Error("Photo storage is not ready.");
+  }
+  const extension = input.contentType === "image/png" ? "png" : input.contentType === "image/webp" ? "webp" : input.contentType === "image/avif" ? "avif" : "jpg";
+  const key = `site/${input.name}-${crypto.randomUUID()}.${extension}`;
+  await client().send(
+    new PutObjectCommand({
+      Bucket: env.r2Bucket,
+      Key: key,
+      Body: input.body,
+      ContentType: input.contentType,
+      CacheControl: "public, max-age=31536000, immutable",
+    }),
+  );
+  return productImageUrl(env.r2PublicBaseUrl, key);
+}

@@ -8,6 +8,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { createUserSupabase } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { averageRating } from "@/lib/reviews/text";
+import { HERO_DEFAULTS, safeHeroImage } from "@/lib/home-hero";
 import { AUTHENTICITY_NOTE, DELIVERY_PROMISE, SCENT_FAMILIES, scentSlug } from "@/lib/shop-copy";
 import { shopFilterSchema, type ShopFilters } from "@/lib/validations";
 
@@ -73,6 +74,13 @@ async function readStoreSettings(supabase: NonNullable<Awaited<ReturnType<typeof
     authenticityNote: String(map.authenticity_note ?? "").trim() || AUTHENTICITY_NOTE,
     scentFamilies: scentFamilyNames(map.scent_families),
     brandOfTheMonth: String(map.brand_of_the_month ?? "").trim(),
+    heroEyebrow: String(map.hero_eyebrow ?? "").trim() || HERO_DEFAULTS.eyebrow,
+    heroHeadline: String(map.hero_headline ?? "").trim() || HERO_DEFAULTS.headline,
+    heroSubline: String(map.hero_subline ?? "").trim(),
+    heroPrimaryLabel: String(map.hero_primary_label ?? "").trim() || HERO_DEFAULTS.primaryLabel,
+    heroSecondaryLabel: String(map.hero_secondary_label ?? "").trim() || HERO_DEFAULTS.secondaryLabel,
+    heroImageUrl: safeHeroImage(String(map.hero_image_url ?? "")),
+    heroImageAlt: String(map.hero_image_alt ?? "").trim() || HERO_DEFAULTS.imageAlt,
     deliveryMethods: (map.delivery_methods as StoreSettings["deliveryMethods"]) ?? DEMO_SETTINGS.deliveryMethods,
   };
 }

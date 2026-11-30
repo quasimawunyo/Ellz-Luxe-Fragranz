@@ -10,12 +10,14 @@ import "./globals.css";
 
 const outfit = Outfit({
   subsets: ["latin"],
+  display: "swap",
   variable: "--font-outfit",
 });
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
-  weight: ["400", "600"],
+  display: "swap",
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   variable: "--font-playfair",
   preload: false,

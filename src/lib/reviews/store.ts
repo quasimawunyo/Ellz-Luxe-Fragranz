@@ -22,6 +22,24 @@ export async function countPendingReviews() {
   return count ?? 0;
 }
 
+export async function approvedShopRating() {
+  const admin = createServiceClient();
+  if (!admin) return null;
+  const { data, error } = await admin.from("reviews").select("product_id, rating").eq("status", "approved");
+  if (error || !data?.length) return null;
+  const ratings = data.map((row) => Number(row.rating)).filter((rating) => rating >= 1 && rating <= 5);
+  const average = averageRating(ratings);
+  if (average == null) return null;
+  const counts = new Map<string, number>();
+  for (const row of data) {
+    const productId = String(row.product_id);
+    counts.set(productId, (counts.get(productId) ?? 0) + 1);
+  }
+  const productId = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (!productId) return null;
+  return { average, count: ratings.length, productId };
+}
+
 export async function approvedReviewStats() {
   const admin = createServiceClient();
   if (!admin) return new Map<string, { average: number; count: number }>();

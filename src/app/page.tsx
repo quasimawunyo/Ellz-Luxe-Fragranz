@@ -2,16 +2,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { FlashSales, picturesForFlashSales } from "@/components/home/flash-sales";
-import { HeroAnnouncement } from "@/components/home/hero-announcement";
-import { HomeHero } from "@/components/home/home-hero";
+import { HomeCollections, HomeHero, HomeTrust } from "@/components/home/home-hero";
 import { NewsletterBand } from "@/components/home/newsletter-band";
 import { ProductCard, ProductGrid } from "@/components/product/product-card";
 import { primaryImage, stockedCollections, takeUniqueBottles, unusedPicture } from "@/lib/catalog/helpers";
 import { getCollections, getDiscountedProducts, getFeaturedProducts, getNewArrivals, getPublishedProducts, getStoreSettings } from "@/lib/catalog/queries";
 import { env } from "@/lib/env";
+import { HERO_DEFAULTS, heroSubline, topVisibleBrands } from "@/lib/home-hero";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
-import { ghanaWaDigits } from "@/lib/whatsapp";
+import { approvedShopRating } from "@/lib/reviews/store";
+import { ghanaWaDigits, whatsappHref } from "@/lib/whatsapp";
 
 export const metadata = pageMetadata({
   description: PAGE_DESCRIPTIONS.home,
@@ -19,13 +20,14 @@ export const metadata = pageMetadata({
 });
 
 export default async function HomePage() {
-  const [featured, discounted, arrivals, collections, settings, published, nonce] = await Promise.all([
+  const [featured, discounted, arrivals, collections, settings, published, rating, nonce] = await Promise.all([
     getFeaturedProducts(),
     getDiscountedProducts(),
     getNewArrivals(),
     getCollections(),
     getStoreSettings(),
     getPublishedProducts(),
+    approvedShopRating(),
     headers().then((value) => value.get("x-nonce") ?? undefined),
   ]);
   const categoryOrder = ["col-women", "col-men", "col-unisex", "col-gifts"];
@@ -68,8 +70,24 @@ export default async function HomePage() {
   return (
     <>
       <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }} />
-      <HomeHero />
-      <HeroAnnouncement message={settings.deliveryPromise} />
+      <HomeHero
+        eyebrow={settings.heroEyebrow}
+        headline={settings.heroHeadline}
+        subline={heroSubline(topVisibleBrands(published, 4), settings.heroSubline)}
+        primaryLabel={settings.heroPrimaryLabel}
+        secondaryLabel={settings.heroSecondaryLabel}
+        imageUrl={settings.heroImageUrl}
+        imageAlt={settings.heroImageAlt}
+        whatsappHref={whatsappHref(settings.contactPhone, HERO_DEFAULTS.whatsappMessage)}
+        brands={topVisibleBrands(published)}
+        review={(() => {
+          const bottle = rating ? published.find((product) => product.id === rating.productId) : null;
+          return rating && bottle ? { average: rating.average, count: rating.count, href: `/product/${bottle.slug}` } : null;
+        })()}
+        featured={featured[0] ?? null}
+      />
+      <HomeTrust location={settings.location} phone={settings.contactPhone} />
+      <HomeCollections collections={collections} products={published} />
 
       <section className="bg-white px-4 py-12" aria-label="New arrivals">
         <div className="mx-auto max-w-7xl">

@@ -24,7 +24,7 @@ export function SiteChrome({
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:px-4 focus:py-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:inline-flex focus:min-h-11 focus:items-center focus:bg-ground focus:px-4 focus:text-on-dark"
       >
         Skip to content
       </a>

@@ -23,7 +23,7 @@ export default async function AdminSettingsPage() {
           <span className="text-taupe"> — staff roles, keys, the callback URL, and the data source.</span>
         </p>
       ) : null}
-      <ActionForm action={saveSettingsAction} className="mt-8 space-y-4">
+      <ActionForm action={saveSettingsAction} encType="multipart/form-data" className="mt-8 space-y-4">
         <div>
           <Label htmlFor="announcement">Announcement</Label>
           <Input id="announcement" name="announcement" defaultValue={settings.announcement} />
@@ -107,6 +107,40 @@ export default async function AdminSettingsPage() {
           <Label htmlFor="brandOfTheMonth">Brand of the month</Label>
           <Input id="brandOfTheMonth" name="brandOfTheMonth" defaultValue={settings.brandOfTheMonth} />
           <p className="mt-1 text-sm text-taupe">Admin note: leave this blank until you name the brand. The shop will not choose one.</p>
+        </div>
+        <h2 className="pt-4 text-lg font-semibold">Homepage hero</h2>
+        <p className="text-sm text-taupe">Wrap the gold phrase in asterisks, for example your scent. *your signature.* Leave the subline empty to name the brands with the most bottles.</p>
+        <div>
+          <Label htmlFor="heroEyebrow">Eyebrow</Label>
+          <Input id="heroEyebrow" name="heroEyebrow" defaultValue={settings.heroEyebrow} maxLength={80} />
+        </div>
+        <div>
+          <Label htmlFor="heroHeadline">Headline</Label>
+          <Input id="heroHeadline" name="heroHeadline" defaultValue={settings.heroHeadline} maxLength={82} />
+        </div>
+        <div>
+          <Label htmlFor="heroSubline">Subline</Label>
+          <Textarea id="heroSubline" name="heroSubline" defaultValue={settings.heroSubline} maxLength={220} />
+        </div>
+        <div>
+          <Label htmlFor="heroPrimaryLabel">Shop button</Label>
+          <Input id="heroPrimaryLabel" name="heroPrimaryLabel" defaultValue={settings.heroPrimaryLabel} maxLength={40} />
+        </div>
+        <div>
+          <Label htmlFor="heroSecondaryLabel">WhatsApp button</Label>
+          <Input id="heroSecondaryLabel" name="heroSecondaryLabel" defaultValue={settings.heroSecondaryLabel} maxLength={40} />
+        </div>
+        <div>
+          <Label htmlFor="heroImageUrl">Hero photo address</Label>
+          <Input id="heroImageUrl" name="heroImageUrl" defaultValue={settings.heroImageUrl} />
+        </div>
+        <div>
+          <Label htmlFor="heroImageFile">Or upload a photo</Label>
+          <Input id="heroImageFile" name="heroImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif" />
+        </div>
+        <div>
+          <Label htmlFor="heroImageAlt">Photo description</Label>
+          <Input id="heroImageAlt" name="heroImageAlt" defaultValue={settings.heroImageAlt} maxLength={160} />
         </div>
         <h2 className="pt-4 text-lg font-semibold">Delivery</h2>
         <p className="text-sm text-taupe">

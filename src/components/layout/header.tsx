@@ -12,10 +12,17 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 const NAV = [
   { href: "/shop", label: "Shop" },
-  { href: "/collections", label: "Categories" },
+  { href: "/collections", label: "Collections" },
+  { href: "/brands", label: "Brands" },
+  { href: "/new", label: "New arrivals" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
+
+function navCurrent(pathname: string, href: string) {
+  if (href === "/shop") return pathname === "/shop";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export type HeaderSearchHit = {
   slug: string;
@@ -60,6 +67,7 @@ export function Header({
     return true;
   });
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [panelTop, setPanelTop] = useState(0);
@@ -84,6 +92,13 @@ export function Header({
   }, [searchOpen]);
 
   useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
     const measure = () => setPanelTop(headerRef.current?.getBoundingClientRect().bottom ?? 0);
     measure();
@@ -102,57 +117,75 @@ export function Header({
 
   return (
     <>
-      <header ref={headerRef} className="sticky top-0 z-40 border-b border-espresso/10 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3 lg:grid lg:grid-cols-[1fr_auto_1fr]">
-          <div className="flex min-w-0 flex-1 items-center">
-            <button
-              type="button"
-              className="grid size-11 shrink-0 place-items-center lg:hidden"
-              aria-label={open ? "Close menu" : "Open menu"}
-              onClick={() => {
-                setPanelTop(headerRef.current?.getBoundingClientRect().bottom ?? 0);
-                setOpen((value) => !value);
-              }}
-            >
-              {open ? <X className="size-[18px]" strokeWidth={1.75} /> : <Menu className="size-[18px]" strokeWidth={1.75} />}
-            </button>
-            <BrandLogo className="ml-1 w-[3.75rem] shrink-0 sm:ml-0 sm:w-24 md:w-28" size={224} priority />
-          </div>
-          <nav className="hidden items-center gap-8 text-sm text-taupe lg:flex" aria-label="Main navigation">
-            {NAV.map((item) => (
-              <Link key={item.href} href={item.href} prefetch className="inline-flex min-h-11 items-center hover:text-espresso">
-                {item.label}
-              </Link>
-            ))}
+      <header
+        ref={headerRef}
+        className={`sticky top-0 z-40 text-on-dark ${scrolled ? "border-b border-gold bg-ground/90 backdrop-blur-md" : "bg-ground"}`}
+      >
+        <div className="mx-auto grid max-w-7xl grid-cols-[2.75rem_1fr_auto] items-center px-3 py-2 lg:grid-cols-[auto_1fr_auto] lg:gap-8 lg:px-4 lg:py-3">
+          <button
+            type="button"
+            className="grid size-11 place-items-center lg:hidden"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => {
+              setSearchOpen(false);
+              setPanelTop(headerRef.current?.getBoundingClientRect().bottom ?? 0);
+              setOpen((value) => !value);
+            }}
+          >
+            {open ? <X className="size-[18px]" strokeWidth={1.75} aria-hidden /> : <Menu className="size-[18px]" strokeWidth={1.75} aria-hidden />}
+          </button>
+          <BrandLogo
+            className="justify-self-center lg:col-start-1 lg:justify-self-start"
+            imageClassName="h-9 w-auto mix-blend-lighten lg:h-11"
+            size={176}
+            priority
+          />
+          <nav className="hidden min-w-0 items-center justify-center gap-x-4 lg:flex xl:gap-x-6" aria-label="Main navigation">
+            {NAV.map((item) => {
+              const current = navCurrent(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  prefetch
+                  aria-current={current ? "page" : undefined}
+                  className={`inline-flex min-h-11 items-center whitespace-nowrap text-[12px] uppercase tracking-[0.14em] xl:text-[13.5px] xl:tracking-[0.16em] ${current ? "text-gold" : "text-muted-dark hover:text-on-dark"}`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
-          <div className="ml-auto flex shrink-0 items-center">
+          <div className="flex shrink-0 items-center justify-end">
             <button
               type="button"
-              className="grid size-11 shrink-0 place-items-center text-espresso"
+              className="grid size-11 shrink-0 place-items-center text-on-dark"
               aria-label="Search"
               aria-expanded={searchOpen}
               onClick={() => setSearchOpen((value) => !value)}
             >
-              <Search className="size-[18px]" strokeWidth={1.75} />
+              <Search className="size-[18px]" strokeWidth={1.75} aria-hidden />
             </button>
-            <ThemeToggle className="text-espresso hover:text-champagne" />
+            <span className="hidden lg:contents">
+              <ThemeToggle className="text-on-dark hover:text-gold" />
+            </span>
             {ready ? (
               <>
                 {isAdmin ? (
-                  <Link href="/admin" className="hidden px-2 text-sm hover:text-espresso lg:inline">
+                  <Link href="/admin" className="hidden min-h-11 items-center px-2 text-[13.5px] uppercase tracking-[0.16em] text-gold lg:inline-flex">
                     Admin
                   </Link>
                 ) : null}
-                <Link href={signedIn ? "/account" : "/login"} className="grid size-11 shrink-0 place-items-center hover:text-champagne" aria-label={signedIn ? "Account" : "Log in"}>
-                  <User className="size-[18px]" strokeWidth={1.75} />
+                <Link href={signedIn ? "/account" : "/login"} className="hidden size-11 place-items-center hover:text-gold lg:grid" aria-label={signedIn ? "Account" : "Log in"}>
+                  <User className="size-[18px]" strokeWidth={1.75} aria-hidden />
                 </Link>
               </>
             ) : (
-              <span className="inline-block size-11" aria-hidden />
+              <span className="hidden size-11 lg:inline-block" aria-hidden />
             )}
-            <SavedHeartLink className="grid size-11 shrink-0 place-items-center hover:text-champagne" />
+            <SavedHeartLink className="hidden size-11 place-items-center hover:text-gold lg:grid" />
             <Link href="/cart" className="relative grid size-11 shrink-0 place-items-center" aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}>
-              <ShoppingBag className="size-[18px]" strokeWidth={1.75} />
+              <ShoppingBag className="size-[18px]" strokeWidth={1.75} aria-hidden />
               {ready && cartCount > 0 ? (
                 <span className="absolute right-0 top-0 grid size-4 place-items-center rounded-full bg-leaf text-[9px] font-medium text-snow">
                   {cartCount}
@@ -162,7 +195,7 @@ export function Header({
           </div>
         </div>
         {searchOpen ? (
-          <div className="border-t border-espresso/10 bg-white">
+          <div className="border-t border-gold/30 bg-ground">
             <form
               className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3"
               onSubmit={(event) => {
@@ -171,7 +204,7 @@ export function Header({
                 router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
               }}
             >
-              <Search className="size-4 text-taupe" />
+              <Search className="size-4 text-muted-dark" aria-hidden />
               <label className="sr-only" htmlFor="site-search">
                 Search products
               </label>
@@ -182,7 +215,7 @@ export function Header({
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Search perfumes"
                 autoComplete="off"
-                className="h-11 flex-1 bg-transparent text-sm outline-none"
+                className="h-11 flex-1 bg-transparent text-sm text-on-dark outline-none"
               />
             </form>
             {needle ? <SearchMatches matches={matches} query={searchQuery} onPick={() => setSearchOpen(false)} /> : null}
@@ -191,19 +224,19 @@ export function Header({
       </header>
       {open ? (
         <nav
-          className="fixed inset-x-0 bottom-0 z-[60] overflow-y-auto bg-ivory px-6 pb-10 pt-6 lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-[60] overflow-y-auto bg-ground-deep px-6 pb-10 pt-6 text-on-dark lg:hidden"
           style={{ top: panelTop }}
           aria-label="Menu"
         >
           <form
-            className="flex items-center gap-3 rounded-full border border-espresso/15 bg-white px-5"
+            className="flex items-center gap-3 rounded-full border border-gold/30 px-5"
             onSubmit={(event) => {
               event.preventDefault();
               setOpen(false);
               router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
             }}
           >
-            <Search className="size-4 text-taupe" />
+            <Search className="size-4 text-muted-dark" aria-hidden />
             <label className="sr-only" htmlFor="site-search-mobile">
               Search products
             </label>
@@ -213,31 +246,35 @@ export function Header({
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Search perfumes"
               autoComplete="off"
-              className="h-12 flex-1 bg-transparent text-sm outline-none"
+              className="h-12 flex-1 bg-transparent text-sm text-on-dark outline-none"
             />
           </form>
           {needle ? <SearchMatches matches={matches} query={searchQuery} onPick={() => setOpen(false)} /> : null}
           <div className="mt-8">
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                prefetch
-                className="block border-b border-espresso/10 py-4 text-base"
-                onClick={() => setOpen(false)}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {NAV.map((item) => {
+              const current = navCurrent(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  prefetch
+                  aria-current={current ? "page" : undefined}
+                  className={`flex min-h-14 items-center border-b border-gold/20 font-serif text-2xl ${current ? "text-gold" : "text-on-dark"}`}
+                  onClick={() => setOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </div>
-          <p className="mt-10 text-sm text-taupe">Browse</p>
+          <p className="mt-10 text-sm text-muted-dark">Browse</p>
           <div className="mt-2 grid grid-cols-2 gap-x-8">
             {shopLinks.map((link) => (
               <Link
                 key={link.href + link.label}
                 href={link.href}
                 prefetch
-                className="border-b border-espresso/10 py-3 text-sm"
+                className="flex min-h-11 items-center border-b border-gold/20 py-3 text-sm"
                 onClick={() => setOpen(false)}
               >
                 {link.label}
@@ -245,7 +282,7 @@ export function Header({
             ))}
           </div>
           {isAdmin ? (
-            <Link href="/admin" className="mt-6 block py-3 text-sm" onClick={() => setOpen(false)}>
+            <Link href="/admin" className="mt-6 flex min-h-11 items-center text-sm" onClick={() => setOpen(false)}>
               Admin
             </Link>
           ) : null}
@@ -284,7 +321,7 @@ function SearchMatches({
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-taupe">No matches for {query.trim()}.</p>
+        <p className="text-sm text-muted-dark">No matches for {query.trim()}.</p>
       )}
     </div>
   );
