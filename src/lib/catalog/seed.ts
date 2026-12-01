@@ -351,7 +351,7 @@ export const DEMO_PRODUCTS: CatalogProduct[] = [
 
 export const DEMO_SETTINGS: StoreSettings = {
   announcement: "EllzLuxe Fragranz · WhatsApp 0593634512",
-  contactEmail: "ellzluxefragranz@gmail.com",
+  contactEmail: "info@ellzluxefragranz.com",
   contactPhone: "0593634512",
   location: "Ells Luxe Annex, Pantang",
   instagramUrl: "https://www.instagram.com/ellzLuxe_fragranz.gh/",
@@ -367,9 +367,9 @@ export const DEMO_SETTINGS: StoreSettings = {
   returnsNote:
     "Message WhatsApp 0593634512 before returning anything. We replace or make right a bottle we sent in error or that arrived damaged. Opened fragrance is not refunded except for a packing or sending error on our side. Pickup and delivery disputes are handled from Ells Luxe Annex.",
   privacyNote:
-    "EllzLuxe Fragranz uses your name, email, phone, delivery area, and order contents to fulfill orders, answer messages, and send restock or email updates you asked for. Payment is taken at checkout by mobile money or card, and the order is marked paid only after that payment is confirmed. We do not sell your details. Email ellzluxefragranz@gmail.com or WhatsApp 0593634512 to ask what we hold.",
+    "EllzLuxe Fragranz uses your name, email, phone, delivery area, and order contents to fulfill orders, answer messages, and send restock or email updates you asked for. Payment is taken at checkout by mobile money or card, and the order is marked paid only after that payment is confirmed. We do not sell your details. Email info@ellzluxefragranz.com or WhatsApp 0593634512 to ask what we hold.",
   termsNote:
-    "Prices are in Ghana cedis. An order is a request to buy. It is not paid until payment is confirmed. Delivery, pickup, and fees are on the Shipping page. Ghana law applies. Questions: WhatsApp 0593634512 or ellzluxefragranz@gmail.com.",
+    "Prices are in Ghana cedis. An order is a request to buy. It is not paid until payment is confirmed. Delivery, pickup, and fees are on the Shipping page. Ghana law applies. Questions: WhatsApp 0593634512 or info@ellzluxefragranz.com.",
   aboutStory:
     "EllzLuxe Fragranz is a Ghana-based fragrance boutique at Ells Luxe Annex, Pantang. We carry houses including Lattafa, Armaf, Fragrance World, Khadlaj, and others listed on the Brands page.",
   deliveryPromise: DELIVERY_PROMISE,

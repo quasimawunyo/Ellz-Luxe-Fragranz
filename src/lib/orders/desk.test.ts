@@ -94,9 +94,9 @@ describe("order desk", () => {
   });
 
   it("suggests orders that look like tests without marking them", () => {
-    const shop = { email: "ellzluxefragranz@gmail.com", phone: "0593634512" };
+    const shop = { email: "info@ellzluxefragranz.com", phone: "0593634512" };
     const cheap = order({ id: "cheap", orderNumber: "ELF-CHEAP", totalMinor: 1500, email: "buyer@example.com" });
-    const own = order({ id: "own", orderNumber: "ELF-OWN", email: "ellzluxefragranz@gmail.com", phone: "233593634512", createdAt: "2026-11-15T10:00:00.000Z" });
+    const own = order({ id: "own", orderNumber: "ELF-OWN", email: "info@ellzluxefragranz.com", phone: "233593634512", createdAt: "2026-11-15T10:00:00.000Z" });
     const real = order({ id: "real", orderNumber: "ELF-REAL" });
     const marked = order({ id: "marked", orderNumber: "ELF-MARKED", isTest: true, totalMinor: 500 });
     expect(looksLikeTest(cheap, shop)).toBe(true);
