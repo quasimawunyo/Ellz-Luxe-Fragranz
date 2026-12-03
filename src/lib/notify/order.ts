@@ -4,6 +4,8 @@ import { env } from "@/lib/env";
 import { getStoreSettings } from "@/lib/catalog/queries";
 import { annexOrderNotice, ghanaWaDigits, type AnnexOrderNotice } from "@/lib/whatsapp";
 import { customerOrderEmailText } from "@/lib/notify/messages";
+import { configuredSender, replyAddress, resendErrorMessage } from "@/lib/notify/resend";
+import { recordOrderEvent } from "@/lib/orders/store";
 import type { StoreOrder } from "@/lib/orders/types";
 
 export function orderToAnnexNotice(order: StoreOrder): AnnexOrderNotice {
@@ -46,18 +48,43 @@ async function postJson(url: string, body: unknown, headers: Record<string, stri
   }
 }
 
-async function sendResend(to: string, subject: string, text: string) {
-  if (!env.resendApiKey || !to) return;
-  await postJson(
-    "https://api.resend.com/emails",
-    {
-      from: env.orderNotifyFrom,
-      to: [to],
-      subject,
-      text,
-    },
-    { authorization: `Bearer ${env.resendApiKey}` },
-  );
+type SendResult = { ok: true } | { ok: false; reason: string };
+
+async function sendResend(to: string, subject: string, text: string, replyTo?: string): Promise<SendResult> {
+  const recipient = to.trim();
+  if (!recipient) return { ok: false, reason: "No recipient." };
+  const from = configuredSender(env.orderNotifyFrom);
+  if (!env.resendApiKey || !from) return { ok: false, reason: "Order email is not set up." };
+  const reply = replyAddress(replyTo);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${env.resendApiKey}`,
+      },
+      body: JSON.stringify({
+        from,
+        to: [recipient],
+        subject,
+        text,
+        ...(reply ? { reply_to: reply } : {}),
+      }),
+      signal: controller.signal,
+    });
+    if (response.ok) return { ok: true };
+    return { ok: false, reason: resendErrorMessage(response.status, await response.text()) };
+  } catch {
+    return { ok: false, reason: "The email service did not answer." };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function noteMailFailure(orderId: string, note: string) {
+  await recordOrderEvent({ orderId, eventType: "note", note });
 }
 
 async function webhookAnnex(notice: AnnexOrderNotice, body: string) {
@@ -108,14 +135,26 @@ export async function notifyAnnexOfOrder(order: StoreOrder) {
     siteUrl: env.siteUrl,
     contactPhone: settings.contactPhone,
   });
-  const jobs = [
-    sendResend(settings.contactEmail, `New EllzLuxe order ${order.orderNumber}`, body),
-    sendResend(order.email, `EllzLuxe Fragranz order ${order.orderNumber}`, customerText),
+  const [annexMail, customerMail] = await Promise.all([
+    sendResend(settings.contactEmail, `New EllzLuxe order ${order.orderNumber}`, body, order.email),
+    sendResend(order.email, `EllzLuxe Fragranz order ${order.orderNumber}`, customerText, settings.contactEmail),
+  ]);
+  await Promise.allSettled([
     webhookAnnex(notice, body),
     callMeBot(settings.contactPhone, body),
     ntfyAnnex(body, order.id, order.orderNumber),
-  ];
-  await Promise.allSettled(jobs);
+  ]);
+  if (annexMail.ok && customerMail.ok) return;
+  const note =
+    !annexMail.ok && !customerMail.ok && annexMail.reason === customerMail.reason
+      ? `Order email was not sent to the annex or the customer. ${annexMail.reason}`
+      : [
+          annexMail.ok ? "" : `The annex email was not sent. ${annexMail.reason}`,
+          customerMail.ok ? "" : `The customer email was not sent. ${customerMail.reason}`,
+        ]
+          .filter(Boolean)
+          .join(" ");
+  await noteMailFailure(order.id, note);
 }
 
 export async function notifyCustomerOfFulfilment(order: StoreOrder, status: "out_for_delivery" | "ready_for_pickup") {
@@ -126,5 +165,13 @@ export async function notifyCustomerOfFulfilment(order: StoreOrder, status: "out
   const text = ready
     ? `Your order ${order.orderNumber} is ready for pickup at Ells Luxe Annex, Pantang. WhatsApp 0593634512 when you are on the way.`
     : `Your order ${order.orderNumber} is out for delivery. WhatsApp 0593634512 if you need to meet the rider.`;
-  await sendResend(order.email, subject, text);
+  try {
+    const settings = await getStoreSettings();
+    const result = await sendResend(order.email, subject, text, settings.contactEmail);
+    if (result.ok) return true;
+    await noteMailFailure(order.id, `The customer was not emailed. ${result.reason}`);
+  } catch {
+    await noteMailFailure(order.id, "The customer was not emailed. The email service did not answer.");
+  }
+  return false;
 }

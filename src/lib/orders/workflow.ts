@@ -41,14 +41,16 @@ export async function advanceOrder(orderId: string, actor: { id: string; email: 
     after: next,
   });
   if (emailCustomer && updated && customerEmailForFulfilment(next)) {
-    await notifyCustomerOfFulfilment(updated, next);
-    await recordOrderEvent({
-      orderId,
-      eventType: "note",
-      note: `Emailed the customer that the order is ${next.replaceAll("_", " ")}.`,
-      actorId: actor.id,
-      actorEmail: actor.email,
-    });
+    const sent = await notifyCustomerOfFulfilment(updated, next);
+    if (sent) {
+      await recordOrderEvent({
+        orderId,
+        eventType: "note",
+        note: `Emailed the customer that the order is ${next.replaceAll("_", " ")}.`,
+        actorId: actor.id,
+        actorEmail: actor.email,
+      });
+    }
   }
   return updated;
 }

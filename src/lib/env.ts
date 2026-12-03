@@ -23,7 +23,7 @@ export const env = {
   moolreCallbackSecret: present(process.env.MOOLRE_CALLBACK_SECRET),
   moolreBusinessEmail: present(process.env.MOOLRE_BUSINESS_EMAIL),
   resendApiKey: present(process.env.RESEND_API_KEY),
-  orderNotifyFrom: present(process.env.ORDER_NOTIFY_FROM) ?? "EllzLuxe Fragranz <onboarding@resend.dev>",
+  orderNotifyFrom: present(process.env.ORDER_NOTIFY_FROM),
   orderNotifyWebhookUrl: present(process.env.ORDER_NOTIFY_WEBHOOK_URL),
   callMeBotApiKey: present(process.env.CALLMEBOT_API_KEY),
   orderNtfyTopic: present(process.env.ORDER_NTFY_TOPIC),
