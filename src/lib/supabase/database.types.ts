@@ -266,6 +266,11 @@ export type Database = {
         Insert: { key: string; value: Json };
         Update: { value?: Json };
       };
+      whatsapp_inbound: {
+        Row: { message_id: string; received_at: string };
+        Insert: { message_id: string; received_at?: string };
+        Update: never;
+      };
       faq_items: {
         Row: {
           id: string;

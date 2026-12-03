@@ -17,6 +17,8 @@ export function getLaunchStatus() {
     checkout: isMoolreConfigured() ? "Moolre" : isPaystackConfigured() ? "Paystack" : "WhatsApp",
     orderEmail: Boolean(env.resendApiKey && configuredSender(env.orderNotifyFrom)),
     orderWhatsAppApi: Boolean(env.callMeBotApiKey),
+    whatsappReplies: Boolean(env.whatsappToken && env.whatsappPhoneNumberId && env.whatsappVerifyToken && env.whatsappAppSecret),
+    whatsappWebhook: `${siteUrl}/api/webhooks/whatsapp`,
     orderPush: Boolean(env.orderNtfyTopic),
     orderPushUrl: env.orderNtfyTopic ? `https://ntfy.sh/${env.orderNtfyTopic}` : null,
   };

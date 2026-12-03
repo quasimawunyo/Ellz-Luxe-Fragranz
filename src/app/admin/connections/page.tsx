@@ -11,6 +11,7 @@ export default async function ConnectionsPage() {
   const launch = getLaunchStatus();
   const rows = [
     ["WhatsApp", settings.contactPhone || "Not set"],
+    ["WhatsApp replies", launch.whatsappReplies ? "Answers from the shop" : "Not connected"],
     ["Checkout", launch.checkout],
     ["Moolre", launch.moolre ? "Keys present" : "Not set"],
     ["Paystack", launch.paystack ? "Keys present" : "Not set"],
