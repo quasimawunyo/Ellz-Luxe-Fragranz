@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HOUSE_BRANDS } from "@/lib/catalog/brands";
 import { DEMO_COLLECTIONS, DEMO_PRODUCTS } from "@/lib/catalog/seed";
-import { PAGE_DESCRIPTIONS, brandMetaDescription, collectionMetaDescription, productMetaDescription } from "@/lib/seo-copy";
+import { HOME_TITLE, PAGE_DESCRIPTIONS, brandMetaDescription, collectionMetaDescription, productMetaDescription, productMetaTitle } from "@/lib/seo-copy";
 
 const descriptions = [
   ...Object.values(PAGE_DESCRIPTIONS),
@@ -11,6 +11,18 @@ const descriptions = [
   ...HOUSE_BRANDS.map((brand) => brandMetaDescription(brand.name)),
   ...DEMO_PRODUCTS.filter((product) => product.status === "published").map((product) => productMetaDescription(product)),
 ];
+
+describe("public meta titles", () => {
+  it("names the boutique and the place on the home title", () => {
+    expect(HOME_TITLE).toBe("EllzLuxe Fragranz · Perfumes in Pantang, Ghana");
+    expect(HOME_TITLE.length).toBeLessThanOrEqual(60);
+  });
+
+  it("puts the house in front of a bottle name that does not already include it", () => {
+    expect(productMetaTitle({ brand: "Lattafa", name: "Yara" })).toBe("Lattafa Yara");
+    expect(productMetaTitle({ brand: "Lattafa", name: "Lattafa Yara" })).toBe("Lattafa Yara");
+  });
+});
 
 describe("public meta descriptions", () => {
   it("keeps every description between 70 and 155 characters, with no duplicates or card payments", () => {

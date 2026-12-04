@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { SiteShell } from "@/components/layout/site-shell";
 import { InstallCapture } from "@/components/layout/install-capture";
 import { ThemeScript } from "@/components/theme/theme-script";
+import { HOME_DESCRIPTION } from "@/lib/seo-copy";
 import { resolveSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -23,11 +24,10 @@ const playfair = Playfair_Display({
   preload: false,
 });
 
-const homeDescription =
-  "EllzLuxe Fragranz: perfume boutique at Ells Luxe Annex, Pantang. Shop Lattafa, Armaf, Rasasi and more. Free pickup, delivery across Ghana.";
+const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION;
 
 export const metadata: Metadata = {
-  description: homeDescription,
+  description: HOME_DESCRIPTION,
   metadataBase: new URL(
     resolveSiteUrl({
       NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
@@ -39,9 +39,16 @@ export const metadata: Metadata = {
     default: "EllzLuxe Fragranz",
     template: "%s · EllzLuxe Fragranz",
   },
+  ...(googleSiteVerification ? { verification: { google: googleSiteVerification } } : {}),
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
   openGraph: {
     title: "EllzLuxe Fragranz",
-    description: homeDescription,
+    description: HOME_DESCRIPTION,
+    siteName: "EllzLuxe Fragranz",
     type: "website",
     images: [
       {

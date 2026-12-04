@@ -9,7 +9,7 @@ import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 import { whatsappHref } from "@/lib/whatsapp";
 
 export const metadata = pageMetadata({
-  title: "About",
+  title: "About the boutique",
   description: PAGE_DESCRIPTIONS.about,
   path: "/about",
 });

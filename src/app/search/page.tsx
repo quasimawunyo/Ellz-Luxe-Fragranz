@@ -9,6 +9,7 @@ export const metadata = pageMetadata({
   title: "Search",
   description: PAGE_DESCRIPTIONS.search,
   path: "/search",
+  index: false,
 });
 
 export default async function SearchPage({

@@ -7,12 +7,13 @@ import { ProductGrid } from "@/components/product/product-card";
 import { PurchaseForm } from "@/components/product/purchase-form";
 import { bottleSizeLabel, primaryImage, shelfDescription, shopVariants } from "@/lib/catalog/helpers";
 import { forLabel, scentSlug } from "@/lib/shop-copy";
-import { productMetaDescription } from "@/lib/seo-copy";
+import { productMetaDescription, productMetaTitle } from "@/lib/seo-copy";
 import { isSoldOut } from "@/lib/stock";
 import { getDiscountedProducts, getProductBySlug, getRelated, getStoreSettings } from "@/lib/catalog/queries";
 import { averageRating } from "@/lib/reviews/text";
 import { listApprovedReviews } from "@/lib/reviews/store";
 import { pageMetadata } from "@/lib/seo";
+import { env } from "@/lib/env";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const description = productMetaDescription(product);
   const image = primaryImage(product);
   return pageMetadata({
-    title: product.name,
+    title: productMetaTitle(product),
     description,
     path: `/product/${product.slug}`,
     image: image?.url,
@@ -51,10 +52,12 @@ export default async function ProductPage({
   const variant = variants.find((item) => item.sizeMl === requested) ?? variants[0];
   const description = shelfDescription(product);
   const size = bottleSizeLabel(variant);
+  const productUrl = `${env.siteUrl.replace(/\/$/, "")}/product/${product.slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
+    url: productUrl,
     description,
     brand: { "@type": "Brand", name: product.brand },
     image: product.images.map((image) => image.url),
@@ -78,9 +81,12 @@ export default async function ProductPage({
     offers: variants.map((item) => ({
       "@type": "Offer",
       sku: item.sku,
+      url: productUrl,
       priceCurrency: settings.currencyCode,
       price: (item.priceMinor / 100).toFixed(2),
       availability: isSoldOut(item) ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+      ...(product.isDemonstration ? {} : { itemCondition: "https://schema.org/NewCondition" }),
+      seller: { "@type": "Organization", name: "EllzLuxe Fragranz" },
     })),
   };
 

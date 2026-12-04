@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const brand = getHouseBrand(slug);
   if (!brand) return { title: "Brand" };
   return pageMetadata({
-    title: brand.name,
+    title: `${brand.name} perfumes`,
     description: brandMetaDescription(brand.name),
     path: `/brands/${brand.slug}`,
     image: brand.logo,

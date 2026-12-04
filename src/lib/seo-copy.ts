@@ -2,12 +2,14 @@ import { lowestPrice, publicDescription, shopVariants, sizeListLabel } from "@/l
 import type { CatalogProduct } from "@/lib/catalog/types";
 import { formatMoney } from "@/lib/money";
 
+export const HOME_TITLE = "EllzLuxe Fragranz · Perfumes in Pantang, Ghana";
+
 export const HOME_DESCRIPTION =
   "EllzLuxe Fragranz: perfume boutique at Ells Luxe Annex, Pantang. Shop Lattafa, Armaf, Rasasi and more. Free pickup, delivery across Ghana.";
 
 export const PAGE_DESCRIPTIONS = {
   home: HOME_DESCRIPTION,
-  shop: "Browse all perfumes at EllzLuxe Fragranz. Filter by brand, collection and price. Free pickup in Pantang. Delivery within 48 hours in Accra, and 1 to 3 working days across Ghana.",
+  shop: "Browse perfumes at EllzLuxe Fragranz. Filter by brand, collection, and price. Free pickup in Pantang, delivery across Ghana.",
   new: "New arrivals at EllzLuxe Fragranz: the latest perfumes added to the shop. Free pickup in Pantang, delivery across Ghana.",
   collections:
     "Shop perfumes by collection: floral, fresh and citrus, men's, oud and oriental, unisex, women's, and woody and amber.",
@@ -34,6 +36,13 @@ export const PAGE_DESCRIPTIONS = {
   orders: "Orders placed with your EllzLuxe Fragranz account, including status and the amount due.",
   confirmation: "Your EllzLuxe Fragranz order confirmation, with the order number and what happens next.",
 } as const;
+
+export function productMetaTitle(product: { brand: string; name: string }) {
+  const brand = product.brand.trim();
+  const name = product.name.trim();
+  if (!brand || name.toLowerCase().includes(brand.toLowerCase())) return name;
+  return `${brand} ${name}`;
+}
 
 export function collectionMetaDescription(tagline: string) {
   const line = tagline.replace(/\s+/g, " ").trim();

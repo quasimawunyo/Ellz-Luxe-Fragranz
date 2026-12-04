@@ -1,12 +1,22 @@
+import { headers } from "next/headers";
 import Link from "next/link";
+import { env } from "@/lib/env";
+import { breadcrumbJsonLd } from "@/lib/seo-schema";
 
-export function Breadcrumbs({
+export async function Breadcrumbs({
   items,
 }: {
   items: { href?: string; label: string }[];
 }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
-    <nav aria-label="Breadcrumb" className="text-sm text-taupe">
+    <>
+      <script
+        nonce={nonce}
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(env.siteUrl, items)) }}
+      />
+      <nav aria-label="Breadcrumb" className="text-sm text-taupe">
       <ol className="flex flex-wrap gap-2">
         {items.map((item, index) => (
           <li key={`${item.label}-${index}`} className="flex items-center gap-2">
@@ -16,5 +26,6 @@ export function Breadcrumbs({
         ))}
       </ol>
     </nav>
+    </>
   );
 }

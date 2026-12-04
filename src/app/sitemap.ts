@@ -4,11 +4,16 @@ import { isDiscounted, stockedCollections } from "@/lib/catalog/helpers";
 import { getCollections, getPublishedProducts } from "@/lib/catalog/queries";
 import { env } from "@/lib/env";
 
+function url(path: string, lastModified?: string): MetadataRoute.Sitemap[number] {
+  return {
+    url: `${env.siteUrl}${path}`,
+    changeFrequency: "weekly",
+    ...(lastModified ? { lastModified } : {}),
+  };
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, collections] = await Promise.all([
-    getPublishedProducts(),
-    getCollections(),
-  ]);
+  const [products, collections] = await Promise.all([getPublishedProducts(), getCollections()]);
   const onSale = products.some(isDiscounted);
   const stocked = stockedCollections(collections, products);
   const staticPaths = [
@@ -19,7 +24,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/track",
     "/brands",
     "/collections",
-    "/search",
     "/about",
     "/authenticity",
     "/contact",
@@ -30,21 +34,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/legal/returns",
   ];
   return [
-    ...staticPaths.map((path) => ({
-      url: `${env.siteUrl}${path}`,
-      changeFrequency: "weekly" as const,
-    })),
-    ...products.map((product) => ({
-      url: `${env.siteUrl}/product/${product.slug}`,
-      changeFrequency: "weekly" as const,
-    })),
-    ...stocked.map((collection) => ({
-      url: `${env.siteUrl}/collections/${collection.slug}`,
-      changeFrequency: "weekly" as const,
-    })),
-    ...HOUSE_BRANDS.map((brand) => ({
-      url: `${env.siteUrl}/brands/${brand.slug}`,
-      changeFrequency: "weekly" as const,
-    })),
+    ...staticPaths.map((path) => url(path)),
+    ...products.map((product) => url(`/product/${product.slug}`, product.createdAt)),
+    ...stocked.map((collection) => url(`/collections/${collection.slug}`)),
+    ...HOUSE_BRANDS.map((brand) => url(`/brands/${brand.slug}`)),
   ];
 }

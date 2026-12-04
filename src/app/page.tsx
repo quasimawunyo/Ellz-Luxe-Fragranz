@@ -10,11 +10,13 @@ import { getCollections, getDiscountedProducts, getFeaturedProducts, getPublishe
 import { env } from "@/lib/env";
 import { HERO_DEFAULTS, heroSubline, topVisibleBrands } from "@/lib/home-hero";
 import { pageMetadata } from "@/lib/seo";
-import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
+import { HOME_TITLE, PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
+import { homeJsonLd } from "@/lib/seo-schema";
 import { approvedShopRating } from "@/lib/reviews/store";
-import { ghanaWaDigits, whatsappHref } from "@/lib/whatsapp";
+import { whatsappHref } from "@/lib/whatsapp";
 
 export const metadata = pageMetadata({
+  absoluteTitle: HOME_TITLE,
   description: PAGE_DESCRIPTIONS.home,
   path: "/",
 });
@@ -29,21 +31,7 @@ export default async function HomePage() {
     approvedShopRating(),
     headers().then((value) => value.get("x-nonce") ?? undefined),
   ]);
-  const telephone = ghanaWaDigits(settings.contactPhone);
-  const localBusiness = {
-    "@context": "https://schema.org",
-    "@type": "Store",
-    name: "EllzLuxe Fragranz",
-    url: env.siteUrl,
-    image: `${env.siteUrl}/images/story.jpg`,
-    telephone: telephone.startsWith("233") ? `+${telephone}` : undefined,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Ells Luxe Annex",
-      addressLocality: "Pantang",
-      addressCountry: "GH",
-    },
-  };
+  const localBusiness = homeJsonLd(env.siteUrl, settings);
   const seenIds = new Set<string>();
   const seenPictures = new Set<string>();
   const pictureOf = (product: (typeof published)[number]) => primaryImage(product)?.url;
