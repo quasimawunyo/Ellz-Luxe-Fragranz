@@ -18,7 +18,7 @@ import { env } from "@/lib/env";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  if (!product) return { title: "Product" };
+  if (!product) return { title: "Product", robots: { index: false, follow: false } };
   const description = productMetaDescription(product);
   const image = primaryImage(product);
   return pageMetadata({
