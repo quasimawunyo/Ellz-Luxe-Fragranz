@@ -112,6 +112,17 @@ function mapOrder(row: {
   };
 }
 
+const PAYMENT_START_ERROR = "We couldn't start your payment. Please try again.";
+
+async function cancelOrderWithoutPayment(orderId: string) {
+  const admin = createServiceClient();
+  if (!admin) return;
+  await admin
+    .from("orders")
+    .update({ order_status: "cancelled", fulfillment_status: "cancelled" })
+    .eq("id", orderId);
+}
+
 export async function createPendingOrder(input: CheckoutInput, userId: string | null) {
   const cart = await resolveCart();
   if (!cart.lines.length) {
@@ -192,9 +203,12 @@ export async function createPendingOrder(input: CheckoutInput, userId: string | 
           total_minor: totalMinor,
         })
         .eq("id", orderId);
-      if (couponError) throw new Error("Coupons are not ready yet.");
+      if (couponError) {
+        await cancelOrderWithoutPayment(orderId);
+        throw new Error(PAYMENT_START_ERROR);
+      }
     }
-    await admin.from("payments").insert({
+    const { error: paymentError } = await admin.from("payments").insert({
       order_id: orderId,
       provider,
       provider_reference: reference,
@@ -202,6 +216,10 @@ export async function createPendingOrder(input: CheckoutInput, userId: string | 
       currency_code: settings.currencyCode,
       status: "pending",
     });
+    if (paymentError) {
+      await cancelOrderWithoutPayment(orderId);
+      throw new Error(PAYMENT_START_ERROR);
+    }
     await clearCart();
     const order = await getOrderById(orderId);
     if (!order) throw new Error("Order could not be loaded.");
@@ -242,7 +260,6 @@ export async function createPendingOrder(input: CheckoutInput, userId: string | 
     stockApplied: false,
     isTest: false,
     awaitingReview: false,
-    payments: [],
     events: [],
     createdAt: new Date().toISOString(),
     items: cart.lines.map((line) => ({
@@ -256,6 +273,19 @@ export async function createPendingOrder(input: CheckoutInput, userId: string | 
     })),
     paystackReference: reference,
     paymentProvider: provider,
+    payments: [
+      {
+        id: crypto.randomUUID(),
+        provider,
+        method: null,
+        reference,
+        amountMinor: totalMinor,
+        status: "pending",
+        note: null,
+        linkUrl: null,
+        createdAt: new Date().toISOString(),
+      },
+    ],
   };
   const orders = await demoOrders();
   orders.unshift(order);
