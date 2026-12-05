@@ -8,16 +8,16 @@ import { createPendingOrder } from "@/lib/orders/store";
 import { getAuthContext } from "@/lib/auth/session";
 import { notifyAnnexOfOrder } from "@/lib/notify/order";
 import { redirectToHostedPayment } from "@/lib/payments/hosted";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { guardForm } from "@/lib/spam";
 
 const QUIET_CHECKOUT_ERROR = "We could not place the order. Please try again.";
 
-function hourlyLimit(ip: string, email: string) {
+async function hourlyLimit(ip: string, email: string) {
   const address = email.trim().toLowerCase();
   const windowMs = 60 * 60 * 1000;
-  if (!rateLimit(`checkout:ip:${ip}`, 3, windowMs).ok) return false;
-  if (!rateLimit(`checkout:email:${address}`, 3, windowMs).ok) return false;
+  if (!(await rateLimit(`checkout:ip:${ip}`, 3, windowMs)).ok) return false;
+  if (!(await rateLimit(`checkout:email:${address}`, 3, windowMs)).ok) return false;
   return true;
 }
 
@@ -39,8 +39,8 @@ export async function placeOrderAction(_prev: { error?: string } | null, formDat
   if (!parsed.success) return validationState(parsed.error);
 
   const hdrs = await headers();
-  const ip = hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
-  if (!hourlyLimit(ip, parsed.data.email)) {
+  const ip = clientIp(hdrs.get("x-forwarded-for"));
+  if (!(await hourlyLimit(ip, parsed.data.email))) {
     return { error: "Please wait before sending another message." };
   }
 

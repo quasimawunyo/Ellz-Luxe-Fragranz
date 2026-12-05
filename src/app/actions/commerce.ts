@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { validationState, type FormState } from "@/lib/forms/errors";
 import { contactSchema, newsletterSchema } from "@/lib/validations";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { isSupabaseAdminConfigured } from "@/lib/env";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { guardForm } from "@/lib/spam";
@@ -14,11 +14,11 @@ function clientKey(prefix: string, extra: string) {
   return `${prefix}:${extra}`;
 }
 
-function hourlyLimit(prefix: string, ip: string, email: string) {
+async function hourlyLimit(prefix: string, ip: string, email: string) {
   const address = email.trim().toLowerCase();
   const windowMs = 60 * 60 * 1000;
-  if (!rateLimit(clientKey(`${prefix}:ip`, ip), 3, windowMs).ok) return false;
-  if (!rateLimit(clientKey(`${prefix}:email`, address), 3, windowMs).ok) return false;
+  if (!(await rateLimit(clientKey(`${prefix}:ip`, ip), 3, windowMs)).ok) return false;
+  if (!(await rateLimit(clientKey(`${prefix}:email`, address), 3, windowMs)).ok) return false;
   return true;
 }
 
@@ -29,8 +29,8 @@ export async function subscribeNewsletter(_prev: FormState | null, formData: For
   const parsed = newsletterSchema.safeParse({ email: formData.get("email") });
   if (!parsed.success) return validationState(parsed.error);
   const hdrs = await headers();
-  const ip = hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
-  if (!hourlyLimit("news", ip, parsed.data.email)) {
+  const ip = clientIp(hdrs.get("x-forwarded-for"));
+  if (!(await hourlyLimit("news", ip, parsed.data.email))) {
     return { error: "Please wait before submitting again." };
   }
   if (isSupabaseAdminConfigured()) {
@@ -60,8 +60,8 @@ export async function submitContact(_prev: FormState | null, formData: FormData)
   });
   if (!parsed.success) return validationState(parsed.error);
   const hdrs = await headers();
-  const ip = hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
-  if (!hourlyLimit("contact", ip, parsed.data.email || parsed.data.phone)) {
+  const ip = clientIp(hdrs.get("x-forwarded-for"));
+  if (!(await hourlyLimit("contact", ip, parsed.data.email || parsed.data.phone))) {
     return { error: "Please wait before sending another message." };
   }
   if (!isSupabaseAdminConfigured()) {

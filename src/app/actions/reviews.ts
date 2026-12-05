@@ -6,7 +6,7 @@ import { z } from "zod";
 import { recordStaffActivity } from "@/lib/admin/activity";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { env } from "@/lib/env";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { reviewTextProblem } from "@/lib/reviews/text";
 import { createReviewLinks, latestReviewRequest, saveReview } from "@/lib/reviews/store";
 import { getOrderById } from "@/lib/orders/store";
@@ -50,8 +50,8 @@ export async function requestReviewLinks(orderId: string, again: boolean) {
 export async function submitReviewAction(_prev: { error?: string; ok?: boolean } | null, formData: FormData) {
   if (String(formData.get("company_website") ?? "").trim()) return { ok: true as const };
   const hdrs = await headers();
-  const ip = hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
-  if (!rateLimit(`review:${ip}`, 5, 60 * 60 * 1000).ok) return { error: "Please wait a little, then send the review again." };
+  const ip = clientIp(hdrs.get("x-forwarded-for"));
+  if (!(await rateLimit(`review:${ip}`, 5, 60 * 60 * 1000)).ok) return { error: "Please wait a little, then send the review again." };
   const opened = Number(formData.get("openedAt"));
   if (!opened || Date.now() - opened < 1500) return { error: "Please wait a moment, then send the review." };
   const parsed = reviewSchema.safeParse({

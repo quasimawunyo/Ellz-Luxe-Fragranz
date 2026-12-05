@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { validationState, type FormState } from "@/lib/forms/errors";
 import { waitlistSchema } from "@/lib/validations";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { isSupabaseAdminConfigured } from "@/lib/env";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { getProductById } from "@/lib/catalog/queries";
@@ -31,10 +31,10 @@ export async function joinWaitlistAction(_prev: FormState | null, formData: Form
   }
 
   const hdrs = await headers();
-  const ip = hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
+  const ip = clientIp(hdrs.get("x-forwarded-for"));
   const windowMs = 60 * 60 * 1000;
   const email = parsed.data.email.toLowerCase();
-  if (!rateLimit(`wait:ip:${ip}`, 3, windowMs).ok || !rateLimit(`wait:email:${email}`, 3, windowMs).ok) {
+  if (!(await rateLimit(`wait:ip:${ip}`, 3, windowMs)).ok || !(await rateLimit(`wait:email:${email}`, 3, windowMs)).ok) {
     return { error: "Please wait before submitting again." };
   }
 

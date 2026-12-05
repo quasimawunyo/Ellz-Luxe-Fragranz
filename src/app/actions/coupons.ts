@@ -2,7 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { resolveCart } from "@/lib/cart/store";
 import { getVariantById } from "@/lib/catalog/queries";
 import { COUPON_COOKIE, couponDiscount, findCoupon, restoreCouponUse } from "@/lib/coupons";
@@ -13,8 +13,8 @@ import { minorFromCedisInput } from "@/lib/money";
 
 export async function applyCouponAction(_prev: { error?: string; ok?: boolean } | null, formData: FormData) {
   const hdrs = await headers();
-  const ip = hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
-  if (!rateLimit(`coupon:${ip}`, 10, 60_000).ok) return { error: "Please wait before trying another code." };
+  const ip = clientIp(hdrs.get("x-forwarded-for"));
+  if (!(await rateLimit(`coupon:${ip}`, 10, 60_000)).ok) return { error: "Please wait before trying another code." };
   const code = String(formData.get("code") ?? "").trim();
   if (!code) return { error: "That code is not valid." };
   const coupon = await findCoupon(code);
