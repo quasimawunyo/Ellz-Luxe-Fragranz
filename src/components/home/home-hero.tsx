@@ -63,7 +63,8 @@ export function HomeHero({
                 alt={imageAlt}
                 fill
                 priority
-                sizes="(min-width: 768px) 42vw, 100vw"
+                fetchPriority="high"
+                sizes="(min-width: 1024px) 42vw, calc(100vw - 3.25rem)"
                 className="object-cover"
               />
             </div>

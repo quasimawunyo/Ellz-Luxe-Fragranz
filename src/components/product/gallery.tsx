@@ -18,8 +18,9 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
           src={active.url}
           alt={active.alt || name}
           fill
-          priority
-          sizes="(min-width: 1920px) 50vw, (min-width: 1024px) 36rem, (min-width: 768px) 28rem, 100vw"
+          priority={active.url === frames[0]?.url}
+          fetchPriority={active.url === frames[0]?.url ? "high" : "auto"}
+          sizes="(min-width: 1024px) 36rem, min(28rem, calc(100vw - 2rem))"
           className="object-cover"
         />
       </div>
