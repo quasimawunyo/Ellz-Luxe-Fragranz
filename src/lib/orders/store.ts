@@ -23,7 +23,6 @@ import {
   moolreAmountMatches,
   moolrePaymentSucceeded,
 } from "@/lib/payments/moolre";
-import { isPaystackConfigured } from "@/lib/payments/paystack";
 import { rememberPlacedOrderId } from "@/lib/orders/placed-cookie";
 import { normalizeOrderNumber, phonesMatch } from "@/lib/orders/lookup";
 import { ghanaWaDigits } from "@/lib/whatsapp";
@@ -167,7 +166,7 @@ export async function createPendingOrder(input: CheckoutInput, userId: string | 
   const totalMinor = orderGrandTotal(subtotalMinor - discountMinor, method.amountMinor);
   const orderNumber = `ELF-${Date.now().toString(36).toUpperCase()}`;
   const reference = `elf_${crypto.randomUUID()}`;
-  const provider = isMoolreConfigured() ? "moolre" : isPaystackConfigured() ? "paystack" : "manual";
+  const provider = isMoolreConfigured() ? "moolre" : "manual";
 
   if (isSupabaseAdminConfigured()) {
     const admin = createServiceClient();
@@ -682,8 +681,8 @@ export async function markWhatsAppOrderPaid(orderId: string, actorId: string) {
     throw new Error(`Cannot mark this order paid from ${order.paymentStatus}.`);
   }
   const provider = order.paymentProvider ?? "manual";
-  if (provider === "moolre" || provider === "paystack") {
-    throw new Error("This order waits for Moolre or Paystack to confirm payment. Do not mark it paid by hand.");
+  if (provider === "moolre") {
+    throw new Error("This order waits for Moolre to confirm payment. Do not mark it paid by hand.");
   }
 
   if (isSupabaseAdminConfigured()) {

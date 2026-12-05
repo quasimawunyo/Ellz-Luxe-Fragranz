@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { confirmMoolreIfPaid, getOrderById } from "@/lib/orders/store";
 import { isMoolreConfigured } from "@/lib/payments/moolre";
-import { isPaystackConfigured } from "@/lib/payments/paystack";
 import { Price } from "@/components/ui/price";
 import { EmptyState } from "@/components/ui/states";
 import { getAuthContext } from "@/lib/auth/session";
@@ -69,7 +68,7 @@ export default async function ConfirmationPage({
 
   const annexWhatsApp = annexOrderWhatsAppHref(settings.contactPhone, order);
   const canResumeHostedPay =
-    order.paymentStatus === "pending" && (isMoolreConfigured() || isPaystackConfigured());
+    order.paymentStatus === "pending" && isMoolreConfigured();
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16">

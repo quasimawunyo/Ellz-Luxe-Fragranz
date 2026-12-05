@@ -3,18 +3,15 @@ import "server-only";
 import { env, isSupabaseAdminConfigured } from "@/lib/env";
 import { configuredSender } from "@/lib/notify/resend";
 import { isMoolreConfigured } from "@/lib/payments/moolre";
-import { isPaystackConfigured } from "@/lib/payments/paystack";
 
 export function getLaunchStatus() {
   const siteUrl = env.siteUrl.replace(/\/$/, "");
   return {
     siteUrl,
     moolreWebhook: `${siteUrl}/api/webhooks/moolre`,
-    paystackWebhook: `${siteUrl}/api/webhooks/paystack`,
     canSaveCatalog: isSupabaseAdminConfigured(),
     moolre: isMoolreConfigured(),
-    paystack: isPaystackConfigured(),
-    checkout: isMoolreConfigured() ? "Moolre" : isPaystackConfigured() ? "Paystack" : "WhatsApp",
+    checkout: isMoolreConfigured() ? "Moolre" : "WhatsApp",
     orderEmail: Boolean(env.resendApiKey && configuredSender(env.orderNotifyFrom)),
     orderWhatsAppApi: Boolean(env.callMeBotApiKey),
     whatsappReplies: Boolean(env.whatsappToken && env.whatsappPhoneNumberId && env.whatsappVerifyToken && env.whatsappAppSecret),

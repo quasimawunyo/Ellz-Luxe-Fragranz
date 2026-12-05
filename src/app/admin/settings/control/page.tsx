@@ -49,10 +49,6 @@ export default async function SettingsControlPage() {
             <dd className="mt-1">{launch.moolre ? "Keys present" : "Not set"}</dd>
           </div>
           <div>
-            <dt className="text-taupe">Paystack</dt>
-            <dd className="mt-1">{launch.paystack ? "Keys present" : "Not set"}</dd>
-          </div>
-          <div>
             <dt className="text-taupe">Site URL</dt>
             <dd className="mt-1 break-all">{launch.siteUrl}</dd>
           </div>

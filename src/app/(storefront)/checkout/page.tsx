@@ -6,7 +6,6 @@ import { couponDiscount, findCoupon, readCouponCode } from "@/lib/coupons";
 import { getStoreSettings, getVariantById } from "@/lib/catalog/queries";
 import { getAuthContext } from "@/lib/auth/session";
 import { isMoolreConfigured } from "@/lib/payments/moolre";
-import { isPaystackConfigured } from "@/lib/payments/paystack";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
@@ -63,7 +62,7 @@ export default async function CheckoutPage() {
     }
   }
 
-  const hosted = isMoolreConfigured() || isPaystackConfigured();
+  const hosted = isMoolreConfigured();
   const payCopy = hosted
     ? "No account needed. Place the order to pay by mobile money or card. Pickup is free. Delivery is quoted on WhatsApp from your location. The order is marked paid only after payment is confirmed."
     : `No account needed. Place the order, then confirm payment and the delivery fee on WhatsApp${settings.contactPhone ? ` ${settings.contactPhone}` : ""}. Pickup is free.`;

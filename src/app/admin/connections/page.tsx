@@ -14,7 +14,6 @@ export default async function ConnectionsPage() {
     ["WhatsApp replies", launch.whatsappReplies ? "Answers from the shop" : "Not connected"],
     ["Checkout", launch.checkout],
     ["Moolre", launch.moolre ? "Keys present" : "Not set"],
-    ["Paystack", launch.paystack ? "Keys present" : "Not set"],
     ["Order email", launch.orderEmail ? "Annex and customer" : "Not set"],
     ["Catalog saves", launch.canSaveCatalog ? "Ready" : "Saving is not set up yet."],
   ];
