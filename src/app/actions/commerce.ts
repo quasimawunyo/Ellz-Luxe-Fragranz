@@ -2,7 +2,6 @@
 
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { validationState, type FormState } from "@/lib/forms/errors";
 import { contactSchema, newsletterSchema } from "@/lib/validations";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
@@ -86,8 +85,4 @@ export async function submitContact(_prev: FormState | null, formData: FormData)
   if (error) return { error: "Could not send your message." };
   revalidatePath("/contact");
   return { ok: true as const, message: "Message received. We will reply to the phone or email you provided." };
-}
-
-export async function requireAdminOrRedirect() {
-  redirect("/login?next=/admin");
 }

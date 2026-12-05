@@ -29,7 +29,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Moolre is not configured" }, { status: 503 });
   }
 
-  const payload = (await request.json()) as MoolreCallback;
+  let payload: MoolreCallback;
+  try {
+    payload = (await request.json()) as MoolreCallback;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
   const data = payload.data;
   if (!verifyMoolreCallbackSecret(data?.secret, env.moolreCallbackSecret)) {
     return NextResponse.json({ error: "Invalid callback secret" }, { status: 401 });
