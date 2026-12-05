@@ -82,7 +82,7 @@ export function ProductCard({
           ) : null}
         </div>
       </div>
-      <p className="mt-3 text-sm text-taupe">{product.brand}</p>
+      <p className="mt-3 text-[13px] tracking-normal text-taupe">{product.brand}</p>
       <h3 className={cn("mt-1 font-serif leading-snug", dense ? "text-base" : "text-lg sm:text-xl")}>
         <Link
           href={`/product/${product.slug}`}

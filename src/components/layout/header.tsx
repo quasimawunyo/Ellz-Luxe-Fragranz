@@ -89,14 +89,14 @@ export function Header({
 
   const needle = searchQuery.trim().toLowerCase();
 
-  useEffect(() => {
-    if (!needle) {
-      setMatches([]);
-      setSearchSettled(false);
-      return;
-    }
+  function onSearchChange(value: string) {
+    setSearchQuery(value);
     setMatches([]);
     setSearchSettled(false);
+  }
+
+  useEffect(() => {
+    if (!needle) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       fetch(`/api/search?q=${encodeURIComponent(needle)}`, { signal: controller.signal })
@@ -181,7 +181,7 @@ export function Header({
                   href={item.href}
                   prefetch
                   aria-current={current ? "page" : undefined}
-                  className={`inline-flex min-h-11 items-center whitespace-nowrap text-[12px] uppercase tracking-[0.14em] xl:text-[13.5px] xl:tracking-[0.16em] ${current ? "text-gold-ink" : "text-taupe hover:text-espresso"}`}
+                  className={`inline-flex min-h-11 items-center whitespace-nowrap text-[14px] tracking-normal ${current ? "text-gold-ink" : "text-taupe hover:text-espresso"}`}
                 >
                   {item.label}
                 </Link>
@@ -190,7 +190,7 @@ export function Header({
           </nav>
           <div className="flex shrink-0 items-center justify-end">
             {ready && isAdmin ? (
-              <Link href="/admin" className="hidden min-h-11 items-center px-2 text-[13.5px] uppercase tracking-[0.16em] text-gold-ink lg:inline-flex">
+              <Link href="/admin" className="hidden min-h-11 items-center px-2 text-[14px] tracking-normal text-gold-ink lg:inline-flex">
                 Admin
               </Link>
             ) : null}
@@ -198,7 +198,7 @@ export function Header({
               href="/track"
               prefetch
               aria-current={navCurrent(pathname, "/track") ? "page" : undefined}
-              className={`hidden size-11 items-center justify-center whitespace-nowrap lg:inline-flex min-[1180px]:h-auto min-[1180px]:w-auto min-[1180px]:min-h-11 min-[1180px]:px-2 min-[1180px]:text-[12px] min-[1180px]:uppercase min-[1180px]:tracking-[0.14em] min-[1280px]:text-[13.5px] min-[1280px]:tracking-[0.16em] ${navCurrent(pathname, "/track") ? "text-gold-ink" : "text-taupe hover:text-espresso"}`}
+              className={`hidden size-11 items-center justify-center whitespace-nowrap lg:inline-flex min-[1180px]:h-auto min-[1180px]:w-auto min-[1180px]:min-h-11 min-[1180px]:px-2 min-[1180px]:text-[14px] min-[1180px]:tracking-normal ${navCurrent(pathname, "/track") ? "text-gold-ink" : "text-taupe hover:text-espresso"}`}
             >
               <Package className="size-[18px] min-[1180px]:hidden" strokeWidth={1.75} aria-hidden />
               <span className="sr-only min-[1180px]:static min-[1180px]:m-0 min-[1180px]:h-auto min-[1180px]:w-auto min-[1180px]:overflow-visible min-[1180px]:p-0 min-[1180px]:[clip:auto] min-[1180px]:[clip-path:none]">Track order</span>
@@ -251,7 +251,7 @@ export function Header({
                 ref={searchRef}
                 id="site-search"
                 value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
+                onChange={(event) => onSearchChange(event.target.value)}
                 placeholder="Search perfumes"
                 autoComplete="off"
                 className="h-11 flex-1 bg-transparent text-sm text-espresso outline-none"
@@ -284,7 +284,7 @@ export function Header({
             <input
               id="site-search-mobile"
               value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
+              onChange={(event) => onSearchChange(event.target.value)}
               placeholder="Search perfumes"
               autoComplete="off"
               className="h-12 flex-1 bg-transparent text-sm text-espresso outline-none"

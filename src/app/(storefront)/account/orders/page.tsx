@@ -23,7 +23,7 @@ export default async function AccountOrdersPage() {
         {orders.length ? (
           orders.map((order) => (
             <Link key={order.id} href={`/account/orders/${order.id}`} className="block rounded-[1.25rem] border border-espresso/10 bg-white p-5">
-              <p className="text-[11px] uppercase tracking-[0.22em] text-taupe">{order.createdAt.slice(0, 10)}</p>
+              <p className="text-[11px] tracking-normal text-taupe">{order.createdAt.slice(0, 10)}</p>
               <p className="mt-1 font-serif text-2xl">{order.orderNumber}</p>
               <p className="mt-1 text-sm text-taupe">
                 {order.paymentStatus} · {order.fulfillmentStatus} ·{" "}

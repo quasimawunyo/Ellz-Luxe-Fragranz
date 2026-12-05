@@ -107,7 +107,7 @@ export function SalePopup({ products }: { products: SalePopupProduct[] }) {
                     {product.offers.map((offer) => (
                       <span key={offer.id} className="flex flex-wrap items-baseline gap-2">
                         {product.offers.length > 1 ? (
-                          <span className="text-[11px] uppercase tracking-[0.14em] text-taupe">{offer.label}</span>
+                          <span className="text-[11px] tracking-normal text-taupe">{offer.label}</span>
                         ) : null}
                         <Price
                           amountMinor={offer.priceMinor}

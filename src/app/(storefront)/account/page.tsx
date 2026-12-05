@@ -42,11 +42,11 @@ export default async function AccountPage() {
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <Link href="/account/orders" className="rounded-[1.25rem] border border-espresso/10 bg-white px-5 py-5">
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-taupe">Orders</p>
+          <p className="text-[11px] font-medium tracking-normal text-taupe">Orders</p>
           <p className="mt-2 font-serif text-2xl">Order history</p>
         </Link>
         <Link href="/track" className="rounded-[1.25rem] border border-espresso/10 bg-white px-5 py-5">
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-taupe">Delivery</p>
+          <p className="text-[11px] font-medium tracking-normal text-taupe">Delivery</p>
           <p className="mt-2 font-serif text-2xl">Track an order</p>
         </Link>
       </div>

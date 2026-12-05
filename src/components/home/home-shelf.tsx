@@ -80,7 +80,7 @@ function ShelfCard({ product }: { product: CatalogProduct }) {
           </div>
         </Link>
         {onSale ? (
-          <span className="absolute left-2 top-2 rounded-full bg-red-800 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-gold">
+          <span className="absolute left-2 top-2 rounded-full bg-red-800 px-2 py-1 text-[11px] font-medium tracking-normal text-gold">
             Sale
           </span>
         ) : null}
@@ -95,7 +95,7 @@ function ShelfCard({ product }: { product: CatalogProduct }) {
       </div>
       <div className="mt-3 flex flex-1 flex-col">
         <Link href={href} prefetch className="block">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-taupe">{product.brand}</p>
+          <p className="text-[13px] tracking-normal text-taupe">{product.brand}</p>
           <h3 className="mt-1 line-clamp-2 min-h-[2.75rem] font-serif text-base leading-snug">{product.name}</h3>
           <p className="mt-1 min-h-4 text-xs text-taupe">
             {variant?.sizeMl ? `${variant.sizeMl} ml${several ? " and other sizes" : ""}` : product.isDemonstration ? "Tester" : ""}
