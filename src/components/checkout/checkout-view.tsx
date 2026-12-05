@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { placeOrderAction } from "@/app/actions/checkout";
+import { FormGuard } from "@/components/forms/form-guard";
 import { ActionForm, FieldError } from "@/components/forms/form-status";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
@@ -56,6 +57,7 @@ export function CheckoutView({
   return (
     <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_20rem]">
       <ActionForm action={placeOrderAction} className="space-y-5">
+        <FormGuard />
         <div>
           <Label htmlFor="fullName">Full name</Label>
           <Input id="fullName" name="fullName" required autoComplete="name" defaultValue={fullName} />
