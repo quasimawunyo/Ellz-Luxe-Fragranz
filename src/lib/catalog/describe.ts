@@ -1,5 +1,3 @@
-import { sizeListLabel } from "@/lib/catalog/helpers";
-
 export type ProductAudience = "him" | "her" | "unisex";
 
 export type ProductDescriptionInput = {
@@ -97,12 +95,11 @@ function capitalize(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-function openingSentence(pattern: number, title: string, kind: string, who: string, sizes: string) {
-  const sized = sizes ? `, in ${sizes}` : "";
-  if (pattern === 1) return sentence(`For ${who}, ${title} is ${kind}${sized}`);
-  if (pattern === 2) return sentence(`${title}, ${kind} for ${who}${sized}`);
-  if (pattern === 3) return sentence(`${title} is for ${who}, and it is ${kind}${sized}`);
-  return sentence(`${title} is ${kind} for ${who}${sized}`);
+function openingSentence(pattern: number, title: string, kind: string, who: string) {
+  if (pattern === 1) return sentence(`For ${who}, ${title} is ${kind}`);
+  if (pattern === 2) return sentence(`${title}, ${kind} for ${who}`);
+  if (pattern === 3) return sentence(`${title} is for ${who}, and it is ${kind}`);
+  return sentence(`${title} is ${kind} for ${who}`);
 }
 
 function notesSentence(top: string[], heart: string[], base: string[]) {
@@ -140,13 +137,12 @@ export function generateProductDescription(input: ProductDescriptionInput) {
   const title = bottleTitle(brand, name);
   const kind = input.concentration?.trim() || "a fragrance";
   const who = audienceWord(input.audience);
-  const sizes = sizeListLabel((input.sizesMl ?? []).filter((size) => size > 0));
   const pattern = descriptionPatternIndex(input.slug ?? "");
   const top = cleanList(input.notes?.top);
   const heart = cleanList(input.notes?.heart);
   const base = cleanList(input.notes?.base);
   const parts = [
-    openingSentence(pattern, title, kind, who, sizes),
+    openingSentence(pattern, title, kind, who),
     notesSentence(top, heart, base),
     suitsSentence(input.audience, input.scentFamilies ?? []),
   ].filter(Boolean);

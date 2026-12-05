@@ -29,12 +29,12 @@ function text(overrides: Partial<ProductDescriptionInput> = {}) {
 }
 
 describe("generateProductDescription", () => {
-  it("names the bottle, the notes in order, the sizes, and who it suits", () => {
+  it("names the bottle, the notes in order, and who it suits", () => {
     const description = text();
     expect(description).toContain("Khadlaj Oud Noir");
     expect(description).toContain("Eau de Parfum");
     expect(description).toContain("for everyone");
-    expect(description).toContain("50 ml and 100 ml");
+    expect(description).not.toMatch(/\d+\s*ml/i);
     expect(description).toContain("opens with raspberry and saffron, then rose, incense, and cypriol, and oud, amber, and patchouli sit underneath");
     expect(description).toContain("It suits anyone who likes oud and woody and floral fragrances.");
     expect(description.toLowerCase()).not.toMatch(/authentic|original|inspired|award|longevity|projection/);
@@ -73,11 +73,10 @@ describe("generateProductDescription", () => {
     expect(text({ audience: "her", slug: "for-her" })).toMatch(/for her\b[\s\S]*a woman who likes/);
   });
 
-  it("names one size, and two sizes with and", () => {
-    expect(text({ sizesMl: [50], slug: "one-size" })).toContain("in 50 ml");
-    expect(text({ sizesMl: [50], slug: "one-size" })).not.toContain("50 ml and");
+  it("leaves the size out of the description", () => {
+    expect(text({ sizesMl: [50], slug: "one-size" })).not.toMatch(/\d+\s*ml/i);
     const two = text({ sizesMl: [50, 100], notes: { top: [], heart: [], base: [] }, scentFamilies: [], slug: "two-sizes" });
-    expect(two).toContain("50 ml and 100 ml");
+    expect(two).not.toMatch(/\d+\s*ml/i);
   });
 
   it("does not repeat a brand that is already in the name", () => {
