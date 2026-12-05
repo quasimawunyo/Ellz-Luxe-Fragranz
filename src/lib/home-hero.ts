@@ -6,10 +6,10 @@ import { lowStockThreshold } from "@/lib/stock";
 export function trustStrip(location: string) {
   const place = location.trim() || "Ells Luxe Annex, Pantang";
   return [
-    { title: "Authentic Bottles", detail: "100% authentic fragrance from their official distributors" },
-    { title: "Delivery Across Ghana", detail: "48 hours in Accra, 1 to 3 working days everywhere else" },
-    { title: "Simple Payment", detail: "Secured payment using mobile money or card" },
-    { title: "Visit Us In Pantang", detail: `${place}. Pickup is free` },
+    { title: "Authentic bottles", detail: "100% authentic fragrance from their official distributors" },
+    { title: "Delivery across Ghana", detail: "48 hours in Accra, 1 to 3 working days everywhere else" },
+    { title: "Simple payment", detail: "Secured payment using mobile money or card" },
+    { title: "Visit us in Pantang", detail: `${place}. Pickup is free` },
   ];
 }
 

@@ -18,7 +18,7 @@ export function Footer({
         <div className="md:grid md:grid-cols-4 md:gap-10">
           <div>
             <BrandLogo className="w-20 md:w-32" size={256} />
-            <p className="mt-4 text-sm text-muted-dark">Authentic bottles.</p>
+            <p className="mt-4 text-sm text-muted-dark">Middle Eastern and niche perfumes in Pantang, Ghana.</p>
             <StoreContact settings={settings} className="mt-3 space-y-1.5 text-sm text-muted-dark" />
             <StoreSocials settings={settings} onDark />
           </div>

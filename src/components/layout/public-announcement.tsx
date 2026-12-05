@@ -12,7 +12,7 @@ function HomeAnnouncement({ location, phone }: { location: string; phone: string
   const mobile = place ? `Free pickup in ${place} · Delivery across Ghana` : "Delivery across Ghana";
   return (
     <div className="border-b border-on-dark/15 bg-ground text-on-dark">
-      <p className="px-4 py-2 text-center text-[13px] leading-5 sm:hidden">{mobile}</p>
+      <p className="px-4 py-2 text-center text-xs leading-5 sm:hidden">{mobile}</p>
       <p className="hidden px-4 py-2 text-center text-[13px] leading-5 sm:block">{desktop}</p>
     </div>
   );
@@ -43,7 +43,7 @@ export function PublicAnnouncement({
     if (!custom) return <HomeAnnouncement location={location} phone={formatGhanaPhone(phone)} />;
     return (
       <div className="border-b border-on-dark/15 bg-ground text-on-dark">
-        <p className="px-4 py-2 text-center text-[13px] leading-5">{custom}</p>
+        <p className="px-4 py-2 text-center text-xs leading-5 sm:text-[13px]">{custom}</p>
       </div>
     );
   }
