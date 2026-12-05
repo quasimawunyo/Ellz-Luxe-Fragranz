@@ -118,7 +118,16 @@ export function PurchaseForm({
       {selected ? (
         <p className={soldOut ? "text-sm text-red-800" : "text-sm text-leaf"}>{storefrontStockLabel(selected)}</p>
       ) : null}
-      {selected ? <QuantitySelector max={soldOut ? 1 : max} disabled={soldOut} /> : null}
+      {selected ? (
+        <QuantitySelector
+          max={soldOut ? 1 : max}
+          disabled={soldOut}
+          productName={productName}
+          label={selected.label}
+          trackStock={selected.trackStock}
+          stockQuantity={selected.stockQuantity}
+        />
+      ) : null}
       {quantityError ? (
         <p id="quantity-error" role="alert" tabIndex={-1} className="text-sm text-red-800">
           {quantityError}

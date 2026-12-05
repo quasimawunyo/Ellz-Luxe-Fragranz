@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/states";
 import type { ResolvedCart } from "@/lib/cart/types";
 import { bottleSizeLabel } from "@/lib/catalog/helpers";
 import { deliveryQuoteMessage } from "@/lib/shop-copy";
+import { quantityTooHighMessage } from "@/lib/stock";
 import { whatsappHref } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +28,7 @@ export function CartBoard({
   const cart = live?.cart ?? initial;
   const lock = useRef(false);
   const [problem, setProblem] = useState<{ variantId: string; source: "update" | "remove"; state: CartFormState } | null>(null);
+  const [tooHigh, setTooHigh] = useState<{ variantId: string; message: string } | null>(null);
   const quote = whatsappHref(
     phone,
     deliveryQuoteMessage(cart.lines.map((line) => ({ name: line.productName, sizeMl: sizeMlFromLabel(line.label) }))),
@@ -37,6 +39,21 @@ export function CartBoard({
     lock.current = true;
     const variantId = String(formData.get("variantId") ?? "");
     const quantity = Number(formData.get("quantity"));
+    const line = cart.lines.find((item) => item.variantId === variantId);
+    const tooHighMessage =
+      line && quantity > 0
+        ? quantityTooHighMessage(
+            { trackStock: line.available != null, stockQuantity: line.available ?? 0, label: line.label },
+            quantity,
+            line.productName,
+          )
+        : null;
+    if (tooHighMessage) {
+      setTooHigh({ variantId, message: tooHighMessage });
+      lock.current = false;
+      return;
+    }
+    setTooHigh(null);
     try {
       if (live && variantId && Number.isInteger(quantity) && quantity >= 0 && quantity <= 6) {
         live.apply({ type: "set", variantId, quantity });
@@ -48,6 +65,16 @@ export function CartBoard({
     } finally {
       lock.current = false;
     }
+  }
+
+  function noteQuantity(line: ResolvedCart["lines"][number], raw: string) {
+    const next = Number.parseInt(raw, 10);
+    const message = quantityTooHighMessage(
+      { trackStock: line.available != null, stockQuantity: line.available ?? 0, label: line.label },
+      next,
+      line.productName,
+    );
+    setTooHigh(message ? { variantId: line.variantId, message } : null);
   }
 
   if (!cart.lines.length) {
@@ -68,6 +95,7 @@ export function CartBoard({
         {cart.lines.map((line) => {
           const size = bottleSizeLabel({ label: line.label });
           const notice = problem?.variantId === line.variantId ? problem : null;
+          const limit = tooHigh?.variantId === line.variantId ? tooHigh.message : null;
           return (
             <li key={line.variantId} className="flex gap-4 border-b border-espresso/10 pb-6">
               <div className="relative size-28 shrink-0 overflow-hidden bg-espresso/5">
@@ -109,11 +137,23 @@ export function CartBoard({
                     max={line.maxQuantity}
                     defaultValue={line.quantity}
                     key={`${line.variantId}-${line.quantity}`}
+                    aria-invalid={limit ? true : undefined}
+                    aria-describedby={limit ? `qty-limit-${line.variantId}` : undefined}
+                    onChange={(event) => noteQuantity(line, event.target.value)}
+                    onInvalid={(event) => {
+                      event.preventDefault();
+                      noteQuantity(line, event.currentTarget.value);
+                    }}
                     className="h-11 w-16 border border-espresso/15 px-2 text-sm"
                   />
                   <Button type="submit" variant="outline">
                     Update
                   </Button>
+                  {limit ? (
+                    <p id={`qty-limit-${line.variantId}`} role="alert" className="mt-2 basis-full text-sm text-red-800">
+                      {limit}
+                    </p>
+                  ) : null}
                   {notice?.source === "update" && notice.state.fields?.quantity ? (
                     <p id="quantity-error" role="alert" className="mt-2 basis-full text-sm text-red-800">
                       {notice.state.fields.quantity}

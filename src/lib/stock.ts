@@ -43,26 +43,39 @@ export function stockLimitMessage(name: string, label: string, available: number
   return `Only ${available} of ${bottle} ${available === 1 ? "is" : "are"} available.`;
 }
 
-export function assertAvailableQuantity(
+export function purchasableQuantityError(
   variant: Pick<ProductVariant, "trackStock" | "stockQuantity" | "label">,
   quantity: number,
   productName: string,
 ) {
   if (!variant.trackStock) {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > CART_QUANTITY_CAP) {
-      throw new Error(`You can order up to ${CART_QUANTITY_CAP} of this item.`);
+      return `You can order up to ${CART_QUANTITY_CAP} of this item.`;
     }
-    return;
+    return null;
   }
-  if (variant.stockQuantity < 1) {
-    throw new Error(stockLimitMessage(productName, variant.label, 0));
-  }
-  if (quantity > variant.stockQuantity) {
-    throw new Error(stockLimitMessage(productName, variant.label, variant.stockQuantity));
-  }
-  if (quantity > CART_QUANTITY_CAP) {
-    throw new Error(`You can order up to ${CART_QUANTITY_CAP} of this item.`);
-  }
+  if (variant.stockQuantity < 1) return stockLimitMessage(productName, variant.label, 0);
+  if (quantity > variant.stockQuantity) return stockLimitMessage(productName, variant.label, variant.stockQuantity);
+  if (quantity > CART_QUANTITY_CAP) return `You can order up to ${CART_QUANTITY_CAP} of this item.`;
+  return null;
+}
+
+export function quantityTooHighMessage(
+  variant: Pick<ProductVariant, "trackStock" | "stockQuantity" | "label">,
+  quantity: number,
+  productName: string,
+) {
+  if (!Number.isInteger(quantity) || quantity <= maxPurchasable(variant)) return null;
+  return purchasableQuantityError(variant, quantity, productName);
+}
+
+export function assertAvailableQuantity(
+  variant: Pick<ProductVariant, "trackStock" | "stockQuantity" | "label">,
+  quantity: number,
+  productName: string,
+) {
+  const message = purchasableQuantityError(variant, quantity, productName);
+  if (message) throw new Error(message);
 }
 
 export const STOCK_BADGE_LABEL: Record<StockState, string> = {

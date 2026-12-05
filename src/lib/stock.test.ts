@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   assertAvailableQuantity,
   isSoldOut,
+  quantityTooHighMessage,
   stockState,
   storefrontStockLabel,
 } from "@/lib/stock";
@@ -43,6 +44,15 @@ describe("stock status", () => {
     const variant = { ...base, trackStock: true, stockQuantity: 2 };
     expect(() => assertAvailableQuantity(variant, 3, "Island Sun")).toThrow(
       "Only 2 of Island Sun (50 ml) are available.",
+    );
+  });
+
+  it("says how many are available when the typed quantity is too high", () => {
+    const variant = { ...base, trackStock: true, stockQuantity: 3 };
+    expect(quantityTooHighMessage(variant, 99, "Yara")).toBe("Only 3 of Yara (50 ml) are available.");
+    expect(quantityTooHighMessage(variant, 3, "Yara")).toBeNull();
+    expect(quantityTooHighMessage({ ...base, trackStock: false, stockQuantity: 0 }, 99, "Yara")).toBe(
+      "You can order up to 6 of this item.",
     );
   });
 });
