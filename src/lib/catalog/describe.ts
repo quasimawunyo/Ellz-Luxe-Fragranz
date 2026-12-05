@@ -46,6 +46,11 @@ export function resolveProductDescription(current: string, input: ProductDescrip
   return generateProductDescription(input);
 }
 
+export function publishingNeedsDescription(previousStatus: string | null, nextStatus: string, description: string) {
+  if (nextStatus !== "published" || previousStatus !== "draft") return false;
+  return description.replace(/\s+/g, " ").trim().length < 60;
+}
+
 function cleanList(values: string[] | null | undefined) {
   return (values ?? []).map((value) => value.replace(/\s+/g, " ").trim()).filter(Boolean);
 }

@@ -4,6 +4,7 @@ import {
   descriptionShouldBeReplaced,
   generateProductDescription,
   isPlaceholderDescription,
+  publishingNeedsDescription,
   resolveProductDescription,
   type ProductDescriptionInput,
 } from "@/lib/catalog/describe";
@@ -122,5 +123,15 @@ describe("generateProductDescription", () => {
     expect(descriptionShouldBeReplaced("Khadlaj Oud Noir eau de parfum, 50 ml.")).toBe(true);
     expect(resolveProductDescription("Kaly Vardy eau de parfum, 50 ml.", full)).toBe(generateProductDescription(full));
     expect(resolveProductDescription(written, full)).not.toContain("opens with");
+  });
+
+  it("fills a short description when a draft is published and leaves a written one", () => {
+    expect(publishingNeedsDescription("draft", "published", "")).toBe(true);
+    expect(publishingNeedsDescription("draft", "published", "Too short to publish.")).toBe(true);
+    const written = "Khadlaj Oud Noir is the rose and oud bottle the owner described for the evening wear.";
+    expect(publishingNeedsDescription("draft", "published", written)).toBe(false);
+    expect(publishingNeedsDescription("published", "published", "")).toBe(false);
+    expect(publishingNeedsDescription("draft", "archived", "")).toBe(false);
+    expect(publishingNeedsDescription(null, "published", "")).toBe(false);
   });
 });

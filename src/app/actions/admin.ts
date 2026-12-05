@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth/require-admin";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured } from "@/lib/env";
 import { categoryDeleteError, categoryProductCounts } from "@/lib/catalog/helpers";
-import { generateProductDescription, resolveProductDescription, type ProductDescriptionInput } from "@/lib/catalog/describe";
+import { generateProductDescription, publishingNeedsDescription, resolveProductDescription, type ProductDescriptionInput } from "@/lib/catalog/describe";
 import { productInputSchema } from "@/lib/validations";
 import { parseSizeRows } from "@/lib/catalog/save-sizes";
 import { recordStaffActivity } from "@/lib/admin/activity";
@@ -290,7 +290,15 @@ export async function saveProductAction(_prev: { error?: string; ok?: boolean; m
   const existingId = String(formData.get("id") || "").trim();
   const creating = !existingId;
   const id = creating ? parsed.data.slug : existingId;
-  const description = resolveProductDescription(parsed.data.description, descriptionInputFromForm(formData));
+  const descriptionInput = descriptionInputFromForm(formData);
+  let description = parsed.data.description;
+  if (!creating) {
+    const { data: existingProduct } = await admin.from("products").select("status").eq("id", id).maybeSingle();
+    if (publishingNeedsDescription(existingProduct?.status ?? null, parsed.data.status, description)) {
+      description = generateProductDescription(descriptionInput);
+    }
+  }
+  description = resolveProductDescription(description, descriptionInput);
   const { data: beforeVariants } = await admin
     .from("product_variants")
     .select("label, price_minor")
