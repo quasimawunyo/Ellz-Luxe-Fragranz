@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { escapeIlike } from "@/lib/coupon-code";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { formatMoney } from "@/lib/money";
 
@@ -30,7 +31,9 @@ export async function readCouponCode() {
 export async function findCoupon(code: string): Promise<CouponRow | { missing: true } | null> {
   const admin = createServiceClient();
   if (!admin) return { missing: true };
-  const { data, error } = await admin.from("coupons").select("*").ilike("code", code.trim()).maybeSingle();
+  const needle = escapeIlike(code.trim());
+  if (!needle) return null;
+  const { data, error } = await admin.from("coupons").select("*").ilike("code", needle).maybeSingle();
   if (error) {
     if (error.code === "42P01" || error.message.toLowerCase().includes("coupons")) return { missing: true };
     return null;
