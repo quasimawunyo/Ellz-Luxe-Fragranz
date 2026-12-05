@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validationState } from "@/lib/forms/errors";
-import { addToCartSchema, checkoutSchema, contactSchema, newsletterSchema, shopFilterSchema, signInSchema } from "@/lib/validations";
+import { addToCartSchema, checkoutSchema, contactSchema, newsletterSchema, productInputSchema, shopFilterSchema, signInSchema } from "@/lib/validations";
 
 describe("validation", () => {
   it("accepts a Ghana checkout payload", () => {
@@ -48,6 +48,18 @@ describe("validation", () => {
     if (!signIn.success) {
       expect(validationState(signIn.error).fields?.password).toBe("Password must be at least 8 characters.");
     }
+  });
+
+  it("accepts an empty product description so the shop can write one", () => {
+    const parsed = productInputSchema.safeParse({
+      name: "Yara",
+      slug: "yara",
+      description: "",
+      brand: "Lattafa",
+      categoryId: "cat-eau-de-parfum",
+      status: "draft",
+    });
+    expect(parsed.success).toBe(true);
   });
 
   it("defaults shop sort and page", () => {

@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth/require-admin";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured } from "@/lib/env";
 import { categoryDeleteError, categoryProductCounts } from "@/lib/catalog/helpers";
+import { generateProductDescription, resolveProductDescription, type ProductDescriptionInput } from "@/lib/catalog/describe";
 import { productInputSchema } from "@/lib/validations";
 import { parseSizeRows } from "@/lib/catalog/save-sizes";
 import { recordStaffActivity } from "@/lib/admin/activity";
@@ -217,13 +218,60 @@ function stockErrorMessage(error: { message: string }) {
   return error.message;
 }
 
+function notesFromField(value: FormDataEntryValue | null) {
+  return String(value ?? "")
+    .split(",")
+    .map((note) => note.trim())
+    .filter(Boolean);
+}
+
+function sizesFromField(raw: string) {
+  try {
+    const rows = JSON.parse(raw) as Array<{ sizeMl?: string }>;
+    if (!Array.isArray(rows)) return [];
+    return rows
+      .map((row) => Number(String(row.sizeMl ?? "").trim()))
+      .filter((size) => Number.isInteger(size) && size > 0);
+  } catch {
+    return [];
+  }
+}
+
+function descriptionInputFromForm(formData: FormData): ProductDescriptionInput {
+  const audience = String(formData.get("audience") ?? "");
+  return {
+    brand: String(formData.get("brand") ?? ""),
+    name: String(formData.get("name") ?? ""),
+    slug: String(formData.get("slug") ?? ""),
+    concentration: String(formData.get("concentration") ?? ""),
+    audience: audience === "him" || audience === "her" || audience === "unisex" ? audience : null,
+    notes: {
+      top: notesFromField(formData.get("topNotes")),
+      heart: notesFromField(formData.get("heartNotes")),
+      base: notesFromField(formData.get("baseNotes")),
+    },
+    scentFamilies: formData
+      .getAll("scentFamilies")
+      .map((value) => String(value))
+      .filter((value) => /^[a-z0-9-]+$/.test(value)),
+    sizesMl: sizesFromField(String(formData.get("sizesJson") ?? "")),
+  };
+}
+
+export async function writeProductDescriptionAction(formData: FormData) {
+  await requireAdmin();
+  const input = descriptionInputFromForm(formData);
+  if (!input.brand.trim() || !input.name.trim()) return { error: "Enter the brand and the name first." };
+  return { text: generateProductDescription(input) };
+}
+
 export async function saveProductAction(_prev: { error?: string; ok?: boolean; message?: string; id?: string } | null, formData: FormData) {
   const auth = await requireAdmin();
   const admin = needDb();
   const parsed = productInputSchema.safeParse({
     name: formData.get("name"),
     slug: formData.get("slug"),
-    description: formData.get("description"),
+    description: String(formData.get("description") ?? ""),
     brand: formData.get("brand"),
     concentration: formData.get("concentration") || undefined,
     categoryId: formData.get("categoryId"),
@@ -242,6 +290,7 @@ export async function saveProductAction(_prev: { error?: string; ok?: boolean; m
   const existingId = String(formData.get("id") || "").trim();
   const creating = !existingId;
   const id = creating ? parsed.data.slug : existingId;
+  const description = resolveProductDescription(parsed.data.description, descriptionInputFromForm(formData));
   const { data: beforeVariants } = await admin
     .from("product_variants")
     .select("label, price_minor")
@@ -250,7 +299,7 @@ export async function saveProductAction(_prev: { error?: string; ok?: boolean; m
     id,
     name: parsed.data.name,
     slug: parsed.data.slug,
-    description: parsed.data.description,
+    description,
     brand: parsed.data.brand,
     concentration: parsed.data.concentration ?? null,
     category_id: parsed.data.categoryId,

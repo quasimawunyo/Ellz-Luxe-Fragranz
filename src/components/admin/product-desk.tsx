@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
+import { writeProductDescriptionAction } from "@/app/actions/admin";
 import { StockBadge } from "@/components/admin/stock-badge";
 import { primaryImage } from "@/lib/catalog/helpers";
 import type { CatalogProduct } from "@/lib/catalog/types";
@@ -17,6 +18,46 @@ const FILTERS: Array<{ id: "all" | StockState; label: string }> = [
   { id: "out_of_stock", label: "Out of stock" },
   { id: "not_tracked", label: "Not tracked" },
 ];
+
+export function WriteDescriptionButton() {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  async function write(event: MouseEvent<HTMLButtonElement>) {
+    const form = event.currentTarget.form;
+    if (!form) return;
+    setPending(true);
+    setError("");
+    try {
+      const result = await writeProductDescriptionAction(new FormData(form));
+      const box = form.elements.namedItem("description");
+      if (result.text && box instanceof HTMLTextAreaElement) box.value = result.text;
+      else setError(result.error || "The description could not be written.");
+    } catch {
+      setError("The description could not be written.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="mt-2">
+      <button
+        type="button"
+        onClick={write}
+        disabled={pending}
+        className="min-h-11 border border-espresso/15 px-4 text-sm disabled:opacity-50"
+      >
+        Write description for me
+      </button>
+      {error ? (
+        <p role="alert" className="mt-2 text-sm text-red-800">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
 
 function matchesName(product: { name: string; brand: string }, query: string) {
   const needle = query.trim().toLowerCase();

@@ -83,7 +83,7 @@ export const profileSchema = z.object({
 export const productInputSchema = z.object({
   name: z.string().trim().min(2).max(160),
   slug: z.string().trim().min(2).max(160),
-  description: z.string().trim().min(10).max(8000),
+  description: z.string().trim().max(8000),
   brand: z.string().trim().min(1).max(120),
   concentration: z.string().trim().max(80).optional(),
   categoryId: z.string().min(1),

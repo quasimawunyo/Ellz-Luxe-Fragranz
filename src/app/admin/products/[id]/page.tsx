@@ -6,6 +6,7 @@ import { saveProductAction } from "@/app/actions/admin";
 import { ActionForm } from "@/components/forms/form-status";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
+import { WriteDescriptionButton } from "@/components/admin/product-desk";
 import { SizeRows, type SizeRow } from "@/components/admin/size-rows";
 import { cedisInputFromMinor } from "@/lib/money";
 import { createServiceClient } from "@/lib/supabase/admin";
@@ -131,7 +132,8 @@ export default async function AdminProductPage({
         </fieldset>
         <div>
           <Label htmlFor="description">Description</Label>
-          <Textarea id="description" name="description" defaultValue={product?.description} required />
+          <Textarea id="description" name="description" defaultValue={product?.description} />
+          <WriteDescriptionButton />
         </div>
         <div>
           <Label htmlFor="topNotes">Top notes</Label>
