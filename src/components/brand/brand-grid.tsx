@@ -26,7 +26,7 @@ export function BrandGrid() {
                     width={140}
                     height={56}
                     unoptimized
-                    className="h-10 w-auto max-w-full object-contain"
+                    className="h-12 w-full object-contain"
                   />
                 ) : (
                   <span className="text-center text-sm text-espresso">{brand.name}</span>

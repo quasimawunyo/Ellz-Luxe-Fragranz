@@ -7,14 +7,14 @@ export type HouseBrand = {
 export const HOUSE_BRANDS: HouseBrand[] = [
   { slug: "amaran", name: "Amaran", logo: "/images/brands/amaran.png" },
   { slug: "armaf", name: "Armaf", logo: "/images/brands/armaf.png" },
-  { slug: "dolce-gabbana", name: "Dolce & Gabbana" },
+  { slug: "dolce-gabbana", name: "Dolce & Gabbana", logo: "/images/brands/dolce-gabbana.png" },
   { slug: "fragrance-world", name: "Fragrance World", logo: "/images/brands/fragrance-world.png" },
-  { slug: "jean-antoine", name: "Jean Antoine" },
-  { slug: "kaly", name: "Kaly" },
+  { slug: "jean-antoine", name: "Jean Antoine", logo: "/images/brands/jean-antoine.png" },
+  { slug: "kaly", name: "Kaly", logo: "/images/brands/kaly.png" },
   { slug: "khadlaj", name: "Khadlaj", logo: "/images/brands/khadlaj.png" },
   { slug: "laffair", name: "L'affair", logo: "/images/brands/laffair.png" },
   { slug: "lattafa", name: "Lattafa", logo: "/images/brands/lattafa.png" },
-  { slug: "rasasi", name: "Rasasi" },
+  { slug: "rasasi", name: "Rasasi", logo: "/images/brands/rasasi.png" },
 ];
 
 export function getHouseBrand(slugOrName: string | undefined) {
