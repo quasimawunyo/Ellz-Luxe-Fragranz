@@ -37,7 +37,7 @@ export function HomeHero({
     <section className="bg-ground text-on-dark">
       <div className="mx-auto grid max-w-7xl gap-4 px-4 pb-8 pt-6 md:pb-10 md:pt-8 lg:grid-cols-2 lg:items-center lg:gap-x-16 lg:gap-y-5 lg:pb-8 lg:pt-10">
         {eyebrow ? (
-          <p className={`hero-rise order-1 flex items-center gap-3 text-[12px] uppercase tracking-[0.22em] text-gold ${placed}`}>
+          <p className={`hero-rise order-1 flex items-center gap-3 text-sm tracking-normal text-gold ${placed}`}>
             <span className="h-px w-8 bg-gold" aria-hidden />
             {eyebrow}
           </p>
@@ -56,8 +56,8 @@ export function HomeHero({
           </h1>
         </div>
         <div className="hero-photo relative order-3 lg:order-none lg:col-start-2 lg:row-span-6 lg:row-start-1">
-          <div className="rounded-[28px] border border-gold/40 p-2.5">
-            <div className="relative aspect-[3/2] overflow-hidden rounded-[22px] bg-ground-deep">
+          <div className="rounded-3xl border border-gold/40 p-2.5">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-[14px] bg-ground-deep">
               <Image
                 src={imageUrl}
                 alt={imageAlt}
@@ -100,19 +100,13 @@ export function HomeHero({
               </a>
             ) : null}
           </div>
-          <Link
-            href="/new"
-            className="hero-lift mt-3 hidden min-h-11 items-center rounded-full border border-gold/60 bg-ground px-5 text-[12px] uppercase tracking-[0.16em] text-on-dark lg:inline-flex"
-          >
-            Shop new arrivals
-          </Link>
         </div>
         {brands.length ? (
           <div className={`hero-rise order-6 border-t border-gold/30 pt-5 [animation-delay:320ms] ${placed}`}>
             <ul className="flex flex-wrap gap-x-5 gap-y-2">
               {brands.map((brand) => (
                 <li key={brand.href}>
-                  <Link href={brand.href} className="inline-flex min-h-11 items-center text-[12px] uppercase tracking-[0.18em] text-muted-dark hover:text-gold">
+                  <Link href={brand.href} className="inline-flex min-h-11 items-center text-sm tracking-normal text-muted-dark hover:text-gold">
                     {brand.name}
                   </Link>
                 </li>
@@ -179,25 +173,24 @@ export function HomeCollections({
   return (
     <section className="bg-ivory px-4 pb-4 pt-14">
       <div className="mx-auto max-w-7xl">
-        <p className="text-center text-[12px] uppercase tracking-[0.22em] text-gold-ink">Shop by collection</p>
-        <h2 className="mt-3 text-center font-serif text-3xl font-medium text-espresso lg:text-4xl">Find your signature scent</h2>
+        <h2 className="text-center font-serif text-3xl font-medium text-espresso lg:text-4xl">Shop by collection</h2>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           {tiles.map((tile) => (
             <Link
               key={tile.slug}
               href={tile.href}
-              className="hero-lift group relative flex min-h-44 w-[calc(50%-0.5rem)] overflow-hidden rounded-[20px] border border-transparent bg-ground bg-[radial-gradient(circle_at_100%_0%,rgba(201,164,92,0.22),transparent_46%)] p-5 text-on-dark hover:border-gold lg:w-[calc(25%-0.75rem)]"
+              aria-label={`Shop ${tile.title}`}
+              className="hero-lift group relative flex min-h-44 w-[calc(50%-0.5rem)] overflow-hidden rounded-2xl border border-transparent bg-ground p-5 text-on-dark hover:border-gold lg:w-[calc(25%-0.75rem)]"
             >
               {tile.photo ? (
-                <span className="pointer-events-none absolute inset-y-0 right-0 w-1/2">
+                <span className="pointer-events-none absolute inset-y-3 right-3 w-[42%] overflow-hidden rounded-xl">
                   <Image src={tile.photo} alt="" fill sizes="(min-width: 1024px) 12vw, 25vw" className="object-cover" />
-                  <span className="absolute inset-0 bg-gradient-to-r from-ground to-transparent" aria-hidden />
                 </span>
               ) : null}
-              <span className="relative flex flex-col">
+              <span className="relative z-10 flex w-[54%] flex-col">
                 <span className="font-serif text-2xl leading-tight">{tile.title}</span>
                 <span className="mt-2 text-sm text-muted-dark">{tile.name}</span>
-                <span className="mt-auto pt-6 text-[12px] uppercase tracking-[0.16em] text-gold">Shop now</span>
+                <span aria-hidden className="mt-auto pt-6 text-gold">→</span>
               </span>
             </Link>
           ))}
