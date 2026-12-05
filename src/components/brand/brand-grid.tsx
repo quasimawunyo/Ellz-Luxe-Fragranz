@@ -19,17 +19,16 @@ export function BrandGrid() {
                 href={`/brands/${brand.slug}`}
                 className="flex h-20 items-center justify-center border border-espresso/10 bg-ivory px-3"
               >
-                {brand.logo ? (
+                {brand.wideLogo && brand.logo ? (
                   <Image
                     src={brand.logo}
                     alt={brand.name}
-                    width={140}
-                    height={56}
-                    unoptimized
-                    className="h-12 w-full object-contain"
+                    width={320}
+                    height={48}
+                    className="h-10 w-auto max-w-full object-contain"
                   />
                 ) : (
-                  <span className="text-center text-sm text-espresso">{brand.name}</span>
+                  <span className="text-center font-serif text-lg text-espresso">{brand.name}</span>
                 )}
               </Link>
             </li>
