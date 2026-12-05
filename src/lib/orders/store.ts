@@ -7,7 +7,7 @@ import { stockLimitMessage } from "@/lib/stock";
 import { resolveCart, clearCart } from "@/lib/cart/store";
 import { getStoreSettings } from "@/lib/catalog/queries";
 import { orderGrandTotal } from "@/lib/money";
-import { countCouponUse, couponDiscount, findCoupon, readCouponCode } from "@/lib/coupons";
+import { countCouponUse, couponDiscount, findCoupon, pendingCouponHolds, readCouponCode } from "@/lib/coupons";
 import type { CheckoutInput } from "@/lib/validations";
 import type { StoreOrder } from "@/lib/orders/types";
 import {
@@ -158,7 +158,8 @@ export async function createPendingOrder(input: CheckoutInput, userId: string | 
         onSale: Boolean(live && live.variant.compareAtMinor && live.variant.compareAtMinor > live.variant.priceMinor),
       });
     }
-    const checked = couponDiscount(coupon, saleLines);
+    const holds = await pendingCouponHolds(coupon.code);
+    const checked = couponDiscount(coupon, saleLines, Date.now(), holds);
     if ("error" in checked) throw new Error(checked.error);
     discountMinor = checked.discountMinor;
     appliedCode = checked.code;
