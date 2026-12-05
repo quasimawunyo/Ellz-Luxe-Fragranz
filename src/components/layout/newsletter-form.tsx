@@ -31,7 +31,7 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
             type="email"
             required
             placeholder="Email address"
-            className="min-h-10 min-w-0 flex-1 bg-transparent text-sm text-espresso outline-none placeholder:text-taupe"
+            className="min-h-10 min-w-0 flex-1 bg-transparent text-base text-espresso outline-none placeholder:text-taupe md:text-sm"
           />
           <button
             type="submit"

@@ -42,7 +42,7 @@ export function QuantitySelector({
           if (!Number.isFinite(next)) return;
           setValue(Math.min(ceiling, Math.max(1, next)));
         }}
-        className="w-12 border-0 bg-transparent text-center text-sm"
+        className="w-12 border-0 bg-transparent text-center text-base md:text-sm"
         aria-label="Quantity"
       />
       <Button
