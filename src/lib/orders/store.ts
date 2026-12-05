@@ -615,23 +615,27 @@ export async function markOrderPaid(
       await admin.from("payments").update({ payer_network: payerNetwork }).eq("id", payment.id);
     }
     if (payment.status !== "paid") {
-      await admin
+      const { data: marked } = await admin
         .from("payments")
         .update({ status: "paid", raw_event_id: eventId })
         .eq("id", payment.id)
-        .eq("status", "pending");
+        .eq("status", "pending")
+        .select("id");
       await admin
         .from("orders")
         .update({ payment_status: "paid", order_status: "completed" })
-        .eq("id", payment.order_id);
-      await recordOrderEvent({
-        orderId: payment.order_id,
-        eventType: "payment",
-        fromValue: payment.status,
-        toValue: "paid",
-        note: `Payment ${payment.provider_reference} confirmed.`,
-        actorEmail: payment.provider === "moolre" ? "Moolre" : payment.provider,
-      });
+        .eq("id", payment.order_id)
+        .eq("payment_status", "pending");
+      if (marked && marked.length > 0) {
+        await recordOrderEvent({
+          orderId: payment.order_id,
+          eventType: "payment",
+          fromValue: payment.status,
+          toValue: "paid",
+          note: `Payment ${payment.provider_reference} confirmed.`,
+          actorEmail: payment.provider === "moolre" ? "Moolre" : payment.provider,
+        });
+      }
     }
     await applyOnlineSale(payment.order_id);
     await countCouponUse(payment.order_id);
