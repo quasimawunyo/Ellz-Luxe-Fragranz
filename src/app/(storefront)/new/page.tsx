@@ -24,7 +24,7 @@ export default async function NewArrivalsPage() {
       <h1 className="mt-8 font-serif text-4xl">New arrivals</h1>
       <div className="mt-10">
         {products.length ? (
-          <ProductGrid products={products} saleRunning={saleRunning} />
+          <ProductGrid products={products} saleRunning={saleRunning} dense="wide" />
         ) : (
           <EmptyState title="No new bottles right now">
             <Link href="/shop">Shop all perfumes</Link>

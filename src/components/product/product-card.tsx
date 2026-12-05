@@ -13,7 +13,15 @@ import { LikeButton } from "@/components/product/like-button";
 import { WaitlistButton } from "@/components/product/waitlist-button";
 import { cn } from "@/lib/utils";
 
-export function ProductCard({ product, saleRunning = false }: { product: CatalogProduct; saleRunning?: boolean }) {
+export function ProductCard({
+  product,
+  saleRunning = false,
+  dense = false,
+}: {
+  product: CatalogProduct;
+  saleRunning?: boolean;
+  dense?: boolean;
+}) {
   const image = primaryImage(product);
   const variants = shopVariants(product);
   const variant = [...variants].sort((a, b) => a.priceMinor - b.priceMinor)[0];
@@ -75,7 +83,7 @@ export function ProductCard({ product, saleRunning = false }: { product: Catalog
         </div>
       </div>
       <p className="mt-3 text-sm text-taupe">{product.brand}</p>
-      <h3 className="mt-1 font-serif text-lg leading-snug sm:text-xl">
+      <h3 className={cn("mt-1 font-serif leading-snug", dense ? "text-base" : "text-lg sm:text-xl")}>
         <Link
           href={`/product/${product.slug}`}
           prefetch
@@ -91,7 +99,10 @@ export function ProductCard({ product, saleRunning = false }: { product: Catalog
           <Price
             amountMinor={variant.priceMinor}
             compareAtMinor={variant.compareAtMinor}
-            className="text-xl font-semibold tracking-tight text-leaf sm:text-[1.75rem]"
+            className={cn(
+              "font-semibold tracking-tight text-leaf",
+              dense ? "text-lg xl:text-xl" : "text-xl sm:text-[1.75rem]",
+            )}
           />
           {product.reviewCount ? (
             <p className="mt-1 text-sm text-taupe">★ {product.reviewAverage?.toFixed(1)} ({product.reviewCount})</p>
@@ -118,22 +129,30 @@ export function ProductGrid({
   className,
   viewAllHref,
   saleRunning = false,
+  dense = false,
 }: {
   products: CatalogProduct[];
   className?: string;
   viewAllHref?: string;
   saleRunning?: boolean;
+  dense?: false | "wide" | "sidebar";
 }) {
   return (
     <div
       className={cn(
         "grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:gap-y-12",
-        viewAllHref ? "lg:grid-cols-4" : "lg:grid-cols-3",
+        dense === "wide"
+          ? "md:grid-cols-3 lg:grid-cols-5"
+          : dense === "sidebar"
+            ? "md:grid-cols-3 lg:grid-cols-5 max-[1139px]:lg:grid-cols-4"
+            : viewAllHref
+              ? "lg:grid-cols-4"
+              : "lg:grid-cols-3",
         className,
       )}
     >
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} saleRunning={saleRunning} />
+        <ProductCard key={product.id} product={product} saleRunning={saleRunning} dense={Boolean(dense)} />
       ))}
       {viewAllHref ? (
         <Link

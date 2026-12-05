@@ -4,7 +4,7 @@ import type { ShopFilters } from "@/lib/validations";
 import type { CatalogProduct as Product } from "@/lib/catalog/types";
 import { isSoldOut } from "@/lib/stock";
 
-export const PAGE_SIZE = 9;
+export const PAGE_SIZE = 10;
 
 export function deliveryIsQuoted(method: { id: string; amountMinor: number }) {
   return method.id !== "pickup" && method.amountMinor === 0;

@@ -69,7 +69,7 @@ export function ShopExplorer({
       <div>
         <div aria-live="polite">
           {visible.length ? (
-            <ProductGrid products={visible} saleRunning={saleRunning} />
+            <ProductGrid products={visible} saleRunning={saleRunning} dense="sidebar" />
           ) : (
             <EmptyState title="No bottles match. Clear filters.">
               <Link href="/shop" className="mt-3 inline-block underline">
