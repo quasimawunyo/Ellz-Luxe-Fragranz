@@ -19,7 +19,7 @@ export function BrandLogo({
 }) {
   const image = (
     <Image
-      src="https://images.ellzluxefragranz.com/images/logo.png"
+      src="/images/logo.png"
       alt={href ? "" : label}
       width={size}
       height={size}

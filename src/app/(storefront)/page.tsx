@@ -107,7 +107,7 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-7xl items-center gap-8 md:grid-cols-2">
           <div className="relative aspect-[4/3] bg-espresso/5">
             <Image
-              src="https://images.ellzluxefragranz.com/images/story.jpg"
+              src="/images/story.jpg"
               alt="Two perfume bottles on linen"
               fill
               sizes="(min-width: 768px) 50vw, 100vw"

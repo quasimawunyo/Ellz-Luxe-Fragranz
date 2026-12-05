@@ -172,7 +172,7 @@ function cartFrom(items: CartItem[], sellable: Map<string, Sellable>, currencyCo
       productId: match.product.id,
       productName: match.product.name,
       productSlug: match.product.slug,
-      imageUrl: match.image?.url ?? "https://images.ellzluxefragranz.com/images/products/citrus.jpg",
+      imageUrl: match.image?.url ?? "/images/products/citrus.jpg",
       imageAlt: match.image?.alt ?? match.product.name,
       unitMinor: match.variant.priceMinor,
       lineMinor: lineTotalMinor(match.variant.priceMinor, item.quantity),

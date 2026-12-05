@@ -25,16 +25,16 @@ const playfair = Playfair_Display({
 });
 
 const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION;
+const siteUrl = resolveSiteUrl({
+  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  VERCEL_URL: process.env.VERCEL_URL,
+});
+const shareImage = `${siteUrl}/images/og-share.jpg`;
 
 export const metadata: Metadata = {
   description: HOME_DESCRIPTION,
-  metadataBase: new URL(
-    resolveSiteUrl({
-      NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
-      VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
-      VERCEL_URL: process.env.VERCEL_URL,
-    }),
-  ),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "EllzLuxe Fragranz",
     template: "%s · EllzLuxe Fragranz",
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "https://images.ellzluxefragranz.com/images/og-share.jpg",
+        url: shareImage,
         width: 1200,
         height: 630,
         alt: "EllzLuxe Fragranz perfume bottles lined up at the boutique",
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     images: [
       {
-        url: "https://images.ellzluxefragranz.com/images/og-share.jpg",
+        url: shareImage,
         width: 1200,
         height: 630,
         alt: "EllzLuxe Fragranz perfume bottles lined up at the boutique",

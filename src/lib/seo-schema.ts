@@ -32,7 +32,7 @@ export function storeJsonLd(
     "@type": "Store",
     name: "EllzLuxe Fragranz",
     url: base,
-    image: "https://images.ellzluxefragranz.com/images/story.jpg",
+    image: `${base}/images/og-share.jpg`,
     description: settings.aboutStory.trim() || HOME_DESCRIPTION,
     slogan: settings.deliveryPromise.trim() || DELIVERY_PROMISE,
     email: settings.contactEmail.trim() || undefined,

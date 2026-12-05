@@ -20,7 +20,7 @@ export function previewCartLine(input: {
     productId: input.productId,
     productName: input.productName,
     productSlug: input.productSlug,
-    imageUrl: input.imageUrl || "https://images.ellzluxefragranz.com/images/products/citrus.jpg",
+    imageUrl: input.imageUrl || "/images/products/citrus.jpg",
     imageAlt: input.imageAlt || input.productName,
     unitMinor: input.variant.priceMinor,
     lineMinor: lineTotalMinor(input.variant.priceMinor, 1),
