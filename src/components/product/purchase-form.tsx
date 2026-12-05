@@ -107,7 +107,7 @@ export function PurchaseForm({
       </p>
       {selected ? (
         <Price
-          className="text-3xl font-semibold tracking-tight text-leaf sm:text-4xl"
+          className="text-3xl font-semibold tracking-tight text-espresso sm:text-4xl"
           amountMinor={selected.priceMinor}
           compareAtMinor={selected.compareAtMinor}
           currencyCode={currencyCode}
