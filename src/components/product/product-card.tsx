@@ -76,7 +76,13 @@ export function ProductCard({ product, saleRunning = false }: { product: Catalog
       </div>
       <p className="mt-3 text-sm text-taupe">{product.brand}</p>
       <h3 className="mt-1 font-serif text-lg leading-snug sm:text-xl">
-        <Link href={`/product/${product.slug}`} prefetch>{product.name}</Link>
+        <Link
+          href={`/product/${product.slug}`}
+          prefetch
+          className="relative after:absolute after:-inset-y-3 after:inset-x-0 after:content-['']"
+        >
+          {product.name}
+        </Link>
       </h3>
       {product.isDemonstration ? <p className="mt-1 text-xs text-taupe">Tester</p> : null}
       {variant ? (

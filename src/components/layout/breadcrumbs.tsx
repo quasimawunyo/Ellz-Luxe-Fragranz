@@ -20,7 +20,13 @@ export async function Breadcrumbs({
       <ol className="flex flex-wrap gap-2">
         {items.map((item, index) => (
           <li key={`${item.label}-${index}`} className="flex items-center gap-2">
-            {item.href ? <Link href={item.href}>{item.label}</Link> : <span>{item.label}</span>}
+            {item.href ? (
+              <Link href={item.href} className="relative inline-flex items-center after:absolute after:-inset-y-3 after:inset-x-0 after:content-['']">
+                {item.label}
+              </Link>
+            ) : (
+              <span>{item.label}</span>
+            )}
             {index < items.length - 1 ? <span aria-hidden>/</span> : null}
           </li>
         ))}

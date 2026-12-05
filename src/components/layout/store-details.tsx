@@ -39,7 +39,7 @@ export function StoreContact({
       ) : null}
       {settings.contactPhone ? (
         <ContactRow icon={Phone}>
-          <a href={tel ?? undefined} className="inline-flex items-center">{settings.contactPhone}</a>
+          <a href={tel ?? undefined} className="flex min-h-11 w-full items-center">{settings.contactPhone}</a>
         </ContactRow>
       ) : null}
       {wa ? (
@@ -51,7 +51,7 @@ export function StoreContact({
       ) : null}
       {settings.contactEmail ? (
         <ContactRow icon={Mail}>
-          <a href={`mailto:${settings.contactEmail}`} className="inline-flex items-center break-all">
+          <a href={`mailto:${settings.contactEmail}`} className="flex min-h-11 w-full items-center break-all">
             {settings.contactEmail}
           </a>
         </ContactRow>
