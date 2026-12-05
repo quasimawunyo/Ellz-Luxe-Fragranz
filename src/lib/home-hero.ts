@@ -1,5 +1,5 @@
 import { getHouseBrand } from "@/lib/catalog/brands";
-import { lowestPrice, shopVariants } from "@/lib/catalog/helpers";
+import { lowestPrice, primaryImage, shopVariants, takeUniqueBottles } from "@/lib/catalog/helpers";
 import type { CatalogProduct } from "@/lib/catalog/types";
 import { lowStockThreshold } from "@/lib/stock";
 
@@ -86,6 +86,26 @@ export function heroSubline(brands: { name: string }[], custom: string) {
   const names = brands.slice(0, 4).map((brand) => brand.name);
   const houses = names.length ? ` ${names.join(", ")} and more.` : "";
   return `We sell authentic Middle Eastern and niche perfumes in Ghana, from deep oud to fresh citrus.${houses}`;
+}
+
+function newestFirst(a: CatalogProduct, b: CatalogProduct) {
+  return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+}
+
+function hasSizeAndPrice(product: CatalogProduct) {
+  return shopVariants(product).some((variant) => variant.sizeMl != null && Number.isInteger(variant.priceMinor));
+}
+
+export function homeNewArrivals(products: CatalogProduct[], limit = 10) {
+  const published = products.filter((product) => product.status === "published");
+  const flagged = published.filter((product) => product.newArrival).sort(newestFirst);
+  const fillers = published.filter(hasSizeAndPrice).sort(newestFirst);
+  const seenIds = new Set<string>();
+  const seenPictures = new Set<string>();
+  const pictureOf = (product: CatalogProduct) => primaryImage(product)?.url;
+  const first = takeUniqueBottles(flagged, seenIds, seenPictures, pictureOf, limit);
+  if (first.length >= limit) return first;
+  return [...first, ...takeUniqueBottles(fillers, seenIds, seenPictures, pictureOf, limit - first.length)];
 }
 
 export function featuredBottleOffer(product: CatalogProduct) {

@@ -9,7 +9,7 @@ import { HomeShelf } from "@/components/home/home-shelf";
 import { primaryImage, shopReviewHighlight, takeUniqueBottles } from "@/lib/catalog/helpers";
 import { getCollections, getDiscountedProducts, getFeaturedProducts, getPublishedProducts, getStoreSettings } from "@/lib/catalog/queries";
 import { env } from "@/lib/env";
-import { HERO_DEFAULTS, heroSubline, topVisibleBrands } from "@/lib/home-hero";
+import { HERO_DEFAULTS, heroSubline, homeNewArrivals, topVisibleBrands } from "@/lib/home-hero";
 import { pageMetadata } from "@/lib/seo";
 import { HOME_TITLE, PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 import { homeJsonLd } from "@/lib/seo-schema";
@@ -44,7 +44,8 @@ async function HomeContent() {
   const seenPictures = new Set<string>();
   const pictureOf = (product: (typeof published)[number]) => primaryImage(product)?.url;
   const newest = [...published].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  const arrivalCards = takeUniqueBottles(newest, seenIds, seenPictures, pictureOf, 5);
+  const arrivalCards = homeNewArrivals(published, 10);
+  takeUniqueBottles(newest, seenIds, seenPictures, pictureOf, 5);
   const bestCards = takeUniqueBottles(featured, seenIds, seenPictures, pictureOf, 5);
   const flash = takeUniqueBottles(picturesForFlashSales(discounted, discounted.length), seenIds, seenPictures, pictureOf);
 
