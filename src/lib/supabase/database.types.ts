@@ -261,6 +261,11 @@ export type Database = {
         Insert: { id?: string; coupon_id: string; order_id: string };
         Update: never;
       };
+      store_private_settings: {
+        Row: { key: string; value: string };
+        Insert: { key: string; value: string };
+        Update: { value?: string };
+      };
       store_settings: {
         Row: { key: string; value: Json; updated_at: string };
         Insert: { key: string; value: Json };

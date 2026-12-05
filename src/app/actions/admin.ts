@@ -107,8 +107,15 @@ export async function saveSettingsAction(_prev: { error?: string; ok?: boolean; 
     return { error: "Use a photo already on this shop, or upload one.", focus: "heroImageUrl" };
   }
   const admin = needDb();
-  const current = await admin.from("store_settings").select("key, value");
+  const privatePayKeys = new Set(["momo_merchant_id", "bank_name", "bank_account"]);
+  const [current, privateCurrent] = await Promise.all([
+    admin.from("store_settings").select("key, value"),
+    admin.from("store_private_settings").select("key, value"),
+  ]);
   const before = new Map((current.data ?? []).map((row) => [String(row.key), JSON.stringify(row.value ?? "")]));
+  for (const row of privateCurrent.data ?? []) {
+    before.set(String(row.key), JSON.stringify(String(row.value ?? "")));
+  }
   const entries = [
     ["announcement", formData.get("announcement")],
     ["contact_email", formData.get("contactEmail")],
@@ -142,7 +149,13 @@ export async function saveSettingsAction(_prev: { error?: string; ok?: boolean; 
     .map((line) => line.trim())
     .filter(Boolean);
   for (const [key, value] of entries) {
-    await admin.from("store_settings").upsert({ key, value: String(value ?? "") });
+    const text = String(value ?? "");
+    if (privatePayKeys.has(key)) {
+      const saved = await admin.from("store_private_settings").upsert({ key, value: text });
+      if (saved.error) await admin.from("store_settings").upsert({ key, value: text });
+      continue;
+    }
+    await admin.from("store_settings").upsert({ key, value: text });
   }
   const deliveryMethods: DeliveryMethod[] = [
     {

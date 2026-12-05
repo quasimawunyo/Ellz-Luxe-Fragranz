@@ -48,10 +48,34 @@ function withCategoryNames(
 
 const STOREFRONT_CACHE = { revalidate: 60, tags: ["storefront"] };
 
+const PRIVATE_PAY_KEYS = ["momo_merchant_id", "bank_name", "bank_account"] as const;
+
+async function readPrivatePaySettings() {
+  const admin = createServiceClient();
+  const found: Partial<Record<(typeof PRIVATE_PAY_KEYS)[number], string>> = {};
+  if (!admin) return found;
+  const { data } = await admin.from("store_private_settings").select("key, value").in("key", [...PRIVATE_PAY_KEYS]);
+  for (const row of data ?? []) {
+    const key = String(row.key) as (typeof PRIVATE_PAY_KEYS)[number];
+    if (!PRIVATE_PAY_KEYS.includes(key)) continue;
+    const value = String(row.value ?? "").trim();
+    if (value) found[key] = value;
+  }
+  return found;
+}
+
+function settingText(value: unknown, fallback: string) {
+  const text = String(value ?? "").trim();
+  return text || fallback;
+}
+
 async function readStoreSettings(supabase: NonNullable<Awaited<ReturnType<typeof createUserSupabase>>> | NonNullable<ReturnType<typeof createServiceClient>>): Promise<StoreSettings> {
-  const { data } = await supabase.from("store_settings").select("key, value");
-  if (!data?.length) return DEMO_SETTINGS;
-  const map = Object.fromEntries(data.map((row) => [row.key, row.value]));
+  const [{ data }, privatePay] = await Promise.all([
+    supabase.from("store_settings").select("key, value"),
+    readPrivatePaySettings(),
+  ]);
+  if (!data?.length && !privatePay.momo_merchant_id && !privatePay.bank_name && !privatePay.bank_account) return DEMO_SETTINGS;
+  const map = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
   return {
     announcement: String(map.announcement ?? DEMO_SETTINGS.announcement),
     contactEmail: String(map.contact_email ?? DEMO_SETTINGS.contactEmail),
@@ -60,10 +84,10 @@ async function readStoreSettings(supabase: NonNullable<Awaited<ReturnType<typeof
     instagramUrl: String(map.instagram_url ?? DEMO_SETTINGS.instagramUrl),
     tiktokUrl: String(map.tiktok_url ?? DEMO_SETTINGS.tiktokUrl),
     snapchatHandle: String(map.snapchat_handle ?? DEMO_SETTINGS.snapchatHandle),
-    momoNumber: String(map.momo_number ?? DEMO_SETTINGS.momoNumber),
-    momoMerchantId: String(map.momo_merchant_id ?? DEMO_SETTINGS.momoMerchantId),
-    bankName: String(map.bank_name ?? DEMO_SETTINGS.bankName),
-    bankAccount: String(map.bank_account ?? DEMO_SETTINGS.bankAccount),
+    momoNumber: settingText(map.momo_number, DEMO_SETTINGS.momoNumber),
+    momoMerchantId: privatePay.momo_merchant_id || settingText(map.momo_merchant_id, DEMO_SETTINGS.momoMerchantId),
+    bankName: privatePay.bank_name || settingText(map.bank_name, DEMO_SETTINGS.bankName),
+    bankAccount: privatePay.bank_account || settingText(map.bank_account, DEMO_SETTINGS.bankAccount),
     currencyCode: String(map.currency_code ?? "GHS"),
     shippingNote: String(map.shipping_note ?? DEMO_SETTINGS.shippingNote),
     returnsNote: String(map.returns_note ?? DEMO_SETTINGS.returnsNote),
