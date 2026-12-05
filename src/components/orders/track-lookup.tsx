@@ -7,31 +7,48 @@ import { Input, Label } from "@/components/ui/input";
 
 export function TrackLookup() {
   const [state, action, pending] = useActionState(trackOrderAction, null as TrackLookupState);
-  const [query, setQuery] = useState("");
-  const queryRef = useRef<HTMLInputElement>(null);
+  const [orderNumber, setOrderNumber] = useState("");
+  const [phone, setPhone] = useState("");
+  const orderRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (state?.focus === "query") queryRef.current?.focus();
+    if (state?.error) orderRef.current?.focus();
   }, [state]);
 
   return (
     <form action={action} className="mt-8 space-y-4">
       <div>
-        <Label htmlFor="query">Phone or order number</Label>
+        <Label htmlFor="orderNumber">Order number</Label>
         <Input
-          ref={queryRef}
-          id="query"
-          name="query"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="020… or ELF-…"
+          ref={orderRef}
+          id="orderNumber"
+          name="orderNumber"
+          value={orderNumber}
+          onChange={(event) => setOrderNumber(event.target.value)}
+          placeholder="ELF-…"
           required
           autoComplete="off"
-          aria-invalid={state?.focus === "query" || undefined}
-          aria-describedby={state?.error ? "query-error" : undefined}
+          aria-invalid={state?.error ? true : undefined}
+          aria-describedby={state?.error ? "track-error" : undefined}
+        />
+      </div>
+      <div>
+        <Label htmlFor="phone">Phone number used at checkout</Label>
+        <Input
+          id="phone"
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
+          placeholder="024 000 0000"
+          required
+          autoComplete="tel"
+          aria-invalid={state?.error ? true : undefined}
+          aria-describedby={state?.error ? "track-error" : undefined}
         />
         {state?.error ? (
-          <p id="query-error" role="alert" className="mt-2 text-sm text-red-800">
+          <p id="track-error" role="alert" className="mt-2 text-sm text-red-800">
             {state.error}
           </p>
         ) : null}

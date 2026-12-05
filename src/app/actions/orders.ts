@@ -3,9 +3,9 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { rateLimit } from "@/lib/rate-limit";
-import { getOrderById, getOrderByNumber, listOrdersByPhone } from "@/lib/orders/store";
+import { getOrderById, getOrderByNumber } from "@/lib/orders/store";
 import { browserPlacedThisOrder } from "@/lib/orders/placed-cookie";
-import { classifyTrackQuery, customerFulfilmentLine, customerPaymentLine } from "@/lib/orders/lookup";
+import { customerFulfilmentLine, customerPaymentLine, orderLookupMatches } from "@/lib/orders/lookup";
 import type { StoreOrder } from "@/lib/orders/types";
 import { getAuthContext } from "@/lib/auth/session";
 import { canViewOrder } from "@/lib/auth/roles";
@@ -22,7 +22,7 @@ export type TrackedOrder = {
   items: { name: string; size: string; quantity: number }[];
 };
 
-export type TrackLookupState = { error?: string; focus?: string; orders?: TrackedOrder[] } | null;
+export type TrackLookupState = { error?: string; orders?: TrackedOrder[] } | null;
 
 function publicTrack(order: StoreOrder): TrackedOrder {
   return {
@@ -40,21 +40,26 @@ function publicTrack(order: StoreOrder): TrackedOrder {
 }
 
 export async function trackOrderAction(_prev: TrackLookupState, formData: FormData): Promise<TrackLookupState> {
-  const query = String(formData.get("query") ?? "").trim();
-  const kind = classifyTrackQuery(query);
-  if (kind === "invalid") {
-    return { error: "Enter the phone number from checkout, or an order number such as ELF-….", focus: "query" };
-  }
+  const orderNumber = String(formData.get("orderNumber") ?? "");
+  const phone = String(formData.get("phone") ?? "");
 
   const hdrs = await headers();
-  const ip = hdrs.get("x-forwarded-for") ?? "anon";
+  const ip = hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
   if (!rateLimit(`track:${ip}`, 8, 60_000).ok) {
-    return { error: "Please wait before trying again.", focus: "query" };
+    return { error: "Please wait before trying again." };
   }
 
-  const matches = kind === "phone" ? await listOrdersByPhone(query) : await getOrderByNumber(query).then((order) => (order && !order.isTest ? [order] : []));
-  if (!matches.length) return { error: LOOKUP_MISS, focus: "query" };
-  return { orders: matches.map(publicTrack) };
+  const order = await getOrderByNumber(orderNumber);
+  if (!order || !orderLookupMatches({
+    orderNumber,
+    phone,
+    storedNumber: order.orderNumber,
+    storedPhone: order.phone,
+    isTest: order.isTest,
+  })) {
+    return { error: LOOKUP_MISS };
+  }
+  return { orders: [publicTrack(order)] };
 }
 
 export async function resumePaymentAction(_prev: { error?: string } | null, formData: FormData) {

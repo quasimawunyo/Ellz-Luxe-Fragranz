@@ -5,14 +5,17 @@ export function normalizeOrderNumber(value: string) {
   return value.trim().replace(/\s+/g, "").toUpperCase();
 }
 
-export function classifyTrackQuery(value: string): "order" | "phone" | "invalid" {
-  const compact = value.trim();
-  if (!compact) return "invalid";
-  if (/elf/i.test(compact.replace(/\s+/g, ""))) return "order";
-  const digits = compact.replace(/\D/g, "");
-  if (!/[a-z]/i.test(compact) && digits.length >= 9 && digits.length <= 15) return "phone";
-  if (compact.replace(/\s+/g, "").length >= 4) return "order";
-  return "invalid";
+export function orderLookupMatches(input: {
+  orderNumber: string;
+  phone: string;
+  storedNumber: string;
+  storedPhone: string;
+  isTest?: boolean;
+}) {
+  if (input.isTest) return false;
+  if (!normalizeOrderNumber(input.orderNumber) || !input.phone.trim()) return false;
+  if (normalizeOrderNumber(input.orderNumber) !== normalizeOrderNumber(input.storedNumber)) return false;
+  return phonesMatch(input.storedPhone, input.phone);
 }
 
 export function phonesMatch(stored: string, given: string) {
