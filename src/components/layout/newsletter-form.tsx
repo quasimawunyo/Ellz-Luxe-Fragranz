@@ -35,7 +35,7 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
           />
           <button
             type="submit"
-            className="shrink-0 rounded-full bg-[#2fce7a] px-5 py-2 text-sm font-semibold text-[#06281c] hover:bg-[#46d98b]"
+            className="min-h-11 shrink-0 rounded-full bg-[#2fce7a] px-5 py-2 text-sm font-semibold text-[#06281c] hover:bg-[#46d98b]"
           >
             Join
           </button>
