@@ -183,12 +183,12 @@ export function HomeCollections({
               className="hero-lift group relative flex min-h-44 w-[calc(50%-0.5rem)] overflow-hidden rounded-2xl border border-transparent bg-ground p-5 text-on-dark hover:border-gold lg:w-[calc(25%-0.75rem)]"
             >
               {tile.photo ? (
-                <span className="pointer-events-none absolute inset-y-3 right-3 w-[42%] overflow-hidden rounded-xl">
+                <span className="pointer-events-none absolute inset-y-3 right-3 w-[38%] overflow-hidden rounded-xl">
                   <Image src={tile.photo} alt="" fill sizes="(min-width: 1024px) 12vw, 25vw" className="object-cover" />
                 </span>
               ) : null}
-              <span className="relative z-10 flex w-[54%] flex-col">
-                <span className="font-serif text-2xl leading-tight">{tile.title}</span>
+              <span className="relative z-10 flex w-[58%] flex-col">
+                <span className="font-serif text-xl leading-tight max-xl:min-h-[2.5em] max-sm:min-h-[3.75em]">{tile.title}</span>
                 <span className="mt-2 text-sm text-muted-dark">{tile.name}</span>
                 <span aria-hidden className="mt-auto pt-6 text-gold">→</span>
               </span>
