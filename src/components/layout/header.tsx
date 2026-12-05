@@ -30,7 +30,6 @@ export type HeaderSearchHit = {
   name: string;
   brand: string;
   imageUrl: string | null;
-  text: string;
 };
 
 const SHOP = [
@@ -52,7 +51,6 @@ export function Header({
   ready = true,
   showSale = false,
   showGifts = false,
-  searchHits = [],
 }: {
   cartCount: number;
   signedIn: boolean;
@@ -60,7 +58,6 @@ export function Header({
   ready?: boolean;
   showSale?: boolean;
   showGifts?: boolean;
-  searchHits?: HeaderSearchHit[];
 }) {
   const shopLinks = SHOP.filter((link) => {
     if (link.href === "/sale") return showSale;
@@ -71,6 +68,8 @@ export function Header({
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [matches, setMatches] = useState<HeaderSearchHit[]>([]);
+  const [searchSettled, setSearchSettled] = useState(false);
   const [panelTop, setPanelTop] = useState(0);
   const searchRef = useRef<HTMLInputElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -84,10 +83,40 @@ export function Header({
     setOpen(false);
     setSearchOpen(false);
     setSearchQuery("");
+    setMatches([]);
+    setSearchSettled(false);
   }
 
   const needle = searchQuery.trim().toLowerCase();
-  const matches = needle ? searchHits.filter((hit) => hit.text.includes(needle)).slice(0, 8) : [];
+
+  useEffect(() => {
+    if (!needle) {
+      setMatches([]);
+      setSearchSettled(false);
+      return;
+    }
+    setMatches([]);
+    setSearchSettled(false);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      fetch(`/api/search?q=${encodeURIComponent(needle)}`, { signal: controller.signal })
+        .then((response) => (response.ok ? response.json() : { hits: [] }))
+        .then((body: { hits?: HeaderSearchHit[] }) => {
+          if (controller.signal.aborted) return;
+          setMatches(Array.isArray(body.hits) ? body.hits : []);
+          setSearchSettled(true);
+        })
+        .catch((error: unknown) => {
+          if (error instanceof DOMException && error.name === "AbortError") return;
+          setMatches([]);
+          setSearchSettled(true);
+        });
+    }, 150);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [needle]);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -228,7 +257,9 @@ export function Header({
                 className="h-11 flex-1 bg-transparent text-sm text-espresso outline-none"
               />
             </form>
-            {needle ? <SearchMatches matches={matches} query={searchQuery} onPick={() => setSearchOpen(false)} /> : null}
+            {needle ? (
+              <SearchMatches matches={matches} query={searchQuery} settled={searchSettled} onPick={() => setSearchOpen(false)} />
+            ) : null}
           </div>
         ) : null}
       </header>
@@ -259,7 +290,9 @@ export function Header({
               className="h-12 flex-1 bg-transparent text-sm text-espresso outline-none"
             />
           </form>
-          {needle ? <SearchMatches matches={matches} query={searchQuery} onPick={() => setOpen(false)} /> : null}
+          {needle ? (
+            <SearchMatches matches={matches} query={searchQuery} settled={searchSettled} onPick={() => setOpen(false)} />
+          ) : null}
           <div className="mt-8">
             {NAV.map((item) => {
               const current = navCurrent(pathname, item.href);
@@ -316,12 +349,15 @@ export function Header({
 function SearchMatches({
   matches,
   query,
+  settled,
   onPick,
 }: {
   matches: HeaderSearchHit[];
   query: string;
+  settled: boolean;
   onPick: () => void;
 }) {
+  if (!settled && !matches.length) return null;
   return (
     <div className="mx-auto max-w-7xl px-4 pb-4" aria-live="polite">
       {matches.length ? (

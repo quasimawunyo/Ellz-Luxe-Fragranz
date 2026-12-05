@@ -13,6 +13,14 @@ type CartLiveValue = {
   cart: ResolvedCart;
   apply: (patch: CartPatch) => void;
   confirm: (cart: ResolvedCart) => void;
+  seed: (cart: ResolvedCart) => void;
+};
+
+export const EMPTY_CART: ResolvedCart = {
+  lines: [],
+  subtotalMinor: 0,
+  currencyCode: "GHS",
+  itemCount: 0,
 };
 
 const CartContext = createContext<CartLiveValue | null>(null);
@@ -63,10 +71,12 @@ export function CartLive({ initial, children }: { initial: ResolvedCart; childre
   const write = useRef<{ key: string; at: number } | null>(null);
   const [optimistic, apply] = useOptimistic(confirmed, applyCartPatch);
   const serverKey = cartKey(initial);
+  const seeded = useRef(false);
 
   useEffect(() => {
     const recent = write.current != null && Date.now() - write.current.at < 8000;
     if (recent && write.current?.key !== serverKey) return;
+    if (seeded.current && serverKey === cartKey(EMPTY_CART)) return;
     setConfirmed(initial);
   }, [initial, serverKey]);
 
@@ -79,6 +89,12 @@ export function CartLive({ initial, children }: { initial: ResolvedCart; childre
         setConfirmed(cart);
         setTimeout(() => router.refresh(), 0);
       },
+      seed(cart) {
+        const recent = write.current != null && Date.now() - write.current.at < 8000;
+        if (recent) return;
+        seeded.current = true;
+        setConfirmed(cart);
+      },
     }),
     [apply, optimistic, router],
   );
@@ -88,4 +104,16 @@ export function CartLive({ initial, children }: { initial: ResolvedCart; childre
 
 export function useCartLive() {
   return useContext(CartContext);
+}
+
+export function CartHydrate({ cart }: { cart: ResolvedCart }) {
+  const live = useCartLive();
+  const key = cartKey(cart);
+  const applied = useRef("");
+  useEffect(() => {
+    if (!live || applied.current === key) return;
+    applied.current = key;
+    live.seed(cart);
+  }, [cart, key, live]);
+  return null;
 }

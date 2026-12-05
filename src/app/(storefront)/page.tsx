@@ -1,18 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { headers } from "next/headers";
+import { Suspense } from "react";
 import { FlashSales, picturesForFlashSales } from "@/components/home/flash-sales";
 import { HomeCollections, HomeHero, HomeTrust } from "@/components/home/home-hero";
 import { NewsletterBand } from "@/components/home/newsletter-band";
 import { HomeShelf } from "@/components/home/home-shelf";
-import { primaryImage, takeUniqueBottles } from "@/lib/catalog/helpers";
+import { primaryImage, shopReviewHighlight, takeUniqueBottles } from "@/lib/catalog/helpers";
 import { getCollections, getDiscountedProducts, getFeaturedProducts, getPublishedProducts, getStoreSettings } from "@/lib/catalog/queries";
 import { env } from "@/lib/env";
 import { HERO_DEFAULTS, heroSubline, topVisibleBrands } from "@/lib/home-hero";
 import { pageMetadata } from "@/lib/seo";
 import { HOME_TITLE, PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 import { homeJsonLd } from "@/lib/seo-schema";
-import { approvedShopRating } from "@/lib/reviews/store";
 import { whatsappHref } from "@/lib/whatsapp";
 
 export const metadata = pageMetadata({
@@ -21,16 +21,24 @@ export const metadata = pageMetadata({
   path: "/",
 });
 
-export default async function HomePage() {
-  const [featured, discounted, collections, settings, published, rating, nonce] = await Promise.all([
+export default function HomePage() {
+  return (
+    <Suspense fallback={<div className="min-h-[70vh] bg-ivory" aria-hidden />}>
+      <HomeContent />
+    </Suspense>
+  );
+}
+
+async function HomeContent() {
+  const [featured, discounted, collections, settings, published, nonce] = await Promise.all([
     getFeaturedProducts(),
     getDiscountedProducts(),
     getCollections(),
     getStoreSettings(),
     getPublishedProducts(),
-    approvedShopRating(),
     headers().then((value) => value.get("x-nonce") ?? undefined),
   ]);
+  const rating = shopReviewHighlight(published);
   const localBusiness = homeJsonLd(env.siteUrl, settings);
   const seenIds = new Set<string>();
   const seenPictures = new Set<string>();

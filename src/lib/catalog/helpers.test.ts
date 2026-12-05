@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoryCountText, categoryDeleteError, categoryProductCounts, discountedVariantOffers, filterProducts, homepageNewArrivals, isDiscounted, isNewProduct, publicDescription, shelfDescription, stockedCategories, stockedCollections, takeUniqueBottles, unusedPicture } from "@/lib/catalog/helpers";
+import { categoryCountText, categoryDeleteError, categoryProductCounts, discountedVariantOffers, filterProducts, homepageNewArrivals, isDiscounted, isNewProduct, publicDescription, shelfDescription, shopReviewHighlight, stockedCategories, stockedCollections, takeUniqueBottles, unusedPicture } from "@/lib/catalog/helpers";
 import { DEMO_PRODUCTS } from "@/lib/catalog/seed";
 
 describe("catalog filters", () => {
@@ -116,6 +116,15 @@ describe("catalog filters", () => {
     expect(unusedPicture(["/images/products/yara.jpg", "/images/products/kaly-vardy.jpg"], seenPictures)).toBe(
       "/images/products/kaly-vardy.jpg",
     );
+  });
+
+  it("weights the shop rating by how many reviews each bottle has", () => {
+    const highlight = shopReviewHighlight([
+      { id: "few", reviewAverage: 5, reviewCount: 1 },
+      { id: "many", reviewAverage: 4, reviewCount: 9 },
+    ]);
+    expect(highlight).toEqual({ average: 4.1, count: 10, productId: "many" });
+    expect(shopReviewHighlight([{ id: "quiet", reviewAverage: null, reviewCount: 0 }])).toBeNull();
   });
 
   it("sorts by price ascending", () => {

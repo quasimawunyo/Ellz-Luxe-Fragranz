@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { createUserSupabase } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/admin";
 import type { UserRole } from "@/lib/auth/roles";
@@ -11,6 +12,8 @@ const emptyAuth = {
 
 export async function getAuthContext() {
   try {
+    const store = await cookies();
+    if (!store.getAll().some((cookie) => cookie.name.includes("-auth-token"))) return emptyAuth;
     const supabase = await createUserSupabase();
     if (!supabase) return emptyAuth;
     const {

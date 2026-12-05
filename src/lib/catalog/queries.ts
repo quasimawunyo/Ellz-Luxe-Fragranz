@@ -217,15 +217,15 @@ export async function getCategories() {
 }
 
 async function fetchCatalog(supabase: NonNullable<ReturnType<typeof createServiceClient>>): Promise<CatalogProduct[] | null> {
-  const [{ data: products }, { data: variants }, { data: images }, { data: links }, { data: categories }] = await Promise.all([
+  const [{ data: products }, { data: variants }, { data: images }, { data: links }, { data: categories }, { data: approvedReviews }] = await Promise.all([
     supabase.from("products").select("*"),
     supabase.from("product_variants").select("*"),
     supabase.from("product_images").select("*"),
     supabase.from("collection_products").select("*"),
     supabase.from("categories").select("id, name"),
+    supabase.from("reviews").select("product_id, rating").eq("status", "approved"),
   ]);
   if (!products?.length) return null;
-  const { data: approvedReviews } = await supabase.from("reviews").select("product_id, rating").eq("status", "approved");
   const ratingsByProduct = new Map<string, number[]>();
   for (const row of approvedReviews ?? []) {
     const ratings = ratingsByProduct.get(row.product_id) ?? [];
@@ -295,6 +295,31 @@ const cachedCatalog = unstable_cache(
   ["elf-catalog"],
   STOREFRONT_CACHE,
 );
+
+const cachedNavFlags = unstable_cache(
+  async () => {
+    const [products, collections] = await Promise.all([cachedCatalog(), cachedCollections()]);
+    const published = (products ?? []).filter((product) => product.status === "published");
+    const giftId = collections?.find((collection) => collection.slug === "gift-and-discovery-sets")?.id;
+    return {
+      showSale: published.some(isDiscounted),
+      showGifts: Boolean(giftId && published.some((product) => product.collectionIds.includes(giftId))),
+    };
+  },
+  ["elf-nav-flags"],
+  STOREFRONT_CACHE,
+);
+
+export async function getStorefrontNav() {
+  if (!isSupabaseConfigured()) {
+    const giftId = DEMO_COLLECTIONS.find((collection) => collection.slug === "gift-and-discovery-sets")?.id;
+    return {
+      showSale: DEMO_PRODUCTS.some(isDiscounted),
+      showGifts: Boolean(giftId && DEMO_PRODUCTS.some((product) => product.collectionIds.includes(giftId))),
+    };
+  }
+  return cachedNavFlags();
+}
 
 const loadAllProducts = cache(async (): Promise<CatalogProduct[]> => {
   if (!isSupabaseConfigured()) {

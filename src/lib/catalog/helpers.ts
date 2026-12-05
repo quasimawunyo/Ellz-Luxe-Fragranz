@@ -164,6 +164,27 @@ export function discountedVariantOffers(product: Product) {
   return shopVariants(product).filter((variant) => variant.compareAtMinor != null && variant.compareAtMinor > variant.priceMinor);
 }
 
+export function shopReviewHighlight(
+  products: { id: string; reviewAverage?: number | null; reviewCount?: number }[],
+) {
+  let weighted = 0;
+  let count = 0;
+  let productId: string | null = null;
+  let best = 0;
+  for (const product of products) {
+    const reviews = product.reviewCount ?? 0;
+    if (product.reviewAverage == null || reviews < 1) continue;
+    weighted += product.reviewAverage * reviews;
+    count += reviews;
+    if (reviews > best) {
+      best = reviews;
+      productId = product.id;
+    }
+  }
+  if (!count || !productId) return null;
+  return { average: Math.round((weighted / count) * 10) / 10, count, productId };
+}
+
 export function searchHaystack(product: Product) {
   return [
     product.name,

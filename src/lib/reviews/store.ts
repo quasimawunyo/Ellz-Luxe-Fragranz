@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
+import { unstable_cache } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { averageRating } from "@/lib/reviews/text";
 
@@ -70,7 +71,7 @@ export type PublicReview = {
   createdAt: string;
 };
 
-export async function listApprovedReviews(productId: string): Promise<PublicReview[]> {
+async function readApprovedReviews(productId: string): Promise<PublicReview[]> {
   const admin = createServiceClient();
   if (!admin) return [];
   const { data, error } = await admin
@@ -90,6 +91,15 @@ export async function listApprovedReviews(productId: string): Promise<PublicRevi
     reply: String(row.reply ?? ""),
     createdAt: String(row.created_at),
   }));
+}
+
+const cachedApprovedReviews = unstable_cache(readApprovedReviews, ["elf-approved-reviews"], {
+  revalidate: 60,
+  tags: ["storefront"],
+});
+
+export function listApprovedReviews(productId: string) {
+  return cachedApprovedReviews(productId);
 }
 
 export async function loadReviewInvite(token: string) {

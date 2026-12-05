@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { CartLive } from "@/components/cart/cart-live";
+import { CartHydrate, CartLive, EMPTY_CART } from "@/components/cart/cart-live";
 import { PublicAnnouncement } from "@/components/layout/public-announcement";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
@@ -10,8 +10,8 @@ import { WhatsAppButton } from "@/components/layout/whatsapp-button";
 import { BrandGrid } from "@/components/brand/brand-grid";
 import { getAuthContext } from "@/lib/auth/session";
 import { resolveCart } from "@/lib/cart/store";
-import { discountedVariantOffers, primaryImage, searchHaystack, sellingVariant } from "@/lib/catalog/helpers";
-import { getCollectionProducts, getDiscountedProducts, getPublishedProducts, getStoreSettings } from "@/lib/catalog/queries";
+import { discountedVariantOffers, primaryImage, sellingVariant } from "@/lib/catalog/helpers";
+import { getDiscountedProducts, getStorefrontNav, getStoreSettings } from "@/lib/catalog/queries";
 
 function salePopupProducts(products: Awaited<ReturnType<typeof getDiscountedProducts>>): SalePopupProduct[] {
   return products.flatMap((product) => {
@@ -41,12 +41,10 @@ function salePopupProducts(products: Awaited<ReturnType<typeof getDiscountedProd
 }
 
 async function ChromeHeader() {
-  const [settings, session, discounted, gifts, published] = await Promise.all([
+  const [settings, session, nav] = await Promise.all([
     getStoreSettings(),
     Promise.all([resolveCart(), getAuthContext()]).catch(() => null),
-    getDiscountedProducts(),
-    getCollectionProducts("gift-and-discovery-sets"),
-    getPublishedProducts(),
+    getStorefrontNav(),
   ]);
   const cartCount = session?.[0].itemCount ?? 0;
   const signedIn = Boolean(session?.[1].user);
@@ -60,68 +58,59 @@ async function ChromeHeader() {
         message={settings.deliveryPromise}
         announcement={settings.announcement}
       />
-      <Header
-        cartCount={cartCount}
-        signedIn={signedIn}
-        isAdmin={isAdmin}
-        showSale={discounted.length > 0}
-        showGifts={gifts.products.length > 0}
-        searchHits={published.map((product) => {
-          const image = primaryImage(product);
-          return {
-            slug: product.slug,
-            name: product.name,
-            brand: product.brand,
-            imageUrl: image?.url ?? null,
-            text: searchHaystack(product),
-          };
-        })}
-      />
+      <Header cartCount={cartCount} signedIn={signedIn} isAdmin={isAdmin} showSale={nav.showSale} showGifts={nav.showGifts} />
     </>
   );
 }
 
+async function SalePopupGate() {
+  const discounted = await getDiscountedProducts();
+  return <SalePopup products={salePopupProducts(discounted)} />;
+}
+
 async function ChromeExtras() {
-  const [settings, discounted, gifts] = await Promise.all([
-    getStoreSettings(),
-    getDiscountedProducts(),
-    getCollectionProducts("gift-and-discovery-sets"),
-  ]);
+  const [settings, nav] = await Promise.all([getStoreSettings(), getStorefrontNav()]);
   return (
     <>
       <BrandGrid />
       <TrustAndPay />
-      <Footer settings={settings} showSale={discounted.length > 0} showGifts={gifts.products.length > 0} />
+      <Footer settings={settings} showSale={nav.showSale} showGifts={nav.showGifts} />
       <WhatsAppButton phone={settings.contactPhone} />
-      <SalePopup products={salePopupProducts(discounted)} />
+      {nav.showSale ? (
+        <Suspense fallback={null}>
+          <SalePopupGate />
+        </Suspense>
+      ) : null}
     </>
   );
 }
 
-export async function SiteShell({ children }: { children: React.ReactNode }) {
-  const cart = await resolveCart().catch(() => ({
-    lines: [],
-    subtotalMinor: 0,
-    currencyCode: "GHS",
-    itemCount: 0,
-  }));
+async function CartSeed() {
+  const cart = await resolveCart().catch(() => EMPTY_CART);
+  return <CartHydrate cart={cart} />;
+}
+
+export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
-    <CartLive initial={cart}>
-    <SiteChrome
-      cartCount={cart.itemCount}
-      header={
-        <Suspense fallback={<Header cartCount={0} signedIn={false} ready={false} />}>
-          <ChromeHeader />
-        </Suspense>
-      }
-      extras={
-        <Suspense fallback={null}>
-          <ChromeExtras />
-        </Suspense>
-      }
-    >
-      {children}
-    </SiteChrome>
+    <CartLive initial={EMPTY_CART}>
+      <SiteChrome
+        cartCount={0}
+        header={
+          <Suspense fallback={<Header cartCount={0} signedIn={false} ready={false} />}>
+            <ChromeHeader />
+          </Suspense>
+        }
+        extras={
+          <Suspense fallback={null}>
+            <ChromeExtras />
+          </Suspense>
+        }
+      >
+        {children}
+      </SiteChrome>
+      <Suspense fallback={null}>
+        <CartSeed />
+      </Suspense>
     </CartLive>
   );
 }
