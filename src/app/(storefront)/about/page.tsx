@@ -23,7 +23,7 @@ export default async function AboutPage() {
       <h1 className="font-serif text-4xl md:text-5xl">About</h1>
       <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-[1.75rem] bg-espresso/5">
         <Image
-          src="/images/story.jpg"
+          src="https://images.ellzluxefragranz.com/images/story.jpg"
           alt="Perfume bottles"
           fill
           sizes="(min-width: 768px) 48rem, 100vw"

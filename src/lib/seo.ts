@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const SHARE_IMAGE = "/images/og-share.jpg";
+const SHARE_IMAGE = "https://images.ellzluxefragranz.com/images/og-share.jpg";
 const SHARE_ALT = "EllzLuxe Fragranz perfume bottles lined up at the boutique";
 
 export function pageMetadata(input: {

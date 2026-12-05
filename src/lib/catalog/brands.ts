@@ -5,15 +5,15 @@ export type HouseBrand = {
 };
 
 export const HOUSE_BRANDS: HouseBrand[] = [
-  { slug: "amaran", name: "Amaran", logo: "/images/brands/amaran.png?v=ivory2" },
-  { slug: "armaf", name: "Armaf", logo: "/images/brands/armaf.png?v=ivory2" },
+  { slug: "amaran", name: "Amaran", logo: "https://images.ellzluxefragranz.com/images/brands/amaran.png" },
+  { slug: "armaf", name: "Armaf", logo: "https://images.ellzluxefragranz.com/images/brands/armaf.png" },
   { slug: "dolce-gabbana", name: "Dolce & Gabbana" },
-  { slug: "fragrance-world", name: "Fragrance World", logo: "/images/brands/fragrance-world.png?v=ivory2" },
+  { slug: "fragrance-world", name: "Fragrance World", logo: "https://images.ellzluxefragranz.com/images/brands/fragrance-world.png" },
   { slug: "jean-antoine", name: "Jean Antoine" },
   { slug: "kaly", name: "Kaly" },
-  { slug: "khadlaj", name: "Khadlaj", logo: "/images/brands/khadlaj.png?v=ivory2" },
-  { slug: "laffair", name: "L'affair", logo: "/images/brands/laffair.png?v=ivory2" },
-  { slug: "lattafa", name: "Lattafa", logo: "/images/brands/lattafa.png?v=ivory2" },
+  { slug: "khadlaj", name: "Khadlaj", logo: "https://images.ellzluxefragranz.com/images/brands/khadlaj.png" },
+  { slug: "laffair", name: "L'affair", logo: "https://images.ellzluxefragranz.com/images/brands/laffair.png" },
+  { slug: "lattafa", name: "Lattafa", logo: "https://images.ellzluxefragranz.com/images/brands/lattafa.png" },
   { slug: "rasasi", name: "Rasasi" },
 ];
 
