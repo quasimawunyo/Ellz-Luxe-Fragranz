@@ -85,16 +85,18 @@ describe("generateProductDescription", () => {
     expect(description).not.toContain("Lattafa Lattafa");
   });
 
-  it("stays at least 60 characters when the brand and name exist", () => {
-    const samples: ProductDescriptionInput[] = [
-      { brand: "A", name: "B", slug: "ab" },
-      { brand: "Seer", name: "Al Oud", slug: "sehr", audience: "him", sizesMl: [50] },
-      { brand: "Lattafa", name: "Yara", slug: "yara", concentration: "Eau de Parfum", audience: "her" },
-      full,
-    ];
-    for (const sample of samples) {
-      expect(generateProductDescription(sample).length).toBeGreaterThanOrEqual(60);
-    }
+  it("does not add a filler sentence when a bottle has no notes", () => {
+    const description = generateProductDescription({
+      brand: "Fragrance World",
+      name: "Night Club",
+      slug: "night-club",
+      concentration: "Eau de Parfum",
+      audience: "him",
+      notes: { top: [], heart: [], base: [] },
+      scentFamilies: [],
+    });
+    expect(description).toBe("Fragrance World Night Club is Eau de Parfum for him.");
+    expect(description).not.toMatch(/The bottle is|name on the bottle/);
   });
 
   it("picks one of four wordings from the slug and keeps that choice", () => {

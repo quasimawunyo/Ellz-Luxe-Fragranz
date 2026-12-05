@@ -124,13 +124,6 @@ function suitsSentence(audience: ProductAudience | null | undefined, families: s
   return sentence(`It suits ${suitsPerson(audience)} who likes ${joinList(labels)} fragrances`);
 }
 
-function withMinimumLength(text: string, title: string, brand: string, name: string) {
-  if (!brand.trim() || !name.trim() || text.length >= 60) return text;
-  const named = `${text} The bottle is ${title}.`;
-  if (named.length >= 60) return named;
-  return `${named} ${title} is the name on the bottle.`;
-}
-
 export function generateProductDescription(input: ProductDescriptionInput) {
   const brand = input.brand ?? "";
   const name = input.name ?? "";
@@ -146,5 +139,5 @@ export function generateProductDescription(input: ProductDescriptionInput) {
     notesSentence(top, heart, base),
     suitsSentence(input.audience, input.scentFamilies ?? []),
   ].filter(Boolean);
-  return withMinimumLength(parts.join(" "), title, brand, name);
+  return parts.join(" ");
 }
