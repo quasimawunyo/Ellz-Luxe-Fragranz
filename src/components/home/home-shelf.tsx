@@ -73,7 +73,7 @@ function ShelfCard({ product }: { product: CatalogProduct }) {
                 src={image.url}
                 alt={image.alt}
                 fill
-                sizes="(min-width: 1200px) 20vw, 44vw"
+                sizes="(min-width: 960px) 20vw, 44vw"
                 className="object-cover"
               />
             ) : null}
