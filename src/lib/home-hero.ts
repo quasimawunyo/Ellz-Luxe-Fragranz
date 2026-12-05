@@ -85,7 +85,7 @@ export function heroSubline(brands: { name: string }[], custom: string) {
   if (written) return written;
   const names = brands.slice(0, 4).map((brand) => brand.name);
   const houses = names.length ? ` ${names.join(", ")} and more.` : "";
-  return `We do authentic Middle Eastern and niche perfumes in Ghana.${houses}`;
+  return `We sell authentic Middle Eastern and niche perfumes in Ghana, from deep oud to fresh citrus.${houses}`;
 }
 
 export function featuredBottleOffer(product: CatalogProduct) {
