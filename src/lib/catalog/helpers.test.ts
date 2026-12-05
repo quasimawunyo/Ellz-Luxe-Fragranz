@@ -59,6 +59,9 @@ describe("catalog filters", () => {
     expect(shelfDescription(island!)).toBe("Khadlaj Island Sun eau de parfum, 50 ml and 100 ml.");
     const aventos = products.find((product) => product.slug === "aventos-blue-for-him");
     expect(shelfDescription(aventos!)).toBe("Fragrance World Aventos Blue For Him eau de parfum, 50 ml and 100 ml.");
+    expect(shelfDescription({ ...island!, description: "Fragrance World Night Club is Eau de Parfum for him." })).toBe(
+      "Fragrance World Night Club is Eau de Parfum for him.",
+    );
   });
 
   it("treats a higher compare-at price as a discount", () => {

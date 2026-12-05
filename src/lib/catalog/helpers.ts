@@ -142,7 +142,7 @@ export function shelfDescription(product: Product) {
   const sizes = shopVariants(product).flatMap((variant) => (variant.sizeMl ? [variant.sizeMl] : []));
   const sizeBit = sizeListLabel(sizes);
   if (!sizeBit) return text;
-  if (/\d+\s*ml\b/i.test(text) || text.includes(". ") || /notes/i.test(text)) return text;
+  if (/\d+\s*ml\b/i.test(text) || text.includes(". ") || /notes/i.test(text) || /\bis\b/i.test(text)) return text;
   const concentration = product.concentration?.trim();
   const hasConcentration = concentration ? text.toLowerCase().includes(concentration.toLowerCase()) : true;
   const concentrationBit = !hasConcentration && concentration ? ` ${concentration.toLowerCase()}` : "";
