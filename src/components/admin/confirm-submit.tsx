@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
+import { confirmDetail, type ConfirmContext, type ConfirmKind } from "@/lib/orders/confirm-detail";
 
 export function ConfirmSubmit({
   idleLabel,
   confirmLabel,
   detail,
-  detailFromForm,
+  detailKind,
+  detailContext,
   idempotency = false,
   variant = "primary",
   children,
@@ -16,7 +18,8 @@ export function ConfirmSubmit({
   idleLabel: string;
   confirmLabel: string;
   detail: string;
-  detailFromForm?: (form: HTMLFormElement) => string;
+  detailKind?: ConfirmKind;
+  detailContext?: ConfirmContext;
   idempotency?: boolean;
   variant?: "primary" | "outline" | "danger";
   children?: React.ReactNode;
@@ -35,7 +38,7 @@ export function ConfirmSubmit({
         disabled={pending}
         onClick={(event) => {
           const form = event.currentTarget.form;
-          setText(form && detailFromForm ? detailFromForm(form) : detail);
+          setText(form && detailKind && detailContext ? confirmDetail(detailKind, form, detailContext) : detail);
           setOpen(true);
         }}
       >

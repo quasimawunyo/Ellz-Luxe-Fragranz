@@ -21,7 +21,7 @@ import { ActionForm } from "@/components/forms/form-status";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { Price } from "@/components/ui/price";
-import { cedisInputFromMinor, formatMoney, minorFromCedisInput } from "@/lib/money";
+import { cedisInputFromMinor, formatMoney } from "@/lib/money";
 import { amountPaidMinor, balanceDueMinor } from "@/lib/orders/desk";
 import { isSuperAdminRole } from "@/lib/auth/roles";
 import { requireAdmin } from "@/lib/auth/require-admin";
@@ -248,11 +248,8 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           idleLabel="Record payment"
           confirmLabel="Record payment"
           detail="Record this payment. Stock is not returned."
-          detailFromForm={(form) => {
-            const amount = minorFromCedisInput(new FormData(form).get("amount"));
-            const money = amount && amount > 0 ? formatMoney(amount, order.currencyCode) : "the amount you entered";
-            return `Record a payment of ${money}. Stock is not returned.`;
-          }}
+          detailKind="payment"
+          detailContext={{ currencyCode: order.currencyCode, totalMinor: order.totalMinor, paidMinor: paid, stockApplied: order.stockApplied, isTest: order.isTest }}
           idempotency
         />
       </ActionForm>
@@ -316,15 +313,8 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             confirmLabel="Cancel order"
             detail="Cancel this order."
             variant="danger"
-            detailFromForm={(form) => {
-              const returning = new FormData(form).get("returnToStock") === "on";
-              const stock = returning
-                ? order.stockApplied
-                  ? "Stock held for this order will be returned."
-                  : "No stock was held, so nothing is returned."
-                : "Stock stays as it is.";
-              return `Cancel this order. The order total stays ${formatMoney(order.totalMinor, order.currencyCode)}. ${stock}`;
-            }}
+            detailKind="cancel"
+            detailContext={{ currencyCode: order.currencyCode, totalMinor: order.totalMinor, paidMinor: paid, stockApplied: order.stockApplied, isTest: order.isTest }}
           />
         </ActionForm>
       ) : null}
@@ -347,17 +337,8 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             detail="Record this refund."
             variant="danger"
             idempotency
-            detailFromForm={(form) => {
-              const returning = new FormData(form).get("returnToStock") === "on";
-              const stock = returning
-                ? order.isTest
-                  ? "This is a test order, so stock is not returned."
-                  : order.stockApplied
-                    ? "Stock held for this order will be returned."
-                    : "No stock was held, so nothing is returned."
-                : "Stock stays as it is.";
-              return `Record a refund of ${formatMoney(paid || order.totalMinor, order.currencyCode)}. ${stock}`;
-            }}
+            detailKind="refund"
+            detailContext={{ currencyCode: order.currencyCode, totalMinor: order.totalMinor, paidMinor: paid, stockApplied: order.stockApplied, isTest: order.isTest }}
           />
         </ActionForm>
       ) : null}
