@@ -14,18 +14,18 @@ export function Footer({
 }) {
   return (
     <footer className="mt-auto border-t border-gold bg-ground pb-20 text-on-dark lg:pb-0">
-      <div className="mx-auto max-w-7xl px-4 py-8 md:py-16">
-        <div className="md:grid md:grid-cols-4 md:gap-10">
+      <div className="mx-auto max-w-7xl px-4 py-8 md:py-10">
+        <div className="md:grid md:grid-cols-4 md:gap-8">
           <div>
-            <BrandLogo className="w-20 md:w-32" size={256} />
-            <p className="mt-4 text-sm text-muted-dark">Middle Eastern and niche perfumes in Pantang, Ghana.</p>
-            <StoreContact settings={settings} className="mt-3 space-y-1.5 text-sm text-muted-dark" />
-            <StoreSocials settings={settings} onDark />
+            <BrandLogo className="w-20 md:w-24" size={256} />
+            <p className="mt-3 text-sm text-muted-dark">Dealers in Middle Eastern and niche perfumes in Pantang, Ghana.</p>
+            <StoreContact settings={settings} compact className="mt-2 text-sm text-muted-dark" />
+            <StoreSocials settings={settings} onDark compact />
           </div>
-          <div className="mt-8 grid grid-cols-3 gap-x-4 md:col-span-3 md:mt-0 md:gap-10">
+          <div className="mt-8 grid grid-cols-3 gap-x-4 md:col-span-3 md:mt-0 md:gap-8">
             <div>
               <p className="text-sm font-medium">Shop</p>
-              <ul className="mt-3 space-y-1 text-sm text-muted-dark [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:hover:text-gold">
+              <ul className="mt-2 space-y-0 text-sm text-muted-dark [&_a]:inline-flex [&_a]:min-h-11 md:[&_a]:min-h-8 [&_a]:items-center [&_a]:hover:text-gold">
                 <li><Link href="/shop">All products</Link></li>
                 <li><Link href="/collections">Collections</Link></li>
                 <li><Link href="/new">New arrivals</Link></li>
@@ -41,7 +41,7 @@ export function Footer({
             </div>
             <div>
               <p className="text-sm font-medium">Help</p>
-              <ul className="mt-3 space-y-1 text-sm text-muted-dark [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:hover:text-gold">
+              <ul className="mt-2 space-y-0 text-sm text-muted-dark [&_a]:inline-flex [&_a]:min-h-11 md:[&_a]:min-h-8 [&_a]:items-center [&_a]:hover:text-gold">
                 <li><Link href="/contact">Contact</Link></li>
                 <li><Link href="/track">Track order</Link></li>
                 <li><Link href="/authenticity">Authenticity</Link></li>
@@ -51,7 +51,7 @@ export function Footer({
             </div>
             <div>
               <p className="text-sm font-medium">About</p>
-              <ul className="mt-3 space-y-1 text-sm text-muted-dark [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:hover:text-gold">
+              <ul className="mt-2 space-y-0 text-sm text-muted-dark [&_a]:inline-flex [&_a]:min-h-11 md:[&_a]:min-h-8 [&_a]:items-center [&_a]:hover:text-gold">
                 <li><Link href="/about">Our story</Link></li>
                 <li><Link href="/faq">FAQ</Link></li>
                 <li><Link href="/legal/privacy">Privacy</Link></li>
@@ -61,7 +61,7 @@ export function Footer({
           </div>
         </div>
       </div>
-      <div className="border-t border-gold/30 px-4 py-4 text-center text-xs text-muted-dark">
+      <div className="border-t border-gold/30 px-4 py-3 text-center text-xs text-muted-dark">
         © {new Date().getFullYear()} EllzLuxe Fragranz · Built and maintained by Vantage Bridge Technologies
       </div>
     </footer>

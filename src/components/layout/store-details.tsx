@@ -9,12 +9,20 @@ import { ghanaTelHref, whatsappHref } from "@/lib/whatsapp";
 function ContactRow({
   icon: Icon,
   children,
+  compact = false,
 }: {
   icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   children: ReactNode;
+  compact?: boolean;
 }) {
   return (
-    <p className="grid min-h-11 grid-cols-[1.25rem_minmax(0,1fr)] items-center gap-x-2.5">
+    <p
+      className={
+        compact
+          ? "grid min-h-11 md:min-h-8 grid-cols-[1.25rem_minmax(0,1fr)] items-center gap-x-2.5"
+          : "grid min-h-11 grid-cols-[1.25rem_minmax(0,1fr)] items-center gap-x-2.5"
+      }
+    >
       <Icon className="size-4 justify-self-center text-champagne" aria-hidden />
       <span className="min-w-0">{children}</span>
     </p>
@@ -24,34 +32,39 @@ function ContactRow({
 export function StoreContact({
   settings,
   className = "mt-3 space-y-2 text-sm",
+  compact = false,
 }: {
   settings: StoreSettings;
   className?: string;
+  compact?: boolean;
 }) {
   const wa = whatsappHref(settings.contactPhone);
   const tel = ghanaTelHref(settings.contactPhone);
+  const linkClass = compact
+    ? "flex min-h-11 md:min-h-8 w-full items-center"
+    : "flex min-h-11 w-full items-center";
   return (
     <div className={className}>
       {settings.location ? (
-        <ContactRow icon={MapPin}>
+        <ContactRow icon={MapPin} compact={compact}>
           <span>{settings.location}</span>
         </ContactRow>
       ) : null}
       {settings.contactPhone ? (
-        <ContactRow icon={Phone}>
-          <a href={tel ?? undefined} className="flex min-h-11 w-full items-center">{settings.contactPhone}</a>
+        <ContactRow icon={Phone} compact={compact}>
+          <a href={tel ?? undefined} className={linkClass}>{settings.contactPhone}</a>
         </ContactRow>
       ) : null}
       {wa ? (
-        <ContactRow icon={WhatsAppIcon}>
+        <ContactRow icon={WhatsAppIcon} compact={compact}>
           <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center text-channel">
             {settings.contactPhone}
           </a>
         </ContactRow>
       ) : null}
       {settings.contactEmail ? (
-        <ContactRow icon={Mail}>
-          <a href={`mailto:${settings.contactEmail}`} className="flex min-h-11 w-full items-center break-all">
+        <ContactRow icon={Mail} compact={compact}>
+          <a href={`mailto:${settings.contactEmail}`} className={`${linkClass} break-all`}>
             {settings.contactEmail}
           </a>
         </ContactRow>
@@ -60,7 +73,15 @@ export function StoreContact({
   );
 }
 
-export function StoreSocials({ settings, onDark = false }: { settings: StoreSettings; onDark?: boolean }) {
+export function StoreSocials({
+  settings,
+  onDark = false,
+  compact = false,
+}: {
+  settings: StoreSettings;
+  onDark?: boolean;
+  compact?: boolean;
+}) {
   const wa = whatsappHref(settings.contactPhone);
   const links: {
     href: string;
@@ -93,7 +114,7 @@ export function StoreSocials({ settings, onDark = false }: { settings: StoreSett
   };
 
   return (
-    <ul className="mt-3 flex flex-wrap items-center gap-3">
+    <ul className={compact ? "mt-2 flex flex-wrap items-center gap-3" : "mt-3 flex flex-wrap items-center gap-3"}>
       {links.map((link) => (
         <li key={link.label}>
           <a
@@ -103,7 +124,9 @@ export function StoreSocials({ settings, onDark = false }: { settings: StoreSett
             aria-label={link.label}
             title={link.label}
             className={cn(
-              "grid size-11 place-items-center rounded-full border transition-colors",
+              compact
+                ? "grid size-11 md:size-9 place-items-center rounded-full border transition-colors"
+                : "grid size-11 place-items-center rounded-full border transition-colors",
               tone[link.label] ?? "border-espresso/20 text-espresso hover:border-champagne hover:text-champagne",
             )}
           >
