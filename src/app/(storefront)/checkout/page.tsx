@@ -27,6 +27,7 @@ export default async function CheckoutPage() {
   if (!cart.lines.length) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
+        <h1 className="sr-only">Checkout</h1>
         <EmptyState title="Your cart is empty">
           <Link href="/shop" className="underline">
             Continue shopping

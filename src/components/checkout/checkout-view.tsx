@@ -88,7 +88,7 @@ export function CheckoutView({
               }
             }}
             autoComplete="address-level1"
-            className="min-h-11 w-full border border-espresso/15 bg-white px-3 text-sm"
+            className="min-h-11 w-full border border-espresso/15 bg-white px-3 text-base"
           >
             {GHANA_REGIONS.map((item) => (
               <option key={item} value={item}>
@@ -176,7 +176,7 @@ export function CheckoutView({
           </span>
         </p>
         <p className="mt-3 text-sm leading-6 text-taupe">{deliveryPromise}</p>
-        <p className="mt-4 flex justify-between border-t border-espresso/10 pt-4 text-xl font-semibold text-leaf">
+        <p className="mt-4 flex justify-between border-t border-espresso/10 pt-4 text-xl font-semibold text-espresso">
           <span className="text-espresso">{quoted ? "Goods total" : "Total"}</span>
           <Price amountMinor={totalMinor} currencyCode={currencyCode} />
         </p>

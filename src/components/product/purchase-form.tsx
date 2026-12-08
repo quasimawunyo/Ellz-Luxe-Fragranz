@@ -156,7 +156,7 @@ export function PurchaseForm({
         />
       ) : null}
       <p className="text-sm">
-        <Link href="/authenticity" className="underline underline-offset-4">
+        <Link href="/authenticity" className="inline-block py-2 underline underline-offset-4">
           Authentic bottles. How we promise it.
         </Link>
       </p>

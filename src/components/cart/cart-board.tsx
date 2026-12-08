@@ -122,7 +122,7 @@ export function CartBoard({
                 <Price
                   amountMinor={line.lineMinor}
                   currencyCode={cart.currencyCode}
-                  className="mt-1 text-xl font-semibold text-leaf"
+                  className="mt-1 text-xl font-semibold text-espresso"
                 />
                 <form action={change} className="mt-3 flex flex-wrap items-center gap-3">
                   <input type="hidden" name="variantId" value={line.variantId} />
@@ -189,7 +189,7 @@ export function CartBoard({
       </ul>
       <aside className="luxe-panel h-fit p-6">
         <p className="text-sm text-taupe">Subtotal</p>
-        <p className="mt-2 text-3xl font-semibold text-leaf">
+        <p className="mt-2 text-3xl font-semibold text-espresso">
           <Price amountMinor={cart.subtotalMinor} currencyCode={cart.currencyCode} />
         </p>
         <p className="mt-3 text-sm leading-6 text-taupe">{deliveryPromise}</p>

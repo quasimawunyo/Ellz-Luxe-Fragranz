@@ -112,7 +112,7 @@ export function SalePopup({ products }: { products: SalePopupProduct[] }) {
                         <Price
                           amountMinor={offer.priceMinor}
                           compareAtMinor={offer.compareAtMinor}
-                          className="text-sm font-semibold text-leaf"
+                          className="text-sm font-semibold text-espresso"
                         />
                       </span>
                     ))}

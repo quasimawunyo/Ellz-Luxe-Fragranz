@@ -104,7 +104,7 @@ function ShelfCard({ product }: { product: CatalogProduct }) {
             <Price
               amountMinor={variant.priceMinor}
               compareAtMinor={variant.compareAtMinor}
-              className="mt-2 text-base font-semibold text-leaf [&_.line-through]:text-sm [&_.line-through]:font-normal"
+              className="mt-2 text-base font-semibold text-espresso [&_.line-through]:text-sm [&_.line-through]:font-normal"
             />
           ) : (
             <span className="mt-2 block min-h-6" />

@@ -100,7 +100,7 @@ export function ProductCard({
             amountMinor={variant.priceMinor}
             compareAtMinor={variant.compareAtMinor}
             className={cn(
-              "font-semibold tracking-tight text-leaf",
+              "font-semibold tracking-tight text-espresso",
               dense ? "text-lg xl:text-xl" : "text-xl sm:text-[1.75rem]",
             )}
           />

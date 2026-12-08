@@ -21,7 +21,7 @@ export async function Breadcrumbs({
         {items.map((item, index) => (
           <li key={`${item.label}-${index}`} className="flex items-center gap-2">
             {item.href ? (
-              <Link href={item.href} className="relative inline-flex items-center after:absolute after:-inset-y-3 after:inset-x-0 after:content-['']">
+              <Link href={item.href} className="relative inline-flex min-h-8 items-center after:absolute after:-inset-y-3 after:inset-x-0 after:content-['']">
                 {item.label}
               </Link>
             ) : (

@@ -46,7 +46,7 @@ export function ShopFilters({
           id={fieldId("collection")}
           name="collection"
           defaultValue={filters.collection ?? ""}
-          className="min-h-11 w-full border border-espresso/15 bg-white px-3 text-base md:text-sm"
+          className="min-h-11 w-full border border-espresso/15 bg-white px-3 text-base"
         >
           <option value="">All collections</option>
           {collections.map((collection) => (
@@ -62,7 +62,7 @@ export function ShopFilters({
           id={fieldId("brand")}
           name="brand"
           defaultValue={filters.brand ?? ""}
-          className="min-h-11 w-full border border-espresso/15 bg-white px-3 text-base md:text-sm"
+          className="min-h-11 w-full border border-espresso/15 bg-white px-3 text-base"
         >
           <option value="">All brands</option>
           {HOUSE_BRANDS.map((brand) => (
@@ -78,7 +78,7 @@ export function ShopFilters({
           id={fieldId("category")}
           name="category"
           defaultValue={filters.category ?? ""}
-          className="min-h-11 w-full border border-espresso/15 bg-white px-3 text-base md:text-sm"
+          className="min-h-11 w-full border border-espresso/15 bg-white px-3 text-base"
         >
           <option value="">All categories</option>
           {categories.map((category) => (
@@ -111,7 +111,7 @@ export function ShopFilters({
           id={fieldId("sort")}
           name="sort"
           defaultValue={filters.sort}
-          className="min-h-11 w-full border border-espresso/15 bg-white px-3 text-base md:text-sm"
+          className="min-h-11 w-full border border-espresso/15 bg-white px-3 text-base"
         >
           <option value="featured">Featured</option>
           <option value="newest">Newest</option>
@@ -146,7 +146,7 @@ function FacetSelect({
   return (
     <div>
       <Label htmlFor={id}>{label}</Label>
-      <select id={id} name={name} defaultValue={value} className="min-h-11 w-full border border-espresso/15 bg-white px-3 text-base md:text-sm">
+      <select id={id} name={name} defaultValue={value} className="min-h-11 w-full border border-espresso/15 bg-white px-3 text-base">
         <option value="">All</option>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
