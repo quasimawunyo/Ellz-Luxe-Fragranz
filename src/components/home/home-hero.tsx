@@ -55,7 +55,7 @@ export function HomeHero({
             )}
           </h1>
         </div>
-        <div className="hero-photo relative order-3 lg:order-none lg:col-start-2 lg:row-span-6 lg:row-start-1">
+        <div className="hero-photo relative order-5 lg:order-none lg:col-start-2 lg:row-span-6 lg:row-start-1">
           <div className="rounded-3xl border border-gold/40 p-2.5">
             <div className="relative aspect-[3/2] overflow-hidden rounded-[14px] bg-ground-deep">
               <Image
@@ -81,8 +81,8 @@ export function HomeHero({
             </Link>
           ) : null}
         </div>
-        <p className={`hero-rise order-4 max-w-[60ch] text-base leading-7 text-muted-dark [animation-delay:160ms] md:text-lg ${placed}`}>{subline}</p>
-        <div className={`hero-rise order-5 [animation-delay:240ms] ${placed}`}>
+        <p className={`hero-rise order-3 max-w-[60ch] text-base leading-7 text-muted-dark [animation-delay:160ms] md:text-lg ${placed}`}>{subline}</p>
+        <div className={`hero-rise order-4 [animation-delay:240ms] ${placed}`}>
           <div className="flex flex-col gap-3 sm:flex-row max-lg:pr-16">
             <Link
               href="/shop"
