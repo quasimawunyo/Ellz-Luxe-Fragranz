@@ -77,6 +77,18 @@ describe("launch attention", () => {
     expect(launchAttention(clear)).toEqual([]);
   });
 
+  it("lists a paid order that is oversold", () => {
+    expect(
+      launchAttention({
+        underpriced: [],
+        untracked: 0,
+        testLike: 0,
+        unanswered: 0,
+        oversold: 1,
+      }).map((line) => line.text),
+    ).toEqual(["1 paid order is oversold"]);
+  });
+
   it("includes a tracked size at zero", () => {
     expect(
       lowStockSizes([

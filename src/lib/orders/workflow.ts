@@ -6,7 +6,8 @@ import { notifyCustomerOfFulfilment } from "@/lib/notify/order";
 import { generateMoolrePaymentLink, isMoolreConfigured } from "@/lib/payments/moolre";
 import { recordStaffActivity } from "@/lib/admin/activity";
 import { amountPaidMinor, balanceDueMinor } from "@/lib/orders/desk";
-import { getOrderById, recordOrderEvent, returnStockForOrder, settlePaidOrderStock, updateFulfillment } from "@/lib/orders/store";
+import { finalizePaidOrder } from "@/lib/orders/finalize-paid";
+import { getOrderById, recordOrderEvent, returnStockForOrder, updateFulfillment } from "@/lib/orders/store";
 import {
   customerEmailForFulfilment,
   isPickupOrder,
@@ -216,7 +217,7 @@ export async function recordManualPayment(
     actorId: actor.id,
     actorEmail: actor.email,
   });
-  if (settlesGoods) await settlePaidOrderStock(orderId);
+  if (settlesGoods) await finalizePaidOrder(orderId);
   await recordStaffActivity({
     actorId: actor.id,
     actorEmail: actor.email,

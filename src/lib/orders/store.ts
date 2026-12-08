@@ -525,47 +525,52 @@ export async function settlePaidOrderStock(orderId: string) {
 async function applyOnlineSale(orderId: string) {
   const admin = createServiceClient();
   if (!admin) return;
-  const { data: orderRow } = await admin
+  const claimed = await admin
     .from("orders")
-    .select("stock_applied")
+    .update({ stock_applied: true })
     .eq("id", orderId)
-    .maybeSingle();
-  if (!orderRow || orderRow.stock_applied) return;
+    .eq("stock_applied", false)
+    .select("id");
+  if (claimed.error) throw new Error(claimed.error.message);
+  if (!claimed.data?.length) return;
   const order = await getOrderById(orderId);
-  if (!order) return;
-  if (order.isTest) {
-    await admin.from("orders").update({ stock_applied: true }).eq("id", orderId);
-    return;
-  }
+  if (!order || order.isTest) return;
   const short: string[] = [];
-  for (const item of order.items) {
-    if (!item.variantId) continue;
-    const { error } = await admin.rpc("adjust_stock", {
-      p_variant_id: item.variantId,
-      p_change: -item.quantity,
-      p_reason: "sale_online",
-      p_order_id: orderId,
-      p_note: order.orderNumber,
-      p_created_by: null,
-    });
-    if (error && /insufficient_stock/i.test(error.message)) {
-      short.push(`${item.productName} (${item.variantLabel})`);
-      continue;
+  try {
+    for (const item of order.items) {
+      if (!item.variantId) continue;
+      const { error } = await admin.rpc("adjust_stock", {
+        p_variant_id: item.variantId,
+        p_change: -item.quantity,
+        p_reason: "sale_online",
+        p_order_id: orderId,
+        p_note: order.orderNumber,
+        p_created_by: null,
+      });
+      if (error && /insufficient_stock/i.test(error.message)) {
+        short.push(`${item.productName} (${item.variantLabel})`);
+        continue;
+      }
+      if (error) throw new Error(error.message);
     }
-    if (error) throw new Error(error.message);
+  } catch (error) {
+    await admin.from("orders").update({ stock_applied: false }).eq("id", orderId);
+    throw error;
   }
-  await admin
-    .from("orders")
-    .update({
-      stock_applied: true,
-      ...(short.length
-        ? {
-            needs_attention: true,
-            attention_note: `Paid, but not enough stock for ${short.join(", ")}.`,
-          }
-        : {}),
-    })
-    .eq("id", orderId);
+  if (short.length) {
+    await admin
+      .from("orders")
+      .update({
+        needs_attention: true,
+        attention_note: `Oversold. Paid, but not enough stock for ${short.join(", ")}.`,
+      })
+      .eq("id", orderId);
+  }
+}
+
+async function finishPaidOrder(orderId: string) {
+  const { finalizePaidOrder } = await import("@/lib/orders/finalize-paid");
+  await finalizePaidOrder(orderId);
 }
 
 export async function returnStockForOrder(orderId: string, actorId: string | null) {
@@ -636,8 +641,8 @@ export async function markOrderPaid(
         });
       }
     }
-    await applyOnlineSale(payment.order_id);
     await countCouponUse(payment.order_id);
+    await finishPaidOrder(payment.order_id);
     try {
       revalidatePath("/", "layout");
     } catch {
@@ -674,7 +679,7 @@ export async function markWhatsAppOrderPaid(orderId: string, actorId: string) {
   const order = await getOrderById(orderId);
   if (!order) throw new Error("Order not found.");
   if (order.paymentStatus === "paid") {
-    if (isSupabaseAdminConfigured()) await applyOnlineSale(orderId);
+    if (isSupabaseAdminConfigured()) await finishPaidOrder(orderId);
     return (await getOrderById(orderId)) ?? order;
   }
   if (order.paymentStatus !== "pending") {
@@ -698,7 +703,7 @@ export async function markWhatsAppOrderPaid(orderId: string, actorId: string) {
       .update({ payment_status: "paid", order_status: "completed" })
       .eq("id", orderId)
       .eq("payment_status", "pending");
-    await applyOnlineSale(orderId);
+    await finishPaidOrder(orderId);
     const updated = await getOrderById(orderId);
     if (!updated) throw new Error("Order could not be loaded.");
     return updated;

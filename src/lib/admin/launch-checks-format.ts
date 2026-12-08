@@ -23,6 +23,7 @@ export function launchAttention(input: {
   privateSettingsReady?: boolean | null;
   rateLimitReady?: boolean | null;
   paidOrders?: number | null;
+  oversold?: number | null;
 }): AttentionLine[] {
   const lines: AttentionLine[] = [];
   if (input.privateSettingsReady === false) {
@@ -51,6 +52,13 @@ export function launchAttention(input: {
       text: `${countLabel(input.underpriced.length, "size is", "sizes are")} priced under GH₵50`,
       href: "/admin/products",
       details: input.underpriced.map((size) => `${size.productName}, ${size.label}`),
+    });
+  }
+  if (input.oversold) {
+    lines.push({
+      text: `${countLabel(input.oversold, "paid order is", "paid orders are")} oversold`,
+      href: "/admin/orders?view=all&payment=paid",
+      details: [],
     });
   }
   if (input.untracked) {

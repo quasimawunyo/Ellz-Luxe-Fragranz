@@ -135,16 +135,19 @@ export async function notifyAnnexOfOrder(order: StoreOrder) {
     siteUrl: env.siteUrl,
     contactPhone: settings.contactPhone,
   });
-  const [annexMail, customerMail] = await Promise.all([
-    sendResend(settings.contactEmail, `New EllzLuxe order ${order.orderNumber}`, body, order.email),
-    sendResend(order.email, `EllzLuxe Fragranz order ${order.orderNumber}`, customerText, settings.contactEmail),
-  ]);
+  const customerMail = await sendResend(
+    order.email,
+    `EllzLuxe Fragranz order ${order.orderNumber}`,
+    customerText,
+    settings.contactEmail,
+  );
+  const annexMail = await sendResend(settings.contactEmail, `New EllzLuxe order ${order.orderNumber}`, body, order.email);
   await Promise.allSettled([
     webhookAnnex(notice, body),
     callMeBot(settings.contactPhone, body),
     ntfyAnnex(body, order.id, order.orderNumber),
   ]);
-  if (annexMail.ok && customerMail.ok) return;
+  if (annexMail.ok && customerMail.ok) return { customerOk: true, annexOk: true };
   const note =
     !annexMail.ok && !customerMail.ok && annexMail.reason === customerMail.reason
       ? `Order email was not sent to the annex or the customer. ${annexMail.reason}`
@@ -155,6 +158,7 @@ export async function notifyAnnexOfOrder(order: StoreOrder) {
           .filter(Boolean)
           .join(" ");
   await noteMailFailure(order.id, note);
+  return { customerOk: customerMail.ok, annexOk: annexMail.ok };
 }
 
 export async function notifyCustomerOfFulfilment(order: StoreOrder, status: "out_for_delivery" | "ready_for_pickup") {

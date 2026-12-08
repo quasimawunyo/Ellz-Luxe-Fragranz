@@ -2,6 +2,8 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { sendPaidOrderEmails } from "@/lib/orders/finalize-paid";
+import { settlePaidOrderStock } from "@/lib/orders/store";
 import {
   advanceOrder,
   cancelOrder,
@@ -147,6 +149,30 @@ export async function bulkSetOrderTestAction(formData: FormData) {
       refresh(orderId);
     }
     return { ok: true as const, message: isTest ? "Marked as a test." : "Marked as a real sale." };
+  } catch (error) {
+    return failed(error);
+  }
+}
+
+export async function applyOrderStockAction(_prev: { error?: string; ok?: boolean; message?: string } | null, formData: FormData) {
+  await requireAdmin();
+  const orderId = String(formData.get("orderId") ?? "");
+  try {
+    await settlePaidOrderStock(orderId);
+    refresh(orderId);
+    return { ok: true as const, message: "Stock applied." };
+  } catch (error) {
+    return failed(error);
+  }
+}
+
+export async function resendOrderEmailsAction(_prev: { error?: string; ok?: boolean; message?: string } | null, formData: FormData) {
+  await requireAdmin();
+  const orderId = String(formData.get("orderId") ?? "");
+  try {
+    await sendPaidOrderEmails(orderId);
+    refresh(orderId);
+    return { ok: true as const, message: "Confirmation emails sent." };
   } catch (error) {
     return failed(error);
   }

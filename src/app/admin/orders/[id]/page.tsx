@@ -5,8 +5,10 @@ import {
   advanceOrderAction,
   cancelOrderAction,
   dismissReviewAction,
+  applyOrderStockAction,
   recordManualPaymentAction,
   recordRefundAction,
+  resendOrderEmailsAction,
   requestDeliveryFeeLinkAction,
   setDeliveryFeeAction,
   setOrderTestAction,
@@ -25,6 +27,7 @@ import { cedisInputFromMinor, formatMoney } from "@/lib/money";
 import { amountPaidMinor, balanceDueMinor } from "@/lib/orders/desk";
 import { isSuperAdminRole } from "@/lib/auth/roles";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { PAID_EMAIL_NOTE } from "@/lib/orders/finalize-paid";
 import { getOrderById } from "@/lib/orders/store";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -253,6 +256,19 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           idempotency
         />
       </ActionForm>
+
+      {order.paymentStatus === "paid" && !order.stockApplied ? (
+        <ActionForm action={applyOrderStockAction} className="mt-4">
+          <input type="hidden" name="orderId" value={order.id} />
+          <Button type="submit" variant="outline">Apply stock</Button>
+        </ActionForm>
+      ) : null}
+      {order.paymentStatus === "paid" && !order.events.some((event) => event.note === PAID_EMAIL_NOTE) ? (
+        <ActionForm action={resendOrderEmailsAction} className="mt-4">
+          <input type="hidden" name="orderId" value={order.id} />
+          <Button type="submit" variant="outline">Resend emails</Button>
+        </ActionForm>
+      ) : null}
 
       <section className="mt-8">
         <h2 className="font-serif text-2xl">Payment history</h2>

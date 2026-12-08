@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 type Row = Record<string, unknown>;
 
 const stock: { variantId: string; change: number }[] = [];
+const mailTo: string[][] = [];
 let tables: Record<string, Row[]> = {};
 let liveAmount = "480.00";
+let resendFails = false;
 
 function freshTables(): Record<string, Row[]> {
   return {
@@ -109,6 +111,9 @@ function query(rows: Row[]) {
       filters.push({ column, value });
       return builder;
     },
+    in() {
+      return builder;
+    },
     order() {
       return builder;
     },
@@ -140,6 +145,8 @@ vi.mock("next/headers", () => ({
 vi.mock("@/lib/env", () => ({
   env: {
     siteUrl: "https://ellzluxefragranz.com",
+    resendApiKey: "re_test",
+    orderNotifyFrom: "EllzLuxe Fragranz <orders@ellzluxefragranz.com>",
     moolreApiUser: "moolre-user",
     moolrePublicKey: "moolre-public",
     moolreAccountNumber: "acct-1",
@@ -157,6 +164,9 @@ vi.mock("@/lib/supabase/admin", () => ({
     },
     rpc(name: string, args: Record<string, unknown>) {
       if (name === "adjust_stock") {
+        if (args.p_variant_id === "var-untracked") {
+          return Promise.resolve({ data: { applied: false, reason: "not_tracked" }, error: null });
+        }
         stock.push({ variantId: String(args.p_variant_id), change: Number(args.p_change) });
       }
       return Promise.resolve({ data: null, error: null });
@@ -188,16 +198,24 @@ function callback(secret?: string) {
 describe("Moolre webhook", () => {
   beforeEach(() => {
     stock.length = 0;
+    mailTo.length = 0;
     tables = freshTables();
     liveAmount = "480.00";
+    resendFails = false;
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () =>
-        Response.json({
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (String(url).includes("api.resend.com")) {
+          const body = JSON.parse(String(init?.body ?? "{}")) as { to?: string[] };
+          mailTo.push(body.to ?? []);
+          if (resendFails) return new Response(JSON.stringify({ message: "The domain is not verified." }), { status: 422 });
+          return Response.json({ id: "email-1" });
+        }
+        return Response.json({
           status: 1,
           data: { txstatus: 1, amount: liveAmount, transactionid: "tx-1", externalref: "elf_ref" },
-        }),
-      ),
+        });
+      }),
     );
   });
 
@@ -233,5 +251,53 @@ describe("Moolre webhook", () => {
     expect((await POST(callback("callback-secret"))).status).toBe(200);
     expect(stock).toEqual([{ variantId: "var-1", change: -1 }]);
     expect(tables.orders[0]?.stock_applied).toBe(true);
+    expect(mailTo).toEqual([["ama@example.com"], ["info@ellzluxefragranz.com"]]);
+    expect(tables.order_events.some((event) => event.note === "Confirmation email sent to the customer and the annex.")).toBe(true);
+  });
+
+  it("leaves an untracked size unchanged", async () => {
+    tables.order_items.push({
+      order_id: "order-1",
+      product_name: "Orchid",
+      sku: "ORCHID-50",
+      variant_label: "50 ml",
+      quantity: 1,
+      unit_price_minor: 0,
+      product_id: "prod-2",
+      variant_id: "var-untracked",
+    });
+    expect((await POST(callback("callback-secret"))).status).toBe(200);
+    expect(stock).toEqual([{ variantId: "var-1", change: -1 }]);
+  });
+
+  it("keeps the payment and the stock when email sending fails", async () => {
+    resendFails = true;
+    expect((await POST(callback("callback-secret"))).status).toBe(200);
+    expect(tables.orders[0]?.payment_status).toBe("paid");
+    expect(tables.orders[0]?.stock_applied).toBe(true);
+    expect(stock).toEqual([{ variantId: "var-1", change: -1 }]);
+    expect(tables.order_events.some((event) => String(event.note).includes("was not sent"))).toBe(true);
+    expect(tables.order_events.some((event) => event.note === "Confirmation email sent to the customer and the annex.")).toBe(false);
+  });
+
+  it("records a manual payment through the same finish step", async () => {
+    const { recordManualPayment } = await import("@/lib/orders/workflow");
+    await recordManualPayment("order-1", { id: "staff-1", email: "owner@example.com" }, {
+      method: "cash",
+      reference: "cash-1",
+      amount: "480",
+      note: "Paid at the annex",
+    });
+    expect(tables.orders[0]?.payment_status).toBe("paid");
+    expect(stock).toEqual([{ variantId: "var-1", change: -1 }]);
+    expect(mailTo).toEqual([["ama@example.com"], ["info@ellzluxefragranz.com"]]);
+    await recordManualPayment("order-1", { id: "staff-1", email: "owner@example.com" }, {
+      method: "cash",
+      reference: "cash-2",
+      amount: "10",
+      note: "A later top up",
+    });
+    expect(stock).toEqual([{ variantId: "var-1", change: -1 }]);
+    expect(mailTo).toEqual([["ama@example.com"], ["info@ellzluxefragranz.com"]]);
   });
 });

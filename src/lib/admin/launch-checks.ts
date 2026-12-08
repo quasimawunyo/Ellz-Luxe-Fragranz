@@ -76,6 +76,9 @@ export async function loadLaunchAttention(now = new Date()) {
     untracked: products.reduce((count, product) => count + product.variants.filter((variant) => !variant.trackStock).length, 0),
     testLike: orders.filter((order) => looksLikeTest(order, shop)).length,
     unanswered: messages.filter((message) => !message.isSpam && !message.answeredAt && new Date(message.createdAt).getTime() < cutoff).length,
+    oversold: orders.filter(
+      (order) => order.paymentStatus === "paid" && !order.isTest && order.needsAttention && /not enough stock|oversold/i.test(order.attentionNote ?? ""),
+    ).length,
   });
   return { lines, lowStock: lowStockSizes(products) };
 }
