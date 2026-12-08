@@ -173,7 +173,7 @@ export function HomeCollections({
   return (
     <section className="bg-ivory px-4 pb-4 pt-14">
       <div className="mx-auto max-w-7xl">
-        <h2 className="text-center font-serif text-3xl font-medium text-espresso lg:text-4xl">Shop by collection</h2>
+        <h2 className="text-center font-serif text-3xl font-medium text-espresso lg:text-4xl">Find your signature scent</h2>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           {tiles.map((tile) => (
             <Link

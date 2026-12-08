@@ -121,7 +121,7 @@ export default async function AdminSettingsPage() {
         </div>
         <div>
           <Label htmlFor="heroSubline">Subline</Label>
-          <Textarea id="heroSubline" name="heroSubline" defaultValue={settings.heroSubline} maxLength={220} />
+          <Textarea id="heroSubline" name="heroSubline" defaultValue={settings.heroSubline} maxLength={260} />
           <p className="mt-1 text-sm text-taupe">Leave empty to use the default text.</p>
         </div>
         <div>

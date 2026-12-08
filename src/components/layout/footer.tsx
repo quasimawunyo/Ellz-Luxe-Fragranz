@@ -18,7 +18,7 @@ export function Footer({
         <div className="md:grid md:grid-cols-4 md:gap-8">
           <div>
             <BrandLogo className="w-20 md:w-24" size={256} />
-            <p className="mt-3 text-sm text-muted-dark">Dealers in Middle Eastern and niche perfumes in Pantang, Ghana.</p>
+            <p className="mt-3 text-sm text-muted-dark">Dealers in authentic and original Middle Eastern, Arabian and niche perfumes in Pantang, Ghana.</p>
             <StoreContact settings={settings} compact className="mt-2 text-sm text-muted-dark" />
             <StoreSocials settings={settings} onDark compact />
           </div>
@@ -61,8 +61,11 @@ export function Footer({
           </div>
         </div>
       </div>
-      <div className="border-t border-gold/30 px-4 py-3 text-center text-xs text-muted-dark">
-        © {new Date().getFullYear()} EllzLuxe Fragranz · Built and maintained by Vantage Bridge Technologies
+      <div className="border-t border-gold/30 text-xs text-muted-dark">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-1 px-4 py-3 text-center md:flex-row md:justify-between md:text-left lg:pr-24">
+          <p>© {new Date().getFullYear()} EllzLuxe Fragranz</p>
+          <p>Powered by Vantage Bridge Technologies</p>
+        </div>
       </div>
     </footer>
   );

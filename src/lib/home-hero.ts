@@ -38,7 +38,7 @@ export function heroHeadlineParts(headline: string) {
 
 export function heroFieldProblem(input: { headline: string; subline: string; eyebrow: string; primaryLabel: string; secondaryLabel: string; imageAlt: string }) {
   if (visibleHeadline(input.headline).length > 80) return { focus: "heroHeadline", error: "The headline can be 80 characters at most." };
-  if (input.subline.trim().length > 220) return { focus: "heroSubline", error: "The subline can be 220 characters at most." };
+  if (input.subline.trim().length > 260) return { focus: "heroSubline", error: "The subline can be 260 characters at most." };
   if (input.eyebrow.trim().length > 80) return { focus: "heroEyebrow", error: "The eyebrow can be 80 characters at most." };
   if (input.primaryLabel.trim().length > 40) return { focus: "heroPrimaryLabel", error: "The shop button can be 40 characters at most." };
   if (input.secondaryLabel.trim().length > 40) return { focus: "heroSecondaryLabel", error: "The WhatsApp button can be 40 characters at most." };
@@ -84,8 +84,10 @@ export function heroSubline(brands: { name: string }[], custom: string) {
   const written = custom.trim();
   if (written) return written;
   const names = brands.slice(0, 4).map((brand) => brand.name);
-  const houses = names.length ? ` ${names.join(", ")} and more.` : "";
-  return `We sell authentic Middle Eastern and niche perfumes in Ghana, from deep oud to fresh citrus.${houses}`;
+  if (!names.length) {
+    return "We specialize in 100% authentic Middle Eastern, Arabian, and niche perfumes sourced directly from official brand distributors. From deep oud to fresh citrus.";
+  }
+  return `We specialize in 100% authentic Middle Eastern, Arabian, and niche perfumes sourced directly from official brand distributors. From deep oud to fresh citrus—discover ${names.join(", ")}, and many more.`;
 }
 
 function newestFirst(a: CatalogProduct, b: CatalogProduct) {

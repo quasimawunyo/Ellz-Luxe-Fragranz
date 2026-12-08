@@ -45,7 +45,7 @@ describe("homepage hero copy", () => {
 
   it("names only the brands it is given", () => {
     expect(heroSubline([{ name: "Lattafa" }, { name: "Armaf" }], "")).toBe(
-      "We sell authentic Middle Eastern and niche perfumes in Ghana, from deep oud to fresh citrus. Lattafa, Armaf and more.",
+      "We specialize in 100% authentic Middle Eastern, Arabian, and niche perfumes sourced directly from official brand distributors. From deep oud to fresh citrus—discover Lattafa, Armaf, and many more.",
     );
     expect(heroSubline([{ name: "Lattafa" }], "A shorter line.")).toBe("A shorter line.");
   });
