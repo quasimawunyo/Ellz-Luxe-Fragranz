@@ -25,7 +25,8 @@ export function BrandGrid() {
                     alt={brand.name}
                     width={320}
                     height={48}
-                    className="h-10 w-auto max-w-full object-contain"
+                    unoptimized
+                    className="h-14 w-full object-contain"
                   />
                 ) : (
                   <span className="text-center font-serif text-lg text-espresso">{brand.name}</span>
