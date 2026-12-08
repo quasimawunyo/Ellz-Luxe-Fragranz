@@ -20,8 +20,32 @@ export function launchAttention(input: {
   untracked: number;
   testLike: number;
   unanswered: number;
+  privateSettingsReady?: boolean | null;
+  rateLimitReady?: boolean | null;
+  paidOrders?: number | null;
 }): AttentionLine[] {
   const lines: AttentionLine[] = [];
+  if (input.privateSettingsReady === false) {
+    lines.push({
+      text: "Run migration 0031: bank and MoMo details are still public",
+      href: "/admin/settings",
+      details: [],
+    });
+  }
+  if (input.rateLimitReady === false) {
+    lines.push({
+      text: "Run migration 0032: rate limits only work per server",
+      href: "/admin/connections",
+      details: [],
+    });
+  }
+  if (input.paidOrders === 0) {
+    lines.push({
+      text: "No payment has been confirmed through Moolre yet",
+      href: "/admin/orders?view=all&payment=paid",
+      details: [],
+    });
+  }
   if (input.underpriced.length) {
     lines.push({
       text: `${countLabel(input.underpriced.length, "size is", "sizes are")} priced under GH₵50`,

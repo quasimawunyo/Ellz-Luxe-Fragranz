@@ -29,6 +29,54 @@ describe("launch attention", () => {
     ]);
   });
 
+  it("puts a missing private-settings migration first", () => {
+    expect(
+      launchAttention({
+        underpriced: [{ productName: "Yara", label: "50 ml" }],
+        untracked: 0,
+        testLike: 0,
+        unanswered: 0,
+        privateSettingsReady: false,
+      }).map((line) => line.text),
+    ).toEqual([
+      "Run migration 0031: bank and MoMo details are still public",
+      "1 size is priced under GH₵50",
+    ]);
+  });
+
+  it("puts a missing rate-limit migration first", () => {
+    expect(
+      launchAttention({
+        underpriced: [],
+        untracked: 0,
+        testLike: 0,
+        unanswered: 0,
+        rateLimitReady: false,
+      })[0]?.text,
+    ).toBe("Run migration 0032: rate limits only work per server");
+  });
+
+  it("puts an unconfirmed Moolre payment first", () => {
+    expect(
+      launchAttention({
+        underpriced: [],
+        untracked: 0,
+        testLike: 0,
+        unanswered: 0,
+        paidOrders: 0,
+      })[0]?.text,
+    ).toBe("No payment has been confirmed through Moolre yet");
+  });
+
+  it("stays quiet when the blockers are clear or unknown", () => {
+    const clear = { underpriced: [], untracked: 0, testLike: 0, unanswered: 0 };
+    expect(launchAttention({ ...clear, privateSettingsReady: true })).toEqual([]);
+    expect(launchAttention({ ...clear, rateLimitReady: true })).toEqual([]);
+    expect(launchAttention({ ...clear, paidOrders: 4 })).toEqual([]);
+    expect(launchAttention({ ...clear, privateSettingsReady: undefined, rateLimitReady: null, paidOrders: null })).toEqual([]);
+    expect(launchAttention(clear)).toEqual([]);
+  });
+
   it("includes a tracked size at zero", () => {
     expect(
       lowStockSizes([
