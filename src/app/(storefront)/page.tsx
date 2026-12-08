@@ -1,11 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { Suspense } from "react";
+import { AboutSlideshow } from "@/components/home/about-slideshow";
 import { FlashSales, picturesForFlashSales } from "@/components/home/flash-sales";
 import { HomeCollections, HomeHero, HomeTrust } from "@/components/home/home-hero";
 import { NewsletterBand } from "@/components/home/newsletter-band";
 import { HomeShelf } from "@/components/home/home-shelf";
+import { ABOUT_SLIDES } from "@/lib/about-slides";
 import { primaryImage, shopReviewHighlight, takeUniqueBottles } from "@/lib/catalog/helpers";
 import { getCollections, getDiscountedProducts, getFeaturedProducts, getPublishedProducts, getStoreSettings } from "@/lib/catalog/queries";
 import { env } from "@/lib/env";
@@ -114,15 +115,7 @@ async function HomeContent() {
 
       <section className="bg-white px-4 py-12">
         <div className="mx-auto grid max-w-7xl items-center gap-8 md:grid-cols-2">
-          <div className="relative aspect-[4/3] bg-espresso/5">
-            <Image
-              src="/images/story.jpg"
-              alt="Two perfume bottles on linen"
-              fill
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
-            />
-          </div>
+          <AboutSlideshow slides={ABOUT_SLIDES} />
           <div>
             <h2 className="font-serif text-3xl">About</h2>
             <p className="mt-4 max-w-md leading-7 text-taupe">{settings.aboutStory}</p>
