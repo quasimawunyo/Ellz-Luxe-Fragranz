@@ -61,9 +61,17 @@ export const checkoutSchema = z.object({
     .regex(/^[0-9+\s-]+$/, "Enter a valid phone number."),
   region: z.enum(GHANA_REGIONS, "Choose a region."),
   locality: z.string().trim().min(2, "Enter your town or area.").max(120, "Town or area must be 120 characters or fewer."),
-  addressLine: z.string().trim().min(4, "Enter your address.").max(200, "Address must be 200 characters or fewer."),
+  addressLine: z
+    .union([z.string(), z.null()])
+    .transform((value) => (value ?? "").trim())
+    .pipe(z.string().max(200, "Address must be 200 characters or fewer.")),
   deliveryMethodId: z.string().min(1, "Choose a delivery method."),
   notes: z.string().trim().max(500, "Notes must be 500 characters or fewer.").optional(),
+}).superRefine((value, ctx) => {
+  if (value.deliveryMethodId === "pickup") return;
+  if (value.addressLine.length < 4) {
+    ctx.addIssue({ code: "custom", message: "Enter your address.", path: ["addressLine"] });
+  }
 });
 
 export const signInSchema = z.object({

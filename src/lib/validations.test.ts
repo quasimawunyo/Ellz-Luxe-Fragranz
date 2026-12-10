@@ -16,6 +16,30 @@ describe("validation", () => {
     expect(parsed.success).toBe(true);
   });
 
+  it("asks for a street only when the order is delivered", () => {
+    const pickup = checkoutSchema.safeParse({
+      fullName: "Ama Mensah",
+      email: "ama@example.com",
+      phone: "0241234567",
+      region: "Greater Accra",
+      locality: "Pantang",
+      addressLine: "",
+      deliveryMethodId: "pickup",
+    });
+    expect(pickup.success).toBe(true);
+    const delivered = checkoutSchema.safeParse({
+      fullName: "Ama Mensah",
+      email: "ama@example.com",
+      phone: "0241234567",
+      region: "Greater Accra",
+      locality: "Labone",
+      addressLine: "",
+      deliveryMethodId: "accra",
+    });
+    expect(delivered.success).toBe(false);
+    if (!delivered.success) expect(validationState(delivered.error).fields?.addressLine).toBe("Enter your address.");
+  });
+
   it("rejects invalid newsletter emails", () => {
     const parsed = newsletterSchema.safeParse({ email: "not-an-email" });
     expect(parsed.success).toBe(false);

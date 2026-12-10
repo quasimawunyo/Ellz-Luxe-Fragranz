@@ -5,7 +5,6 @@ import { resolveCart } from "@/lib/cart/store";
 import { couponDiscount, findCoupon, readCouponCode } from "@/lib/coupons";
 import { getStoreSettings, getVariantById } from "@/lib/catalog/queries";
 import { getAuthContext } from "@/lib/auth/session";
-import { isMoolreConfigured } from "@/lib/payments/moolre";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
@@ -63,16 +62,10 @@ export default async function CheckoutPage() {
     }
   }
 
-  const hosted = isMoolreConfigured();
-  const payCopy = hosted
-    ? "No account needed. Place the order to pay by mobile money or card. Pickup is free. Delivery is quoted on WhatsApp from your location. The order is marked paid only after payment is confirmed."
-    : `No account needed. Place the order, then confirm payment and the delivery fee on WhatsApp${settings.contactPhone ? ` ${settings.contactPhone}` : ""}. Pickup is free.`;
-
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <Breadcrumbs items={[{ href: "/", label: "Home" }, { href: "/cart", label: "Cart" }, { label: "Checkout" }]} />
       <h1 className="mt-6 font-serif text-4xl">Checkout</h1>
-      <p className="mt-3 max-w-xl text-sm text-taupe">{payCopy}</p>
       <CheckoutView
         fullName={auth.profile?.full_name ?? ""}
         email={auth.email ?? ""}
@@ -86,7 +79,6 @@ export default async function CheckoutPage() {
         subtotalMinor={cart.subtotalMinor}
         currencyCode={cart.currencyCode}
         deliveryMethods={settings.deliveryMethods}
-        payLabel={hosted ? "Place order and pay" : "Place order"}
         couponCode={couponCode}
         discountMinor={discountMinor}
         couponError={couponError}
