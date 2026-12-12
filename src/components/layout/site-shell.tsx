@@ -58,7 +58,7 @@ async function ChromeHeader() {
         message={settings.deliveryPromise}
         announcement={settings.announcement}
       />
-      <Header cartCount={cartCount} signedIn={signedIn} isAdmin={isAdmin} showSale={nav.showSale} showGifts={nav.showGifts} />
+      <Header cartCount={cartCount} signedIn={signedIn} isAdmin={isAdmin} showSale={nav.showSale} showGifts={nav.showGifts} stockedSlugs={nav.stockedSlugs} />
     </>
   );
 }
@@ -74,7 +74,7 @@ async function ChromeExtras() {
     <>
       <BrandGrid />
       <TrustAndPay />
-      <Footer settings={settings} showSale={nav.showSale} showGifts={nav.showGifts} />
+      <Footer settings={settings} showSale={nav.showSale} showGifts={nav.showGifts} stockedSlugs={nav.stockedSlugs} />
       <WhatsAppButton phone={settings.contactPhone} />
       {nav.showSale ? (
         <Suspense fallback={null}>
@@ -94,7 +94,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <CartLive initial={EMPTY_CART}>
       <SiteChrome
-        cartCount={0}
         header={
           <Suspense fallback={<Header cartCount={0} signedIn={false} ready={false} />}>
             <ChromeHeader />

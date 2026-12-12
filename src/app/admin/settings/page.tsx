@@ -4,6 +4,7 @@ import { saveSettingsAction } from "@/app/actions/admin";
 import { ActionForm } from "@/components/forms/form-status";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
+import { formatDeliveryFees } from "@/lib/delivery/fees";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { isSuperAdminRole } from "@/lib/auth/roles";
 
@@ -68,6 +69,16 @@ export default async function AdminSettingsPage() {
         <div>
           <Label htmlFor="bankAccount">Bank account</Label>
           <Input id="bankAccount" name="bankAccount" defaultValue={settings.bankAccount} />
+        </div>
+        <div>
+          <Label htmlFor="openingHours">Opening hours</Label>
+          <Textarea id="openingHours" name="openingHours" defaultValue={settings.openingHours} />
+          <p className="mt-1 text-sm text-taupe">Leave empty to hide the hours on the About page.</p>
+        </div>
+        <div>
+          <Label htmlFor="authenticityCheck">How to check a box and batch code</Label>
+          <Textarea id="authenticityCheck" name="authenticityCheck" defaultValue={settings.authenticityCheck} />
+          <p className="mt-1 text-sm text-taupe">Leave empty to hide that section on the Authenticity page.</p>
         </div>
         <div>
           <Label htmlFor="aboutStory">About story</Label>
@@ -146,9 +157,13 @@ export default async function AdminSettingsPage() {
         </div>
         <h2 className="pt-4 text-lg font-semibold">Delivery</h2>
         <p className="text-sm text-taupe">
-          Delivery is not a fixed price. We quote the fee from the customer’s region and locality on WhatsApp.
-          Pickup at Ells Luxe Annex is free.
+          Pickup at Ells Luxe Annex is free. Set a fee only where you know it. Leave this blank, or leave an area out, and that place stays quoted on WhatsApp.
+          One fee per line: Region | amount, or Region | Area | amount.
         </p>
+        <div>
+          <Label htmlFor="deliveryFees">Delivery fees</Label>
+          <Textarea id="deliveryFees" name="deliveryFees" defaultValue={formatDeliveryFees(settings.deliveryFees)} rows={8} />
+        </div>
         <div>
           <Label htmlFor="deliveryAccraNote">Greater Accra note</Label>
           <Input

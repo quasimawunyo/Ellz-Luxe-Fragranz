@@ -11,7 +11,9 @@ import { Price } from "@/components/ui/price";
 import { LikeButton } from "@/components/product/like-button";
 import { WaitlistButton } from "@/components/product/waitlist-button";
 import type { ProductVariant } from "@/lib/catalog/types";
+import type { DeliveryQuote } from "@/lib/delivery/fees";
 import { bottleSizeLabel } from "@/lib/catalog/helpers";
+import { DeliveryArea } from "@/components/checkout/delivery-area";
 import { deliveryQuoteMessage } from "@/lib/shop-copy";
 import { whatsappHref } from "@/lib/whatsapp";
 import { buttonVariants } from "@/components/ui/button";
@@ -45,6 +47,7 @@ export function PurchaseForm({
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [currentId, setCurrentId] = useState(selectedId);
+  const [areaQuote, setAreaQuote] = useState<DeliveryQuote | null>(null);
   const selected = variants.find((variant) => variant.id === currentId) ?? variants[0];
   const soldOut = !selected || isSoldOut(selected);
   const max = selected ? maxPurchasable(selected) : 1;
@@ -134,7 +137,7 @@ export function PurchaseForm({
         </p>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
-        {soldOut ? <WaitlistButton productId={productId} /> : <AddToCartButton added={added} className="w-full sm:w-auto" />}
+        {soldOut ? <WaitlistButton productId={productId} /> : <AddToCartButton added={added} className="hidden lg:inline-flex" />}
         <LikeButton productId={productId} name={productName} />
       </div>
       {soldOut ? <p className="text-sm text-taupe">Out of stock. Join the restock list to be notified.</p> : null}
@@ -149,7 +152,21 @@ export function PurchaseForm({
         </p>
       ) : null}
       {deliveryPromise ? <p className="text-sm leading-6 text-taupe">{deliveryPromise}</p> : null}
-      {shopPhone && selected ? (
+      <DeliveryArea currencyCode={currencyCode} onQuote={setAreaQuote} />
+      <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-t border-espresso/10 bg-ivory px-3 py-2 lg:hidden">
+        <div className="flex items-center gap-3">
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm">{size || productName}</span>
+            {selected ? <Price amountMinor={selected.priceMinor} currencyCode={currencyCode} /> : null}
+          </span>
+          {soldOut ? (
+            <span className="text-sm text-red-800">Out of stock</span>
+          ) : (
+            <AddToCartButton added={added} className="shrink-0" />
+          )}
+        </div>
+      </div>
+      {shopPhone && selected && areaQuote?.kind !== "priced" ? (
         <QuoteLink
           phone={shopPhone}
           message={deliveryQuoteMessage([{ name: productName, sizeMl: selected.sizeMl }])}

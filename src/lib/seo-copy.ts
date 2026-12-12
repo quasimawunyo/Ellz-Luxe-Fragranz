@@ -13,11 +13,11 @@ export const PAGE_DESCRIPTIONS = {
   new: "New arrivals at EllzLuxe Fragranz: the latest perfumes added to the shop. Free pickup in Pantang, delivery across Ghana.",
   collections:
     "Shop perfumes by collection: floral, fresh and citrus, men's, oud and oriental, unisex, women's, and woody and amber.",
-  brands: "Perfume brands at EllzLuxe Fragranz, including Lattafa, Armaf, Rasasi, Khadlaj and Fragrance World.",
+  brands: "Perfume brands at EllzLuxe Fragranz in Ghana, including Lattafa, Armaf, Rasasi, Khadlaj and Fragrance World.",
   about: "About EllzLuxe Fragranz, a perfume boutique at Ells Luxe Annex, Pantang, Ghana. Visit the shop, call, or message on WhatsApp.",
   contact: "Contact EllzLuxe Fragranz: visit Ells Luxe Annex in Pantang, call, send a WhatsApp message, or use the contact form.",
   faq: "Answers about ordering, delivery across Ghana, payment, choosing a fragrance, and returns at EllzLuxe Fragranz.",
-  search: "Search EllzLuxe Fragranz by perfume name, brand, notes or description.",
+  search: "Search EllzLuxe Fragranz in Ghana by perfume name, brand, notes or description.",
   track: "Track your EllzLuxe Fragranz order with your order number and the email used at checkout.",
   authenticity:
     "How EllzLuxe Fragranz chooses bottles, and the houses most of them come from. Visit Ells Luxe Annex, Pantang.",
@@ -37,11 +37,17 @@ export const PAGE_DESCRIPTIONS = {
   confirmation: "Your EllzLuxe Fragranz order confirmation, with the order number and what happens next.",
 } as const;
 
-export function productMetaTitle(product: { brand: string; name: string }) {
+const PRICE_IN_GHANA = " Price in Ghana";
+
+export function productMetaTitle(product: { brand: string; name: string; sizeMl?: number | null }) {
   const brand = product.brand.trim();
   const name = product.name.trim();
-  if (!brand || name.toLowerCase().includes(brand.toLowerCase())) return name;
-  return `${brand} ${name}`;
+  const base = !brand || name.toLowerCase().includes(brand.toLowerCase()) ? name : `${brand} ${name}`;
+  const size = product.sizeMl ? ` ${product.sizeMl} ml` : "";
+  const full = `${base}${size}${PRICE_IN_GHANA}`;
+  if (full.length <= 39) return full;
+  const keep = 39 - PRICE_IN_GHANA.length - size.length;
+  return `${base.slice(0, Math.max(1, keep)).trim()}${size}${PRICE_IN_GHANA}`;
 }
 
 export function collectionMetaDescription(tagline: string) {

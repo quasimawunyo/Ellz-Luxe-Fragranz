@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
 export const metadata = pageMetadata({
-  title: "Contact the boutique",
+  title: "Contact the shop in Accra",
   description: PAGE_DESCRIPTIONS.contact,
   path: "/contact",
 });

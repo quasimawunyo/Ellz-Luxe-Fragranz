@@ -21,8 +21,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!product) return { title: "Product", robots: { index: false, follow: false } };
   const description = productMetaDescription(product);
   const image = primaryImage(product);
+  const sizes = shopVariants(product).flatMap((variant) => (variant.sizeMl ? [variant.sizeMl] : []));
   return pageMetadata({
-    title: productMetaTitle(product),
+    title: productMetaTitle({
+      brand: product.brand,
+      name: product.name,
+      sizeMl: sizes.length ? Math.min(...sizes) : null,
+    }),
     description,
     path: `/product/${product.slug}`,
     image: image?.url,
@@ -91,7 +96,7 @@ export default async function ProductPage({
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
+    <div className="mx-auto max-w-7xl px-4 pb-28 pt-4 lg:py-10">
       <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Breadcrumbs
         items={[
@@ -100,7 +105,7 @@ export default async function ProductPage({
           { label: product.name },
         ]}
       />
-      <div className="mt-8 grid gap-12 lg:grid-cols-2">
+      <div className="mt-4 grid gap-8 lg:mt-8 lg:grid-cols-2 lg:gap-12">
         <ProductGallery images={product.images} name={product.name} />
         <div>
           {product.isDemonstration ? (

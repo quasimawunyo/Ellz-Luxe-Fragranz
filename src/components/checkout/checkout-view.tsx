@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { placeOrderAction } from "@/app/actions/checkout";
 import { FormGuard } from "@/components/forms/form-guard";
@@ -10,7 +10,10 @@ import { Input, Label, Textarea } from "@/components/ui/input";
 import { Price } from "@/components/ui/price";
 import { GHANA_REGIONS } from "@/lib/ghana";
 import { CouponBox } from "@/components/checkout/coupon-box";
-import { bottleSizeLabel, deliveryIsQuoted } from "@/lib/catalog/helpers";
+import { deliveryQuoteText } from "@/components/checkout/delivery-area";
+import { deliveryQuoteAction } from "@/app/actions/delivery";
+import type { DeliveryQuote } from "@/lib/delivery/fees";
+import { bottleSizeLabel } from "@/lib/catalog/helpers";
 import { formatMoney } from "@/lib/money";
 import type { DeliveryMethod } from "@/lib/catalog/types";
 
@@ -33,6 +36,7 @@ export function CheckoutView({
   discountMinor,
   couponError,
   deliveryPromise,
+  initialQuote,
 }: {
   fullName: string;
   email: string;
@@ -44,18 +48,32 @@ export function CheckoutView({
   discountMinor: number;
   couponError: string | null;
   deliveryPromise: string;
+  initialQuote: DeliveryQuote;
 }) {
   const [region, setRegion] = useState<(typeof GHANA_REGIONS)[number]>("Greater Accra");
+  const [locality, setLocality] = useState("");
   const [deliveryMethodId, setDeliveryMethodId] = useState(deliveryMethods[0]?.id ?? "accra");
-  const selectedMethod = deliveryMethods.find((method) => method.id === deliveryMethodId);
-  const shipping = selectedMethod?.amountMinor ?? 0;
-  const quoted = selectedMethod ? deliveryIsQuoted(selectedMethod) : false;
   const pickup = deliveryMethodId === "pickup";
   const goodsAfterDiscount = Math.max(0, subtotalMinor - discountMinor);
+  const [quote, setQuote] = useState(initialQuote);
+  const shown: DeliveryQuote = pickup ? { kind: "free", amountMinor: 0 } : quote;
   const payNow = formatMoney(goodsAfterDiscount, currencyCode);
+  const place = locality.trim() || region;
   const paySentence = pickup
     ? `Pay ${payNow} now. Pickup at Ells Luxe Annex is free.`
-    : `Pay ${payNow} now for the bottle. Delivery is agreed on WhatsApp before it is sent.`;
+    : shown.kind === "priced"
+      ? `Pay ${payNow} now for the bottle. Delivery to ${place} is ${formatMoney(shown.amountMinor, currencyCode)}.`
+      : `Pay ${payNow} now for the bottle. Delivery is agreed on WhatsApp before it is sent.`;
+
+  useEffect(() => {
+    let live = true;
+    deliveryQuoteAction({ methodId: deliveryMethodId, region, locality }).then((next) => {
+      if (live) setQuote(next);
+    });
+    return () => {
+      live = false;
+    };
+  }, [deliveryMethodId, region, locality]);
 
   return (
     <>
@@ -105,7 +123,7 @@ export function CheckoutView({
         </div>
         <div>
           <Label htmlFor="locality">Locality / city</Label>
-          <Input id="locality" name="locality" required autoComplete="address-level2" placeholder="East Legon" />
+          <Input id="locality" name="locality" required autoComplete="address-level2" placeholder="East Legon" value={locality} onChange={(event) => setLocality(event.target.value)} />
           <FieldError name="locality" />
         </div>
         {pickup ? null : (
@@ -131,13 +149,13 @@ export function CheckoutView({
                 <span className="block font-medium">{method.label}</span>
                 <span className="text-sm text-taupe">{method.description}</span>
                 <span className="mt-1 block text-sm">
-                  {deliveryIsQuoted(method) ? (
-                    "Quoted for your location"
-                  ) : method.id === "pickup" ? (
-                    "Free"
-                  ) : (
-                    <Price amountMinor={method.amountMinor} currencyCode={currencyCode} />
-                  )}
+                  {method.id === deliveryMethodId
+                    ? deliveryQuoteText(shown, currencyCode) === "Quoted on WhatsApp"
+                      ? "Quoted for your location"
+                      : deliveryQuoteText(shown, currencyCode)
+                    : method.id === "pickup"
+                      ? "Free"
+                      : "Quoted for your location"}
                 </span>
               </span>
             </label>
@@ -187,15 +205,20 @@ export function CheckoutView({
         ) : null}
         <p className="mt-2 flex justify-between text-sm">
           <span>Delivery</span>
-          <span>
-            {quoted ? "Quoted for your location" : deliveryMethodId === "pickup" ? "Free" : <Price amountMinor={shipping} currencyCode={currencyCode} />}
-          </span>
+          <span>{shown.kind === "quoted" ? "Quoted for your location" : deliveryQuoteText(shown, currencyCode)}</span>
         </p>
+        {shown.kind === "priced" ? (
+          <p className="mt-2 flex justify-between text-sm">
+            <span>Order total</span>
+            <Price amountMinor={goodsAfterDiscount + shown.amountMinor} currencyCode={currencyCode} />
+          </p>
+        ) : null}
         <p className="mt-3 text-sm leading-6 text-taupe">{deliveryPromise}</p>
         <p className="mt-4 flex justify-between border-t border-espresso/10 pt-4 text-xl font-semibold text-espresso">
           <span>Pay now</span>
           <Price amountMinor={goodsAfterDiscount} currencyCode={currencyCode} />
         </p>
+        {shown.kind === "priced" ? <p className="mt-2 text-sm text-taupe">This payment is for the bottle.</p> : null}
         <div className="mt-4">
           <CouponBox code={couponCode} discountMinor={discountMinor} currencyCode={currencyCode} error={couponError} />
         </div>

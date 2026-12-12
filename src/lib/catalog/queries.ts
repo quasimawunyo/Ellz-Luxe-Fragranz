@@ -9,6 +9,7 @@ import { createUserSupabase } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { averageRating } from "@/lib/reviews/text";
 import { HERO_DEFAULTS, safeHeroImage } from "@/lib/home-hero";
+import { deliveryFeesFromSetting } from "@/lib/delivery/fees";
 import { AUTHENTICITY_NOTE, DELIVERY_PROMISE, SCENT_FAMILIES, scentSlug } from "@/lib/shop-copy";
 import { shopFilterSchema, type ShopFilters } from "@/lib/validations";
 
@@ -106,6 +107,9 @@ async function readStoreSettings(supabase: NonNullable<Awaited<ReturnType<typeof
     heroImageUrl: safeHeroImage(String(map.hero_image_url ?? "")),
     heroImageAlt: String(map.hero_image_alt ?? "").trim() || HERO_DEFAULTS.imageAlt,
     deliveryMethods: (map.delivery_methods as StoreSettings["deliveryMethods"]) ?? DEMO_SETTINGS.deliveryMethods,
+    deliveryFees: deliveryFeesFromSetting(map.delivery_fees),
+    openingHours: String(map.opening_hours ?? "").trim(),
+    authenticityCheck: String(map.authenticity_check ?? "").trim(),
   };
 }
 
@@ -304,6 +308,7 @@ const cachedNavFlags = unstable_cache(
     return {
       showSale: published.some(isDiscounted),
       showGifts: Boolean(giftId && published.some((product) => product.collectionIds.includes(giftId))),
+      stockedSlugs: stockedCollections(collections ?? [], published).map((collection) => collection.slug),
     };
   },
   ["elf-nav-flags"],
@@ -316,6 +321,7 @@ export async function getStorefrontNav() {
     return {
       showSale: DEMO_PRODUCTS.some(isDiscounted),
       showGifts: Boolean(giftId && DEMO_PRODUCTS.some((product) => product.collectionIds.includes(giftId))),
+      stockedSlugs: stockedCollections(DEMO_COLLECTIONS, DEMO_PRODUCTS).map((collection) => collection.slug),
     };
   }
   return cachedNavFlags();

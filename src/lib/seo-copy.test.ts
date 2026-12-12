@@ -19,8 +19,9 @@ describe("public meta titles", () => {
   });
 
   it("puts the house in front of a bottle name that does not already include it", () => {
-    expect(productMetaTitle({ brand: "Lattafa", name: "Yara" })).toBe("Lattafa Yara");
-    expect(productMetaTitle({ brand: "Lattafa", name: "Lattafa Yara" })).toBe("Lattafa Yara");
+    expect(productMetaTitle({ brand: "Lattafa", name: "Yara", sizeMl: 50 })).toBe("Lattafa Yara 50 ml Price in Ghana");
+    expect(productMetaTitle({ brand: "Lattafa", name: "Lattafa Yara", sizeMl: 50 })).toBe("Lattafa Yara 50 ml Price in Ghana");
+    expect(productMetaTitle({ brand: "Lattafa", name: "Yara", sizeMl: 50 }).length).toBeLessThanOrEqual(39);
   });
 });
 

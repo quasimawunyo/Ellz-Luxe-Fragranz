@@ -9,7 +9,9 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
 import { EmptyState } from "@/components/ui/states";
 import type { ResolvedCart } from "@/lib/cart/types";
+import { DeliveryArea } from "@/components/checkout/delivery-area";
 import { bottleSizeLabel } from "@/lib/catalog/helpers";
+import type { DeliveryQuote } from "@/lib/delivery/fees";
 import { deliveryQuoteMessage } from "@/lib/shop-copy";
 import { quantityTooHighMessage } from "@/lib/stock";
 import { whatsappHref } from "@/lib/whatsapp";
@@ -29,6 +31,7 @@ export function CartBoard({
   const lock = useRef(false);
   const [problem, setProblem] = useState<{ variantId: string; source: "update" | "remove"; state: CartFormState } | null>(null);
   const [tooHigh, setTooHigh] = useState<{ variantId: string; message: string } | null>(null);
+  const [areaQuote, setAreaQuote] = useState<DeliveryQuote | null>(null);
   const quote = whatsappHref(
     phone,
     deliveryQuoteMessage(cart.lines.map((line) => ({ name: line.productName, sizeMl: sizeMlFromLabel(line.label) }))),
@@ -192,8 +195,17 @@ export function CartBoard({
         <p className="mt-2 text-3xl font-semibold text-espresso">
           <Price amountMinor={cart.subtotalMinor} currencyCode={cart.currencyCode} />
         </p>
+        <div className="mt-4">
+          <DeliveryArea currencyCode={cart.currencyCode} onQuote={setAreaQuote} />
+        </div>
+        {areaQuote?.kind === "priced" ? (
+          <p className="mt-3 flex justify-between text-sm">
+            <span>Total</span>
+            <Price amountMinor={cart.subtotalMinor + areaQuote.amountMinor} currencyCode={cart.currencyCode} />
+          </p>
+        ) : null}
         <p className="mt-3 text-sm leading-6 text-taupe">{deliveryPromise}</p>
-        {quote ? (
+        {quote && areaQuote?.kind !== "priced" ? (
           <a href={quote} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: "whatsapp" }), "mt-4 flex")}>
             Get a delivery quote on WhatsApp
           </a>

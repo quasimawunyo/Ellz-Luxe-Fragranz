@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
 export const metadata = pageMetadata({
-  title: "New arrivals",
+  title: "New arrivals in Accra",
   description: PAGE_DESCRIPTIONS.new,
   path: "/new",
 });

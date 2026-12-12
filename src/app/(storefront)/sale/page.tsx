@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 export async function generateMetadata() {
   const discounted = (await getPublishedProducts()).filter(isDiscounted);
   return pageMetadata({
-    title: "Flash sales",
+    title: "Flash sales in Ghana",
     description: PAGE_DESCRIPTIONS.sale,
     path: "/sale",
     index: discounted.length > 0,

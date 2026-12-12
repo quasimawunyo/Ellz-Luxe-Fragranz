@@ -403,6 +403,9 @@ export const DEMO_SETTINGS: StoreSettings = {
       description: "Collect your order at Ells Luxe Annex. Message 0593634512 to schedule.",
     },
   ],
+  deliveryFees: [],
+  openingHours: "",
+  authenticityCheck: "",
 };
 
 export const DEMO_FAQS: FaqItem[] = [

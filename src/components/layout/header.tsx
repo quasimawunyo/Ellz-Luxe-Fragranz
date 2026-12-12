@@ -51,6 +51,7 @@ export function Header({
   ready = true,
   showSale = false,
   showGifts = false,
+  stockedSlugs,
 }: {
   cartCount: number;
   signedIn: boolean;
@@ -58,9 +59,13 @@ export function Header({
   ready?: boolean;
   showSale?: boolean;
   showGifts?: boolean;
+  stockedSlugs?: string[];
 }) {
   const shopLinks = SHOP.filter((link) => {
     if (link.href === "/sale") return showSale;
+    if (link.href.startsWith("/collections/") && stockedSlugs) {
+      return stockedSlugs.includes(link.href.slice("/collections/".length));
+    }
     if (link.href === "/collections/gift-and-discovery-sets") return showGifts;
     return true;
   });

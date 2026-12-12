@@ -5,7 +5,7 @@ import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 import { faqJsonLd } from "@/lib/seo-schema";
 
 export const metadata = pageMetadata({
-  title: "Questions and answers",
+  title: "Shop questions, Accra",
   description: PAGE_DESCRIPTIONS.faq,
   path: "/faq",
 });

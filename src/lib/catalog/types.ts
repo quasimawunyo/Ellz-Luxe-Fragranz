@@ -1,3 +1,5 @@
+import type { DeliveryFee } from "@/lib/delivery/fees";
+
 export type ProductStatus = "draft" | "published" | "archived";
 
 export type ProductImage = {
@@ -103,6 +105,9 @@ export type StoreSettings = {
   heroImageUrl: string;
   heroImageAlt: string;
   deliveryMethods: DeliveryMethod[];
+  deliveryFees: DeliveryFee[];
+  openingHours: string;
+  authenticityCheck: string;
 };
 
 export type FaqItem = {

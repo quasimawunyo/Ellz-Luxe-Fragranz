@@ -33,10 +33,12 @@ export function StoreContact({
   settings,
   className = "mt-3 space-y-2 text-sm",
   compact = false,
+  onDark = false,
 }: {
   settings: StoreSettings;
   className?: string;
   compact?: boolean;
+  onDark?: boolean;
 }) {
   const wa = whatsappHref(settings.contactPhone);
   const tel = ghanaTelHref(settings.contactPhone);
@@ -57,7 +59,7 @@ export function StoreContact({
       ) : null}
       {wa ? (
         <ContactRow icon={WhatsAppIcon} compact={compact}>
-          <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center text-channel">
+          <a href={wa} target="_blank" rel="noreferrer" className={onDark ? "inline-flex items-center text-on-dark" : "inline-flex items-center text-channel"}>
             {settings.contactPhone}
           </a>
         </ContactRow>
@@ -110,7 +112,7 @@ export function StoreSocials({
       ? "border-on-dark/40 text-on-dark hover:bg-on-dark hover:text-ground"
       : "border-espresso/20 text-espresso hover:bg-espresso hover:text-[#25F4EE]",
     Snapchat: "border-[#FFFC00] bg-[#FFFC00] text-espresso hover:brightness-95",
-    WhatsApp: "border-channel bg-channel text-white hover:bg-channel/90",
+    WhatsApp: "border-channel bg-channel text-snow hover:bg-channel/90",
   };
 
   return (

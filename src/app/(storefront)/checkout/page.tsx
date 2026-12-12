@@ -6,11 +6,12 @@ import { couponDiscount, findCoupon, readCouponCode } from "@/lib/coupons";
 import { getStoreSettings, getVariantById } from "@/lib/catalog/queries";
 import { getAuthContext } from "@/lib/auth/session";
 import Link from "next/link";
+import { quoteDelivery } from "@/lib/delivery/fees";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
 export const metadata = pageMetadata({
-  title: "Checkout",
+  title: "Checkout in Ghana",
   description: PAGE_DESCRIPTIONS.checkout,
   path: "/checkout",
   index: false,
@@ -83,6 +84,12 @@ export default async function CheckoutPage() {
         discountMinor={discountMinor}
         couponError={couponError}
         deliveryPromise={settings.deliveryPromise}
+        initialQuote={quoteDelivery({
+          methodId: settings.deliveryMethods[0]?.id ?? "accra",
+          region: "Greater Accra",
+          locality: "",
+          fees: settings.deliveryFees,
+        })}
       />
     </div>
   );

@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
 export const metadata = pageMetadata({
-  title: "Search",
+  title: "Search perfumes in Ghana",
   description: PAGE_DESCRIPTIONS.search,
   path: "/search",
   index: false,

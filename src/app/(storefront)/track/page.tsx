@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
 export const metadata = pageMetadata({
-  title: "Track order",
+  title: "Track an order in Ghana",
   description: PAGE_DESCRIPTIONS.track,
   path: "/track",
 });

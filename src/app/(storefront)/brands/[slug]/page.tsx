@@ -17,8 +17,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const brand = getHouseBrand(slug);
   if (!brand) return { title: "Brand" };
+  const withPlace = `${brand.name} in Ghana`;
   return pageMetadata({
-    title: `${brand.name} perfumes`,
+    title: withPlace.length <= 39 ? withPlace : `${brand.name} perfumes`,
     description: brandMetaDescription(brand.name),
     path: `/brands/${brand.slug}`,
     image: brand.logo,

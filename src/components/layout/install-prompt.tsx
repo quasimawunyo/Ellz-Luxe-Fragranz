@@ -8,12 +8,8 @@ import { installSurface, readInstallBrowser, type InstallSurface } from "@/lib/i
 
 const NEVER_KEY = "elf-install-never";
 const LATER_KEY = "elf-install-later";
-const VIEWS_KEY = "elf-install-views";
-const STARTED_KEY = "elf-install-started";
-const MIN_VIEWS = 3;
-const MIN_ON_SITE_MS = 30_000;
 const LATER_MS = 14 * 24 * 60 * 60 * 1000;
-const BLOCKED = ["/", "/cart", "/checkout", "/login", "/signup", "/track"];
+const CONFIRMATION_DELAY_MS = 8_000;
 
 function readStore(key: string) {
   try {
@@ -29,22 +25,6 @@ function writeStore(key: string, value: string) {
   } catch {
     /* private browsing */
   }
-}
-
-let countedPath: string | null = null;
-
-function blockedPath(pathname: string) {
-  if (pathname.startsWith("/admin")) return true;
-  return BLOCKED.some((path) => pathname === path || pathname.startsWith(`${path}/`));
-}
-
-function noteVisit(pathname: string) {
-  if (countedPath === pathname) return Number(readStore(VIEWS_KEY) ?? "0") || 0;
-  countedPath = pathname;
-  const next = (Number(readStore(VIEWS_KEY) ?? "0") || 0) + 1;
-  writeStore(VIEWS_KEY, String(next));
-  if (!readStore(STARTED_KEY)) writeStore(STARTED_KEY, String(Date.now()));
-  return next;
 }
 
 function dismissedNow() {
@@ -73,12 +53,11 @@ function isStandalone() {
   return window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
 }
 
-export function InstallPrompt({ cartCount = 0 }: { cartCount?: number }) {
+export function InstallPrompt() {
   const pathname = usePathname();
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [browser, setBrowser] = useState({ ios: false, desktopSafari: false, inApp: false });
   const [waited, setWaited] = useState(false);
-  const [views, setViews] = useState(0);
   const [dismissed, setDismissed] = useState(true);
   const [note, setNote] = useState<string | null>(null);
   const [host, setHost] = useState("");
@@ -103,10 +82,12 @@ export function InstallPrompt({ cartCount = 0 }: { cartCount?: number }) {
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("elf-install-ready", onReady);
 
-    const started = Number(readStore(STARTED_KEY) ?? Date.now());
-    const remaining = Math.max(0, MIN_ON_SITE_MS - (Date.now() - started));
+    const onConfirmation = pathname.startsWith("/checkout/confirmation") && !isStandalone();
     const visitId = window.setTimeout(() => {
-      setViews(noteVisit(pathname));
+      if (!onConfirmation) {
+        setWaited(false);
+        return;
+      }
       setBrowser(
         readInstallBrowser({
           userAgent: navigator.userAgent,
@@ -117,7 +98,7 @@ export function InstallPrompt({ cartCount = 0 }: { cartCount?: number }) {
       setHost(window.location.host);
       setDismissed(dismissedNow());
     }, 0);
-    const waitId = window.setTimeout(() => setWaited(true), remaining);
+    const waitId = onConfirmation ? window.setTimeout(() => setWaited(true), CONFIRMATION_DELAY_MS) : 0;
 
     return () => {
       window.clearTimeout(visitId);
@@ -173,13 +154,8 @@ export function InstallPrompt({ cartCount = 0 }: { cartCount?: number }) {
     }
   }
 
-  const open =
-    waited &&
-    views >= MIN_VIEWS &&
-    !dismissed &&
-    cartCount < 1 &&
-    !blockedPath(pathname) &&
-    surface !== "none";
+  const onConfirmation = pathname.startsWith("/checkout/confirmation");
+  const open = onConfirmation && waited && !dismissed && surface !== "none";
 
   useEffect(() => {
     if (!open) return;

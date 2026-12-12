@@ -9,7 +9,7 @@ import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 import { whatsappHref } from "@/lib/whatsapp";
 
 export const metadata = pageMetadata({
-  title: "About the boutique",
+  title: "About the shop in Accra",
   description: PAGE_DESCRIPTIONS.about,
   path: "/about",
 });
@@ -31,7 +31,29 @@ export default async function AboutPage() {
         />
       </div>
       <div className="mt-10">
-        <p>{settings.aboutStory}</p>
+        {settings.aboutStory ? <p>{settings.aboutStory}</p> : null}
+        {settings.openingHours ? (
+          <section className="mt-8">
+            <h2 className="font-serif text-2xl">Opening hours</h2>
+            <p className="mt-3 whitespace-pre-line">{settings.openingHours}</p>
+          </section>
+        ) : null}
+        {settings.location ? (
+          <section className="mt-8">
+            <h2 className="font-serif text-2xl">Find the shop</h2>
+            <p className="mt-3">{settings.location}</p>
+            <p className="mt-3">
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.location)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-4"
+              >
+                Directions on Google Maps
+              </a>
+            </p>
+          </section>
+        ) : null}
         <p className="mt-6">{settings.deliveryPromise}</p>
         <p className="mt-6">{settings.shippingNote}</p>
         <p className="mt-6">

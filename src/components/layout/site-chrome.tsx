@@ -2,22 +2,18 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { useCartLive } from "@/components/cart/cart-live";
 import { InstallPrompt } from "@/components/layout/install-prompt";
 
 export function SiteChrome({
   children,
   header,
   extras,
-  cartCount = 0,
 }: {
   children: ReactNode;
   header: ReactNode;
   extras: ReactNode;
-  cartCount?: number;
 }) {
   const pathname = usePathname();
-  const count = useCartLive()?.cart.itemCount ?? cartCount;
   if (pathname.startsWith("/admin")) {
     return <main className="flex-1">{children}</main>;
   }
@@ -35,7 +31,7 @@ export function SiteChrome({
         {children}
       </main>
       {extras}
-      <InstallPrompt cartCount={count} />
+      <InstallPrompt />
     </>
   );
 }

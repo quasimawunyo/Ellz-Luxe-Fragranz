@@ -17,7 +17,7 @@ const buttonVariants = cva(
         danger: "bg-red-900 text-ivory hover:bg-red-800 px-5 py-2.5",
         shop: "rounded-full bg-leaf px-5 py-2.5 text-white shadow-[0_1px_0_rgba(255,255,255,0.18)_inset] hover:bg-leaf/90",
         whatsapp:
-          "rounded-full bg-channel px-5 py-2.5 text-white shadow-[0_1px_0_rgba(255,255,255,0.22)_inset] hover:bg-channel/90",
+          "rounded-full bg-channel px-5 py-2.5 text-snow shadow-[0_1px_0_rgba(255,255,255,0.22)_inset] hover:bg-channel/90",
       },
       size: {
         default: "min-h-11",

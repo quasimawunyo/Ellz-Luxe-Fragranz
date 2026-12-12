@@ -75,6 +75,6 @@ export function quoteDelivery(input: {
     if (exact) return { kind: "priced", amountMinor: exact.amountMinor };
   }
   const regionWide = rows.find((fee) => !tidy(fee.locality));
-  if (!locality && regionWide) return { kind: "priced", amountMinor: regionWide.amountMinor };
+  if (regionWide) return { kind: "priced", amountMinor: regionWide.amountMinor };
   return { kind: "quoted", amountMinor: 0 };
 }

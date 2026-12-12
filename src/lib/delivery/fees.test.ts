@@ -18,6 +18,10 @@ describe("delivery fees", () => {
       amountMinor: 2500,
     });
     expect(quoteDelivery({ methodId: "national", region: "Ashanti", locality: "Kumasi", fees })).toEqual({
+      kind: "priced",
+      amountMinor: 4000,
+    });
+    expect(quoteDelivery({ methodId: "accra", region: "Greater Accra", locality: "Madina", fees: [fees[0]] })).toEqual({
       kind: "quoted",
       amountMinor: 0,
     });

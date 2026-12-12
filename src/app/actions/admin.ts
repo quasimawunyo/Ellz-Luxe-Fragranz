@@ -14,6 +14,7 @@ import { formatMoney, minorFromCedisInput } from "@/lib/money";
 import { heroFieldProblem, safeHeroImage } from "@/lib/home-hero";
 import { isR2Configured, uploadProductPhoto, uploadSitePhoto } from "@/lib/storage/r2";
 import type { DeliveryMethod } from "@/lib/catalog/types";
+import { parseDeliveryFeeLines } from "@/lib/delivery/fees";
 
 function needDb() {
   if (!isSupabaseAdminConfigured()) {
@@ -182,8 +183,13 @@ export async function saveSettingsAction(_prev: { error?: string; ok?: boolean; 
       description: String(formData.get("deliveryPickupNote") ?? "").trim() || "Collect your order at Ells Luxe Annex.",
     },
   ];
+  const deliveryFees = parseDeliveryFeeLines(String(formData.get("deliveryFees") ?? ""));
+  if (deliveryFees.error) return { error: deliveryFees.error, focus: "deliveryFees" };
   await admin.from("store_settings").upsert({ key: "scent_families", value: scentFamilies });
   await admin.from("store_settings").upsert({ key: "delivery_methods", value: deliveryMethods });
+  await admin.from("store_settings").upsert({ key: "delivery_fees", value: deliveryFees.fees });
+  await admin.from("store_settings").upsert({ key: "opening_hours", value: String(formData.get("openingHours") ?? "").trim() });
+  await admin.from("store_settings").upsert({ key: "authenticity_check", value: String(formData.get("authenticityCheck") ?? "").trim() });
   const hidden = new Set(["contact_phone", "momo_number", "momo_merchant_id", "bank_account"]);
   const changed = entries
     .filter(([key, value]) => before.get(key) !== JSON.stringify(String(value ?? "")))
@@ -206,6 +212,8 @@ export async function saveSettingsAction(_prev: { error?: string; ok?: boolean; 
   revalidatePath("/legal/shipping");
   revalidatePath("/legal/returns");
   revalidatePath("/authenticity");
+  revalidatePath("/about");
+  revalidatePath("/cart");
   revalidatePath("/admin/settings");
   return { ok: true as const, message: "Settings saved." };
 }

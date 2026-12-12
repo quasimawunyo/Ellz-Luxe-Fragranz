@@ -3,14 +3,21 @@ import type { StoreSettings } from "@/lib/catalog/types";
 import { BrandLogo } from "@/components/brand/logo";
 import { StoreContact, StoreSocials } from "@/components/layout/store-details";
 
+const STOCKED_LINKS = [
+  { slug: "bundle-deals", label: "Bundle deals" },
+  { slug: "body-mist-and-beauty", label: "Body mist and beauty" },
+];
+
 export function Footer({
   settings,
   showSale = false,
   showGifts = false,
+  stockedSlugs = [],
 }: {
   settings: StoreSettings;
   showSale?: boolean;
   showGifts?: boolean;
+  stockedSlugs?: string[];
 }) {
   return (
     <footer className="mt-auto border-t border-gold bg-ground pb-20 text-on-dark lg:pb-0">
@@ -19,7 +26,7 @@ export function Footer({
           <div>
             <BrandLogo className="w-20 md:w-24" size={256} />
             <p className="mt-3 text-sm text-muted-dark">Dealers in authentic and original Middle Eastern, Arabian and niche perfumes in Pantang, Ghana.</p>
-            <StoreContact settings={settings} compact className="mt-2 text-sm text-muted-dark" />
+            <StoreContact settings={settings} compact onDark className="mt-2 text-sm text-muted-dark" />
             <StoreSocials settings={settings} onDark compact />
           </div>
           <div className="mt-8 grid grid-cols-3 gap-x-4 md:col-span-3 md:mt-0 md:gap-8">
@@ -32,8 +39,9 @@ export function Footer({
                 {showSale ? <li><Link href="/sale">Flash sales</Link></li> : null}
                 {showGifts ? <li><Link href="/collections/gift-and-discovery-sets">Gifts</Link></li> : null}
                 <li><Link href="/brands">Brands</Link></li>
-                <li><Link href="/collections/bundle-deals">Bundle deals</Link></li>
-                <li><Link href="/collections/body-mist-and-beauty">Body mist and beauty</Link></li>
+                {STOCKED_LINKS.filter((item) => stockedSlugs.includes(item.slug)).map((item) => (
+                  <li key={item.slug}><Link href={`/collections/${item.slug}`}>{item.label}</Link></li>
+                ))}
                 {settings.brandOfTheMonth ? (
                   <li><Link href={`/shop?brand=${encodeURIComponent(settings.brandOfTheMonth)}`}>Brand of the month</Link></li>
                 ) : null}

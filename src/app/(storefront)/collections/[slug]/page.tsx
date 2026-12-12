@@ -9,10 +9,10 @@ import { collectionMetaDescription } from "@/lib/seo-copy";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { collection, products } = await getCollectionProducts(slug);
-  const keepEmpty = collection?.slug === "bundle-deals" || collection?.slug === "body-mist-and-beauty";
-  if (!collection || (products.length === 0 && !keepEmpty)) return { title: "Collection" };
+  if (!collection || products.length === 0) return { title: "Collection" };
+  const withPlace = `${collection.name} in Ghana`;
   return pageMetadata({
-    title: collection.name,
+    title: withPlace.length <= 39 ? withPlace : collection.name,
     description: collectionMetaDescription(collection.description),
     path: `/collections/${collection.slug}`,
     image: collection.imageUrl,
@@ -22,8 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function CollectionPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const [{ collection, products }, published] = await Promise.all([getCollectionProducts(slug), getPublishedProducts()]);
-  const keepEmpty = collection?.slug === "bundle-deals" || collection?.slug === "body-mist-and-beauty";
-  if (!collection || (products.length === 0 && !keepEmpty)) notFound();
+  if (!collection || products.length === 0) notFound();
   const saleRunning = published.some(isDiscounted);
 
   return (
