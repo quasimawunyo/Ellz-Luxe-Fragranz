@@ -97,7 +97,7 @@ export default async function ProductPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-28 pt-4 lg:py-10">
-      <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Breadcrumbs
         items={[
           { href: "/", label: "Home" },

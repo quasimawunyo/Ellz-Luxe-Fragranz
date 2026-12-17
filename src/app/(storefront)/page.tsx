@@ -52,7 +52,7 @@ async function HomeContent() {
 
   return (
     <>
-      <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }} />
+      <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness).replace(/</g, "\\u003c") }} />
       <HomeHero
         eyebrow={settings.heroEyebrow}
         headline={settings.heroHeadline}

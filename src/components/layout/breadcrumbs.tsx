@@ -14,7 +14,7 @@ export async function Breadcrumbs({
       <script
         nonce={nonce}
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(env.siteUrl, items)) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(env.siteUrl, items)).replace(/</g, "\\u003c") }}
       />
       <nav aria-label="Breadcrumb" className="text-sm text-taupe">
       <ol className="flex flex-wrap gap-2">
