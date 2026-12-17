@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Outfit, Playfair_Display } from "next/font/google";
+import { ChatAssistant } from "@/components/chat-assistant";
 import { Toaster } from "@/components/ui/toaster";
 import { SiteShell } from "@/components/layout/site-shell";
 import { InstallCapture } from "@/components/layout/install-capture";
@@ -95,6 +96,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col bg-ivory text-espresso antialiased">
         <SiteShell>{children}</SiteShell>
+        <ChatAssistant />
         <Toaster />
       </body>
     </html>
