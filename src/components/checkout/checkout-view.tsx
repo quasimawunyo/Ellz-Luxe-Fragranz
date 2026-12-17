@@ -10,7 +10,9 @@ import { Input, Label, Textarea } from "@/components/ui/input";
 import { Price } from "@/components/ui/price";
 import { GHANA_REGIONS } from "@/lib/ghana";
 import { CouponBox } from "@/components/checkout/coupon-box";
+import { DeliveryFeeTable } from "@/components/checkout/delivery-fee-table";
 import { deliveryQuoteText } from "@/components/checkout/delivery-area";
+import { PickupDetails } from "@/components/layout/pickup-details";
 import { deliveryQuoteAction } from "@/app/actions/delivery";
 import type { DeliveryQuote } from "@/lib/delivery/fees";
 import { bottleSizeLabel } from "@/lib/catalog/helpers";
@@ -36,6 +38,7 @@ export function CheckoutView({
   discountMinor,
   couponError,
   deliveryPromise,
+  openingHours,
   initialQuote,
 }: {
   fullName: string;
@@ -48,6 +51,7 @@ export function CheckoutView({
   discountMinor: number;
   couponError: string | null;
   deliveryPromise: string;
+  openingHours: string;
   initialQuote: DeliveryQuote;
 }) {
   const [region, setRegion] = useState<(typeof GHANA_REGIONS)[number]>("Greater Accra");
@@ -78,6 +82,9 @@ export function CheckoutView({
   return (
     <>
       <p className="mt-3 max-w-xl text-sm text-taupe">{paySentence}</p>
+      <div className="mt-4 max-w-xl">
+        <DeliveryFeeTable />
+      </div>
       <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_20rem]">
       <ActionForm action={placeOrderAction} className="order-2 space-y-5 lg:order-none">
         <FormGuard />
@@ -214,6 +221,7 @@ export function CheckoutView({
           </p>
         ) : null}
         <p className="mt-3 text-sm leading-6 text-taupe">{deliveryPromise}</p>
+        <PickupDetails hours={openingHours} />
         <p className="mt-4 flex justify-between border-t border-espresso/10 pt-4 text-xl font-semibold text-espresso">
           <span>Pay now</span>
           <Price amountMinor={goodsAfterDiscount} currencyCode={currencyCode} />

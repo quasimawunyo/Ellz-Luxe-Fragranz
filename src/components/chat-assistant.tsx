@@ -80,9 +80,11 @@ export function ChatAssistant({ ticket }: { ticket: string }) {
   }
 
   const onProduct = pathname.startsWith("/product/");
+  const onCheckout = pathname.startsWith("/checkout");
   const buttonPlace = onProduct
-    ? "bottom-[calc(14rem+env(safe-area-inset-bottom))] lg:bottom-[5.5rem]"
+    ? "bottom-[calc(16.5rem+env(safe-area-inset-bottom))] lg:bottom-[5.5rem]"
     : "bottom-[calc(8.75rem+env(safe-area-inset-bottom))] lg:bottom-[5.5rem]";
+  if (onCheckout) return null;
 
   return (
     <>
@@ -179,7 +181,7 @@ export function ChatAssistant({ ticket }: { ticket: string }) {
         onClick={() => setOpen(true)}
         aria-label="Ask our AI assistant"
         aria-expanded={open}
-        className={`fixed right-4 z-50 inline-flex size-[52px] items-center justify-center rounded-full border border-on-dark/30 bg-ground text-on-dark shadow-[0_6px_20px_rgba(0,0,0,0.28)] lg:right-6 lg:size-auto lg:min-h-12 lg:gap-2 lg:px-4 lg:py-3 lg:text-sm lg:font-semibold ${buttonPlace} ${open ? "hidden" : ""}`}
+        className={`fixed right-3 z-50 inline-flex size-11 items-center justify-center rounded-full border border-on-dark/30 bg-ground text-on-dark shadow-[0_6px_20px_rgba(0,0,0,0.28)] sm:right-4 sm:size-[52px] lg:right-6 lg:size-auto lg:min-h-12 lg:gap-2 lg:px-4 lg:py-3 lg:text-sm lg:font-semibold ${buttonPlace} ${open ? "hidden" : ""}`}
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 lg:size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />

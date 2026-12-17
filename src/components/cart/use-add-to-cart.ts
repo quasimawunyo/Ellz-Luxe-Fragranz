@@ -3,9 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { addToCartAction, type CartFormState } from "@/app/actions/cart";
 import { useCartLive } from "@/components/cart/cart-live";
-import type { ResolvedCartLine } from "@/lib/cart/types";
 
-export function useAddToCart(line: ResolvedCartLine | undefined) {
+export function useAddToCart() {
   const live = useCartLive();
   const lock = useRef(false);
   const timer = useRef<number | null>(null);
@@ -23,17 +22,6 @@ export function useAddToCart(line: ResolvedCartLine | undefined) {
     lock.current = true;
     setAdded(false);
     try {
-      const variantId = String(formData.get("variantId") ?? "");
-      const quantity = Number(formData.get("quantity") ?? "1");
-      const preview = line;
-      if (live && variantId && Number.isInteger(quantity) && quantity >= 1) {
-        live.apply({
-          type: "add",
-          variantId,
-          quantity,
-          line: preview && preview.variantId === variantId ? preview : undefined,
-        });
-      }
       const result = await addToCartAction(null, formData);
       if (result.cart) live?.confirm(result.cart);
       setState(result);

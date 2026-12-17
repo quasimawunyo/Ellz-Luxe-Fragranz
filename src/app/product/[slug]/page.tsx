@@ -18,16 +18,17 @@ import { env } from "@/lib/env";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  if (!product) return { title: "Product", robots: { index: false, follow: false } };
+  if (!product) notFound();
   const description = productMetaDescription(product);
   const image = primaryImage(product);
   const sizes = shopVariants(product).flatMap((variant) => (variant.sizeMl ? [variant.sizeMl] : []));
+  const title = productMetaTitle({
+    brand: product.brand,
+    name: product.name,
+    sizeMl: sizes.length ? Math.min(...sizes) : null,
+  });
   return pageMetadata({
-    title: productMetaTitle({
-      brand: product.brand,
-      name: product.name,
-      sizeMl: sizes.length ? Math.min(...sizes) : null,
-    }),
+    absoluteTitle: title,
     description,
     path: `/product/${product.slug}`,
     image: image?.url,
@@ -57,7 +58,9 @@ export default async function ProductPage({
   const variant = variants.find((item) => item.sizeMl === requested) ?? variants[0];
   const description = shelfDescription(product);
   const size = bottleSizeLabel(variant);
-  const productUrl = `${env.siteUrl.replace(/\/$/, "")}/product/${product.slug}`;
+  const origin = env.siteUrl.replace(/\/$/, "");
+  const productUrl = `${origin}/product/${product.slug}`;
+  const absolute = (url: string) => (url.startsWith("http") ? url : `${origin}${url.startsWith("/") ? url : `/${url}`}`);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -65,7 +68,7 @@ export default async function ProductPage({
     url: productUrl,
     description,
     brand: { "@type": "Brand", name: product.brand },
-    image: product.images.map((image) => image.url),
+    image: product.images.map((image) => absolute(image.url)),
     ...(rating != null
       ? {
           aggregateRating: {
@@ -87,7 +90,7 @@ export default async function ProductPage({
       "@type": "Offer",
       sku: item.sku,
       url: productUrl,
-      priceCurrency: settings.currencyCode,
+      priceCurrency: "GHS",
       price: (item.priceMinor / 100).toFixed(2),
       availability: isSoldOut(item) ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
       ...(product.isDemonstration ? {} : { itemCondition: "https://schema.org/NewCondition" }),
@@ -135,8 +138,6 @@ export default async function ProductPage({
             currencyCode={settings.currencyCode}
             deliveryPromise={settings.deliveryPromise}
             shopPhone={settings.contactPhone}
-            imageUrl={product.images[0]?.url}
-            imageAlt={product.images[0]?.alt}
           />
           {product.notes.top.length || product.notes.heart.length || product.notes.base.length ? (
             <dl className="mt-10 space-y-4 border-t border-espresso/10 pt-8 text-sm">

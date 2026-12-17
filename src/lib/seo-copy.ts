@@ -38,16 +38,30 @@ export const PAGE_DESCRIPTIONS = {
 } as const;
 
 const PRICE_IN_GHANA = " Price in Ghana";
+const TITLE_SUFFIX = " · EllzLuxe Fragranz";
+const TITLE_MAX = 60;
+
+function shortenAtWord(text: string, max: number) {
+  if (text.length <= max) return text;
+  const slice = text.slice(0, max + 1);
+  const space = slice.lastIndexOf(" ");
+  let next = (space > 0 ? slice.slice(0, space) : text.slice(0, max)).trim();
+  const size = text.match(/^(.*)\s(\d+)\sml$/);
+  if (size && next.endsWith(` ${size[2]}`)) next = next.slice(0, -(size[2].length + 1)).trim();
+  return next || text.slice(0, max).trim();
+}
 
 export function productMetaTitle(product: { brand: string; name: string; sizeMl?: number | null }) {
   const brand = product.brand.trim();
   const name = product.name.trim();
   const base = !brand || name.toLowerCase().includes(brand.toLowerCase()) ? name : `${brand} ${name}`;
   const size = product.sizeMl ? ` ${product.sizeMl} ml` : "";
-  const full = `${base}${size}${PRICE_IN_GHANA}`;
-  if (full.length <= 39) return full;
-  const keep = 39 - PRICE_IN_GHANA.length - size.length;
-  return `${base.slice(0, Math.max(1, keep)).trim()}${size}${PRICE_IN_GHANA}`;
+  const head = `${base}${size}`.trim();
+  const withPrice = `${head}${PRICE_IN_GHANA}${TITLE_SUFFIX}`;
+  if (withPrice.length <= TITLE_MAX) return withPrice;
+  const withoutPrice = `${head}${TITLE_SUFFIX}`;
+  if (withoutPrice.length <= TITLE_MAX) return withoutPrice;
+  return `${shortenAtWord(head, TITLE_MAX - TITLE_SUFFIX.length)}${TITLE_SUFFIX}`;
 }
 
 export function collectionMetaDescription(tagline: string) {

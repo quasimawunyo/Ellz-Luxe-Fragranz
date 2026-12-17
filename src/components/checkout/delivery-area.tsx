@@ -16,9 +16,11 @@ export function deliveryQuoteText(quote: DeliveryQuote, currencyCode: string) {
 export function DeliveryArea({
   currencyCode,
   onQuote,
+  onPlace,
 }: {
   currencyCode: string;
   onQuote?: (quote: DeliveryQuote | null) => void;
+  onPlace?: (place: { region: string; area: string }) => void;
 }) {
   const [region, setRegion] = useState<GhanaRegion>("Greater Accra");
   const [locality, setLocality] = useState("");
@@ -38,6 +40,10 @@ export function DeliveryArea({
   useEffect(() => {
     onQuote?.(quote);
   }, [onQuote, quote]);
+
+  useEffect(() => {
+    onPlace?.({ region, area: locality });
+  }, [onPlace, region, locality]);
 
   return (
     <div className="space-y-3 text-sm">

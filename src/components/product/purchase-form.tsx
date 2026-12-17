@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAddToCart } from "@/components/cart/use-add-to-cart";
-import { previewCartLine } from "@/lib/cart/preview";
 import { AddToCartButton } from "@/components/product/add-to-cart-button";
 import { QuantitySelector } from "@/components/product/quantity-selector";
 import { Price } from "@/components/ui/price";
@@ -30,8 +29,6 @@ export function PurchaseForm({
   currencyCode = "GHS",
   deliveryPromise,
   shopPhone,
-  imageUrl,
-  imageAlt,
 }: {
   variants: ProductVariant[];
   selectedId: string;
@@ -41,27 +38,16 @@ export function PurchaseForm({
   currencyCode?: string;
   deliveryPromise?: string;
   shopPhone?: string;
-  imageUrl?: string | null;
-  imageAlt?: string | null;
 }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [currentId, setCurrentId] = useState(selectedId);
   const [areaQuote, setAreaQuote] = useState<DeliveryQuote | null>(null);
+  const [place, setPlace] = useState({ region: "Greater Accra", area: "" });
   const selected = variants.find((variant) => variant.id === currentId) ?? variants[0];
   const soldOut = !selected || isSoldOut(selected);
   const max = selected ? maxPurchasable(selected) : 1;
-  const preview = selected
-    ? previewCartLine({
-        variant: selected,
-        productId,
-        productName,
-        productSlug,
-        imageUrl,
-        imageAlt,
-      })
-    : undefined;
-  const { state, action, added } = useAddToCart(preview);
+  const { state, action, added } = useAddToCart();
   const quantityError = state?.fields?.quantity;
   const size = bottleSizeLabel(selected);
   const several = variants.length > 1;
@@ -152,7 +138,7 @@ export function PurchaseForm({
         </p>
       ) : null}
       {deliveryPromise ? <p className="text-sm leading-6 text-taupe">{deliveryPromise}</p> : null}
-      <DeliveryArea currencyCode={currencyCode} onQuote={setAreaQuote} />
+      <DeliveryArea currencyCode={currencyCode} onQuote={setAreaQuote} onPlace={setPlace} />
       <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-t border-espresso/10 bg-ivory px-3 py-2 lg:hidden">
         <div className="flex items-center gap-3">
           <span className="min-w-0 flex-1">
@@ -169,7 +155,7 @@ export function PurchaseForm({
       {shopPhone && selected && areaQuote?.kind !== "priced" ? (
         <QuoteLink
           phone={shopPhone}
-          message={deliveryQuoteMessage([{ name: productName, sizeMl: selected.sizeMl }])}
+          message={deliveryQuoteMessage([{ name: productName, sizeMl: selected.sizeMl }], place)}
         />
       ) : null}
       <p className="text-sm">

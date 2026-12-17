@@ -1,5 +1,6 @@
 import { shopVariants } from "@/lib/catalog/helpers";
 import { formatMoney } from "@/lib/money";
+import { DELIVERY_PROMISE } from "@/lib/shop-copy";
 import type { CatalogProduct, FaqItem, StoreSettings } from "@/lib/catalog/types";
 
 export type ShopWhatsAppContext = {
@@ -96,7 +97,7 @@ export function answerShopWhatsApp(message: string, shop: ShopWhatsAppContext) {
   }
 
   if (looksLike(text, /\b(deliver|delivery|shipping|ship|accra|working days)\b/)) {
-    return shop.settings.deliveryPromise.trim() || "Pickup is free at Ells Luxe Annex. Delivery is within 48 hours in Accra, and 1 to 3 working days across Ghana.";
+    return shop.settings.deliveryPromise.trim() || DELIVERY_PROMISE;
   }
 
   if (looksLike(text, /\b(pickup|pick up|pantang|address|location|visit)\b|\bwhere (are|is)\b/)) {

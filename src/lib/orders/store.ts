@@ -6,7 +6,7 @@ import { getVariantById, setDemoStock } from "@/lib/catalog/queries";
 import { stockLimitMessage } from "@/lib/stock";
 import { resolveCart, clearCart } from "@/lib/cart/store";
 import { getStoreSettings } from "@/lib/catalog/queries";
-import { orderGrandTotal } from "@/lib/money";
+import { lineTotalMinor, orderGrandTotal, unitPriceProblem } from "@/lib/money";
 import { countCouponUse, couponDiscount, findCoupon, pendingCouponHolds, readCouponCode } from "@/lib/coupons";
 import type { CheckoutInput } from "@/lib/validations";
 import type { StoreOrder } from "@/lib/orders/types";
@@ -131,18 +131,21 @@ export async function createPendingOrder(input: CheckoutInput, userId: string | 
   const method = settings.deliveryMethods.find((item) => item.id === input.deliveryMethodId);
   if (!method) throw new Error("Choose a valid delivery method.");
 
+  let subtotalMinor = 0;
   for (const line of cart.lines) {
     const live = await getVariantById(line.variantId);
     if (!live || live.variant.visible === false) throw new Error("A cart item is no longer available.");
-    if (live.variant.priceMinor !== line.unitMinor) {
+    const unitMinor = live.variant.priceMinor;
+    const priced = unitPriceProblem(unitMinor);
+    if (priced) throw new Error(priced);
+    if (unitMinor !== line.unitMinor || line.lineMinor !== lineTotalMinor(unitMinor, line.quantity)) {
       throw new Error("A price changed. Refresh your cart and try again.");
     }
     if (live.variant.trackStock && line.quantity > live.variant.stockQuantity) {
       throw new Error(stockLimitMessage(live.product.name, live.variant.label, live.variant.stockQuantity));
     }
+    subtotalMinor += lineTotalMinor(unitMinor, line.quantity);
   }
-
-  const subtotalMinor = cart.lines.reduce((sum, line) => sum + line.lineMinor, 0);
   const couponCode = await readCouponCode();
   let discountMinor = 0;
   let appliedCode: string | null = null;

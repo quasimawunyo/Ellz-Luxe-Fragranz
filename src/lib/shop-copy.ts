@@ -1,5 +1,29 @@
-export const DELIVERY_PROMISE =
-  "Pickup is free at Ells Luxe Annex. Delivery is within 48 hours in Accra, and 1 to 3 working days across Ghana.";
+export const DELIVERY_WINDOW = "Delivery within 48 hours in Accra and 1 to 3 working days across Ghana.";
+
+export const DELIVERY_PROMISE = `Pickup is free at Ells Luxe Annex. ${DELIVERY_WINDOW}`;
+
+const PREVIOUS_DELIVERY_WINDOWS = [
+  "Delivery takes 48 hours around Accra and 1 to 3 days across the whole of Ghana.",
+  "Delivery is within 48 hours in Accra, and 1 to 3 working days across Ghana.",
+  "Delivery across Ghana: within 48 hours in Accra and 1 to 3 days across Ghana.",
+  "48 hours in Accra, 1 to 3 working days everywhere else",
+];
+
+export function sharedDeliveryText(text: string) {
+  return PREVIOUS_DELIVERY_WINDOWS.reduce((next, previous) => next.replaceAll(previous, DELIVERY_WINDOW), text);
+}
+
+export const OPENING_HOURS_PLACEHOLDER = "[HOURS - Quasi to fill]";
+
+export const SHOP_MAPS_URL = "https://www.google.com/maps/search/?api=1&query=PLACEHOLDER";
+
+export function brandBesideName(brand: string, name: string) {
+  const house = brand.trim();
+  const bottle = name.trim();
+  if (!house) return "";
+  if (bottle.toLowerCase().startsWith(house.toLowerCase())) return "";
+  return house;
+}
 
 export const AUTHENTICITY_NOTE =
   "Most of our bottles come from these houses: Amaran, Armaf, Dolce & Gabbana, Fragrance World, Jean Antoine, Kaly, Khadlaj, L'affair, Lattafa, and Rasasi. You can visit Ells Luxe Annex, Pantang, and see the bottle.";
@@ -36,10 +60,17 @@ export function forLabel(value: string | null | undefined) {
   return FOR_OPTIONS.find((option) => option.value === value)?.label ?? "";
 }
 
-export function deliveryQuoteMessage(lines: { name: string; sizeMl: number | null }[]) {
+export function deliveryQuoteMessage(
+  lines: { name: string; sizeMl: number | null }[],
+  place?: { region?: string; area?: string },
+) {
   const bottles = lines
     .filter((line) => line.name.trim())
     .map((line) => (line.sizeMl ? `Bottle: ${line.name.trim()}, ${line.sizeMl} ml.` : `Bottle: ${line.name.trim()}.`));
   const list = bottles.length ? bottles.join(" ") : "Bottle: a perfume.";
-  return `Hello EllzLuxe, I would like a delivery quote to [your area]. ${list}`;
+  const area = place?.area?.trim() ?? "";
+  const region = place?.region?.trim() ?? "";
+  const where = area && region ? `${area}, ${region}` : area || region;
+  const to = where ? ` to ${where}` : "";
+  return `Hello EllzLuxe, I would like a delivery quote${to}. ${list}`;
 }

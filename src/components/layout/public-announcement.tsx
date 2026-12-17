@@ -2,14 +2,15 @@
 
 import { usePathname } from "next/navigation";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
+import { DELIVERY_WINDOW } from "@/lib/shop-copy";
 import { formatGhanaPhone } from "@/lib/whatsapp";
 
 function HomeAnnouncement({ location, phone }: { location: string; phone: string }) {
   const place = location.split(",").map((part) => part.trim()).filter(Boolean).at(-1);
-  const desktop = [location ? `Free pickup at ${location}` : "", "Delivery across Ghana", phone ? `WhatsApp ${phone}` : ""]
+  const desktop = [location ? `Free pickup at ${location}` : "", DELIVERY_WINDOW, phone ? `WhatsApp ${phone}` : ""]
     .filter(Boolean)
     .join("  ·  ");
-  const mobile = place ? `Free pickup in ${place} · Delivery across Ghana` : "Delivery across Ghana";
+  const mobile = place ? `Free pickup in ${place} · ${DELIVERY_WINDOW}` : DELIVERY_WINDOW;
   return (
     <div className="border-b border-on-dark/15 bg-ground text-on-dark">
       <p className="px-4 py-2 text-center text-xs leading-5 sm:hidden">{mobile}</p>

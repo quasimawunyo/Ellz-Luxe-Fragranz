@@ -1,4 +1,5 @@
 import { getHouseBrand } from "@/lib/catalog/brands";
+import { DELIVERY_WINDOW } from "@/lib/shop-copy";
 import { lowestPrice, primaryImage, shopVariants, takeUniqueBottles } from "@/lib/catalog/helpers";
 import type { CatalogProduct } from "@/lib/catalog/types";
 import { lowStockThreshold } from "@/lib/stock";
@@ -7,7 +8,7 @@ export function trustStrip(location: string) {
   const place = location.trim() || "Ells Luxe Annex, Pantang";
   return [
     { title: "Authentic bottles", detail: "Original fragrances from the brands' official distributors" },
-    { title: "Delivery across Ghana", detail: "48 hours in Accra, 1 to 3 working days everywhere else" },
+    { title: "Delivery across Ghana", detail: DELIVERY_WINDOW },
     { title: "Simple payment", detail: "Secured payment using mobile money or card" },
     { title: "Visit us in Pantang", detail: `${place}. Pickup is free` },
   ];

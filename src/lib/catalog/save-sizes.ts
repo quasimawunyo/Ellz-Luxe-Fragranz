@@ -1,4 +1,4 @@
-import { minorFromCedisInput } from "@/lib/money";
+import { formatMoney, MIN_UNIT_PRICE_MINOR, minorFromCedisInput } from "@/lib/money";
 
 export type ParsedSize = {
   id: string;
@@ -32,7 +32,7 @@ export function skuForBottle(name: string, sizeMl: number) {
   return `ELF-${letters}-${sizeMl}`;
 }
 
-export function parseSizeRows(raw: string, bottleName: string, confirmLowPrice: boolean): { error: string } | { sizes: ParsedSize[] } {
+export function parseSizeRows(raw: string, bottleName: string): { error: string } | { sizes: ParsedSize[] } {
   let rows: RawSize[];
   try {
     rows = JSON.parse(raw) as RawSize[];
@@ -52,11 +52,11 @@ export function parseSizeRows(raw: string, bottleName: string, confirmLowPrice: 
     seen.add(sizeMl);
     const priceMinor = minorFromCedisInput(priceText);
     if (priceMinor == null || priceMinor <= 0) return { error: "Enter a price above GH₵0." };
-    if (priceMinor < 5000 && !confirmLowPrice) return { error: "A price is under GH₵50. Tick the confirmation to save it." };
+    if (priceMinor < MIN_UNIT_PRICE_MINOR) return { error: `Enter a price of at least ${formatMoney(MIN_UNIT_PRICE_MINOR)}.` };
     const compareText = String(row.compareAtCedis ?? "").trim();
     const compareAtMinor = compareText ? minorFromCedisInput(compareText) : null;
     if (compareText && compareAtMinor == null) return { error: "Enter the compare-at price in Ghana cedis, or leave it empty." };
-    if (compareAtMinor != null && compareAtMinor <= priceMinor) return { error: "The compare-at price must be higher than the price." };
+    if (compareAtMinor != null && priceMinor >= compareAtMinor) return { error: "The sale price must be lower than the normal price." };
     const costText = String(row.costCedis ?? "").trim();
     const costMinor = costText ? minorFromCedisInput(costText) : null;
     if (costText && costMinor == null) return { error: "Enter the cost in Ghana cedis, or leave it empty." };

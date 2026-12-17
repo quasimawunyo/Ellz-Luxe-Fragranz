@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CatalogProduct } from "@/lib/catalog/types";
-import { previewCartLine } from "@/lib/cart/preview";
 import { primaryImage, shopVariants } from "@/lib/catalog/helpers";
 import { isSoldOut } from "@/lib/stock";
 import { buttonVariants } from "@/components/ui/button";
@@ -11,6 +10,7 @@ import { Price } from "@/components/ui/price";
 import { QuickAdd } from "@/components/product/quick-add";
 import { LikeButton } from "@/components/product/like-button";
 import { WaitlistButton } from "@/components/product/waitlist-button";
+import { brandBesideName } from "@/lib/shop-copy";
 import { cn } from "@/lib/utils";
 
 export function HomeShelf({ products }: { products: CatalogProduct[] }) {
@@ -46,18 +46,7 @@ function ShelfCard({ product }: { product: CatalogProduct }) {
     }
     if (variant) {
       return (
-        <QuickAdd
-          variantId={variant.id}
-          wide
-          line={previewCartLine({
-            variant,
-            productId: product.id,
-            productName: product.name,
-            productSlug: product.slug,
-            imageUrl: image?.url,
-            imageAlt: image?.alt,
-          })}
-        />
+        <QuickAdd variantId={variant.id} wide />
       );
     }
     return null;
@@ -95,7 +84,9 @@ function ShelfCard({ product }: { product: CatalogProduct }) {
       </div>
       <div className="mt-3 flex flex-1 flex-col">
         <Link href={href} prefetch className="block">
-          <p className="text-[13px] tracking-normal text-taupe">{product.brand}</p>
+          {brandBesideName(product.brand, product.name) ? (
+            <p className="text-[13px] tracking-normal text-taupe">{product.brand}</p>
+          ) : null}
           <h3 className="mt-1 line-clamp-2 min-h-[2.75rem] font-serif text-base leading-snug">{product.name}</h3>
           <p className="mt-1 min-h-4 text-xs text-taupe">
             {variant?.sizeMl ? `${variant.sizeMl} ml${several ? " and other sizes" : ""}` : product.isDemonstration ? "Tester" : ""}

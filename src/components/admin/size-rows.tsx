@@ -166,10 +166,6 @@ export function SizeRows({ initial }: { initial: SizeRow[] }) {
       <button type="button" className="min-h-11 border border-espresso/15 px-4 text-sm" onClick={() => setRows((current) => [...current, emptySizeRow()])}>
         Add another size
       </button>
-      <label className="flex min-h-11 items-center gap-3 text-sm">
-        <input type="checkbox" name="confirmLowPrice" value="yes" className="size-5" />
-        Save a price under GH₵50
-      </label>
     </div>
   );
 }

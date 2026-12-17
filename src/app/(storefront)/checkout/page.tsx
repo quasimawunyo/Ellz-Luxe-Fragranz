@@ -46,14 +46,15 @@ export default async function CheckoutPage() {
     if (!coupon || "missing" in coupon) {
       couponError = "Coupons are not ready yet.";
     } else {
-      const lines = [];
-      for (const line of cart.lines) {
-        const match = await getVariantById(line.variantId);
-        lines.push({
-          lineMinor: line.lineMinor,
-          onSale: Boolean(match && match.variant.compareAtMinor && match.variant.compareAtMinor > match.variant.priceMinor),
-        });
-      }
+      const lines = await Promise.all(
+        cart.lines.map(async (line) => {
+          const match = await getVariantById(line.variantId);
+          return {
+            lineMinor: line.lineMinor,
+            onSale: Boolean(match && match.variant.compareAtMinor && match.variant.compareAtMinor > match.variant.priceMinor),
+          };
+        }),
+      );
       const quote = couponDiscount(coupon, lines);
       if ("error" in quote) couponError = quote.error;
       else {
@@ -84,6 +85,7 @@ export default async function CheckoutPage() {
         discountMinor={discountMinor}
         couponError={couponError}
         deliveryPromise={settings.deliveryPromise}
+        openingHours={settings.openingHours}
         initialQuote={quoteDelivery({
           methodId: settings.deliveryMethods[0]?.id ?? "accra",
           region: "Greater Accra",

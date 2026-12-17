@@ -1,5 +1,6 @@
 export const DEFAULT_CURRENCY = "GHS";
 export const MINOR_UNITS = 100;
+export const MIN_UNIT_PRICE_MINOR = 5000;
 
 export function assertMinorAmount(amountMinor: number) {
   if (!Number.isInteger(amountMinor) || amountMinor < 0) {
@@ -43,11 +44,19 @@ export function formatMoney(
   currencyCode: string = DEFAULT_CURRENCY,
 ) {
   assertMinorAmount(amountMinor);
-  const major = Math.trunc(amountMinor / MINOR_UNITS);
-  const cents = amountMinor % MINOR_UNITS;
-  const amount = `${major}.${String(cents).padStart(2, "0")}`;
+  const amount = new Intl.NumberFormat("en-GH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amountMinor / MINOR_UNITS);
   if (currencyCode === "GHS") return `GH₵${amount}`;
   return `${currencyCode} ${amount}`;
+}
+
+export function unitPriceProblem(priceMinor: number) {
+  if (!Number.isInteger(priceMinor) || priceMinor < MIN_UNIT_PRICE_MINOR) {
+    return `A price is under ${formatMoney(MIN_UNIT_PRICE_MINOR)}. It cannot be checked out.`;
+  }
+  return null;
 }
 
 export function cedisInputFromMinor(amountMinor: number) {

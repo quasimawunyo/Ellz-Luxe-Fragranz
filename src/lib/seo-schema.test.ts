@@ -12,7 +12,7 @@ describe("public shop facts for search", () => {
       faqs: DEMO_FAQS,
     });
     expect(text).toContain("Ells Luxe Annex");
-    expect(text).toContain("Pickup is free at Ells Luxe Annex. Delivery is within 48 hours in Accra, and 1 to 3 working days across Ghana.");
+    expect(text).toContain("Pickup is free at Ells Luxe Annex. Delivery within 48 hours in Accra and 1 to 3 working days across Ghana.");
     expect(text).toContain("info@ellzluxefragranz.com");
     expect(text).toContain("https://ellzluxefragranz.com/product/yara");
     expect(text).toContain("https://ellzluxefragranz.com/sitemap.xml");

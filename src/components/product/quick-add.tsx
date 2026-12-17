@@ -3,22 +3,19 @@
 import Link from "next/link";
 import { useAddToCart } from "@/components/cart/use-add-to-cart";
 import { AddToCartButton } from "@/components/product/add-to-cart-button";
-import type { ResolvedCartLine } from "@/lib/cart/types";
 
 export function QuickAdd({
   variantId,
   disabled,
   wide,
   label = "Add to cart",
-  line,
 }: {
   variantId: string;
   disabled?: boolean;
   wide?: boolean;
   label?: string;
-  line?: ResolvedCartLine;
 }) {
-  const { state, action, added } = useAddToCart(line);
+  const { state, action, added } = useAddToCart();
 
   return (
     <form action={action} className={wide ? "w-full" : undefined}>

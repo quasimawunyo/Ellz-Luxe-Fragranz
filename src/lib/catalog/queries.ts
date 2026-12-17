@@ -11,7 +11,7 @@ import { averageRating } from "@/lib/reviews/text";
 import { omitPaySecrets, omitWholesaleCost } from "@/lib/catalog/public-catalog";
 import { HERO_DEFAULTS, safeHeroImage } from "@/lib/home-hero";
 import { deliveryFeesFromSetting } from "@/lib/delivery/fees";
-import { AUTHENTICITY_NOTE, DELIVERY_PROMISE, SCENT_FAMILIES, scentSlug } from "@/lib/shop-copy";
+import { AUTHENTICITY_NOTE, DELIVERY_PROMISE, SCENT_FAMILIES, scentSlug, sharedDeliveryText } from "@/lib/shop-copy";
 import { shopFilterSchema, type ShopFilters } from "@/lib/validations";
 
 const STOCK_COOKIE = "elf_stock";
@@ -48,7 +48,7 @@ function withCategoryNames(
   }));
 }
 
-const STOREFRONT_CACHE = { revalidate: 60, tags: ["storefront"] };
+const STOREFRONT_CACHE = { revalidate: 300, tags: ["storefront"] };
 
 const PRIVATE_PAY_KEYS = ["momo_merchant_id", "bank_name", "bank_account"] as const;
 
@@ -79,7 +79,7 @@ async function readStoreSettings(supabase: NonNullable<Awaited<ReturnType<typeof
   if (!data?.length && !privatePay.momo_merchant_id && !privatePay.bank_name && !privatePay.bank_account) return DEMO_SETTINGS;
   const map = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
   return {
-    announcement: String(map.announcement ?? DEMO_SETTINGS.announcement),
+    announcement: sharedDeliveryText(String(map.announcement ?? DEMO_SETTINGS.announcement)),
     contactEmail: String(map.contact_email ?? DEMO_SETTINGS.contactEmail),
     contactPhone: String(map.contact_phone ?? DEMO_SETTINGS.contactPhone),
     location: String(map.location ?? DEMO_SETTINGS.location).trim(),
@@ -96,7 +96,7 @@ async function readStoreSettings(supabase: NonNullable<Awaited<ReturnType<typeof
     privacyNote: String(map.privacy_note ?? DEMO_SETTINGS.privacyNote),
     termsNote: String(map.terms_note ?? DEMO_SETTINGS.termsNote),
     aboutStory: String(map.about_story ?? DEMO_SETTINGS.aboutStory),
-    deliveryPromise: String(map.delivery_promise ?? "").trim() || DELIVERY_PROMISE,
+    deliveryPromise: sharedDeliveryText(String(map.delivery_promise ?? "").trim() || DELIVERY_PROMISE),
     authenticityNote: String(map.authenticity_note ?? "").trim() || AUTHENTICITY_NOTE,
     scentFamilies: scentFamilyNames(map.scent_families),
     brandOfTheMonth: String(map.brand_of_the_month ?? "").trim(),

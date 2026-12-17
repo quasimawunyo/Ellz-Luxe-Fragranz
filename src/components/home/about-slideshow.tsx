@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { nextSlide } from "@/lib/about-slides";
 
-export function AboutSlideshow({ slides }: { slides: { src: string }[] }) {
+export function AboutSlideshow({ slides }: { slides: { src: string; alt: string }[] }) {
   const [index, setIndex] = useState(0);
   const [reduced, setReduced] = useState(false);
   const [pointerOver, setPointerOver] = useState(false);
@@ -44,7 +44,7 @@ export function AboutSlideshow({ slides }: { slides: { src: string }[] }) {
         <Image
           key={slide.src}
           src={slide.src}
-          alt=""
+          alt={slide.alt}
           fill
           sizes="(min-width: 768px) 50vw, 100vw"
           className={`object-cover ${reduced ? "" : "transition-opacity duration-[1200ms] ease-in-out"} ${slideIndex === shown ? "opacity-100" : "opacity-0"}`}

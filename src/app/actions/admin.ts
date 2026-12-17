@@ -343,7 +343,7 @@ export async function saveProductAction(_prev: { error?: string; ok?: boolean; m
   });
   if (error) return { error: error.message };
 
-  const parsedSizes = parseSizeRows(String(formData.get("sizesJson") ?? ""), parsed.data.name, formData.get("confirmLowPrice") === "yes");
+  const parsedSizes = parseSizeRows(String(formData.get("sizesJson") ?? ""), parsed.data.name);
   if ("error" in parsedSizes) return { error: parsedSizes.error };
   const { data: existingVariants } = await admin.from("product_variants").select("id").eq("product_id", id);
   const existingIds = (existingVariants ?? []).map((row) => row.id);

@@ -1,5 +1,6 @@
 import { submitContact } from "@/app/actions/commerce";
 import { ActionForm, FieldError } from "@/components/forms/form-status";
+import { PickupDetails } from "@/components/layout/pickup-details";
 import { StoreContact, StoreSocials, WhatsAppCta } from "@/components/layout/store-details";
 import { FormGuard } from "@/components/forms/form-guard";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ export default async function ContactPage() {
         <h1 className="font-serif text-4xl">Contact</h1>
         <p className="mt-4 text-taupe">Visit {settings.location}, call, or send a WhatsApp message.</p>
         <StoreContact settings={settings} className="mt-8 space-y-2 text-sm" />
+        <PickupDetails hours={settings.openingHours} />
         <div className="mt-6">
           <WhatsAppCta phone={settings.contactPhone} message="Hello, I have a question about EllzLuxe Fragranz." />
         </div>

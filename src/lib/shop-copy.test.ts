@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { deliveryQuoteMessage } from "@/lib/shop-copy";
+import { whatsappHref } from "@/lib/whatsapp";
 import { averageRating, reviewDisplayName, reviewTextProblem } from "@/lib/reviews/text";
 
 describe("delivery quote", () => {
   it("names the bottle and size and does not name a fee", () => {
-    const message = deliveryQuoteMessage([{ name: "Yara", sizeMl: 50 }]);
-    expect(message).toBe("Hello EllzLuxe, I would like a delivery quote to [your area]. Bottle: Yara, 50 ml.");
+    const message = deliveryQuoteMessage([{ name: "Yara", sizeMl: 50 }], { region: "Greater Accra", area: "East Legon" });
+    expect(message).toBe("Hello EllzLuxe, I would like a delivery quote to East Legon, Greater Accra. Bottle: Yara, 50 ml.");
+    expect(deliveryQuoteMessage([{ name: "Yara", sizeMl: 50 }], { region: "Ashanti", area: "" })).toBe(
+      "Hello EllzLuxe, I would like a delivery quote to Ashanti. Bottle: Yara, 50 ml.",
+    );
+    expect(whatsappHref("0593634512", message)).toContain(encodeURIComponent(message));
     expect(message.toLowerCase()).not.toContain("gh");
   });
 

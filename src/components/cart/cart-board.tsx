@@ -12,6 +12,7 @@ import type { ResolvedCart } from "@/lib/cart/types";
 import { DeliveryArea } from "@/components/checkout/delivery-area";
 import { bottleSizeLabel } from "@/lib/catalog/helpers";
 import type { DeliveryQuote } from "@/lib/delivery/fees";
+import { DeliveryFeeTable } from "@/components/checkout/delivery-fee-table";
 import { deliveryQuoteMessage } from "@/lib/shop-copy";
 import { quantityTooHighMessage } from "@/lib/stock";
 import { whatsappHref } from "@/lib/whatsapp";
@@ -32,9 +33,13 @@ export function CartBoard({
   const [problem, setProblem] = useState<{ variantId: string; source: "update" | "remove"; state: CartFormState } | null>(null);
   const [tooHigh, setTooHigh] = useState<{ variantId: string; message: string } | null>(null);
   const [areaQuote, setAreaQuote] = useState<DeliveryQuote | null>(null);
+  const [place, setPlace] = useState({ region: "Greater Accra", area: "" });
   const quote = whatsappHref(
     phone,
-    deliveryQuoteMessage(cart.lines.map((line) => ({ name: line.productName, sizeMl: sizeMlFromLabel(line.label) }))),
+    deliveryQuoteMessage(
+      cart.lines.map((line) => ({ name: line.productName, sizeMl: sizeMlFromLabel(line.label) })),
+      place,
+    ),
   );
 
   async function change(formData: FormData) {
@@ -196,7 +201,8 @@ export function CartBoard({
           <Price amountMinor={cart.subtotalMinor} currencyCode={cart.currencyCode} />
         </p>
         <div className="mt-4">
-          <DeliveryArea currencyCode={cart.currencyCode} onQuote={setAreaQuote} />
+          <DeliveryArea currencyCode={cart.currencyCode} onQuote={setAreaQuote} onPlace={setPlace} />
+          <DeliveryFeeTable />
         </div>
         {areaQuote?.kind === "priced" ? (
           <p className="mt-3 flex justify-between text-sm">

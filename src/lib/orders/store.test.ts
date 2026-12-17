@@ -197,4 +197,14 @@ describe("createPendingOrder", () => {
     expect(tables.orders[0]?.order_status).toBe("open");
     expect(tables.orders.some((row) => row.order_status === "cancelled")).toBe(false);
   });
+
+  it("refuses a database price under GH₵50", async () => {
+    const { getVariantById } = await import("@/lib/catalog/queries");
+    vi.mocked(getVariantById).mockResolvedValueOnce({
+      product: { name: "Club de Nuit Intense Man" },
+      variant: { visible: true, priceMinor: 500, trackStock: false, stockQuantity: 1, label: "50 ml" },
+    } as Awaited<ReturnType<typeof getVariantById>>);
+    await expect(createPendingOrder(checkout, null)).rejects.toThrow(/GH₵50\.00/);
+    expect(tables.payments).toHaveLength(0);
+  });
 });

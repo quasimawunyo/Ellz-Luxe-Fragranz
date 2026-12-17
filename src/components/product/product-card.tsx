@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CatalogProduct } from "@/lib/catalog/types";
-import { previewCartLine } from "@/lib/cart/preview";
 import { isDiscounted, isNewProduct, primaryImage, shopVariants } from "@/lib/catalog/helpers";
 import { isSoldOut } from "@/lib/stock";
 import { buttonVariants } from "@/components/ui/button";
@@ -11,6 +10,7 @@ import { Price } from "@/components/ui/price";
 import { QuickAdd } from "@/components/product/quick-add";
 import { LikeButton } from "@/components/product/like-button";
 import { WaitlistButton } from "@/components/product/waitlist-button";
+import { brandBesideName } from "@/lib/shop-copy";
 import { cn } from "@/lib/utils";
 
 export function ProductCard({
@@ -28,16 +28,6 @@ export function ProductCard({
   const several = variants.length > 1;
   const soldOut = !variants.length || variants.every((item) => isSoldOut(item));
   const badge = soldOut ? "Sold out" : saleRunning && isDiscounted(product) ? "Sale" : saleRunning && isNewProduct(product) ? "New" : null;
-  const line = variant
-    ? previewCartLine({
-        variant,
-        productId: product.id,
-        productName: product.name,
-        productSlug: product.slug,
-        imageUrl: image?.url,
-        imageAlt: image?.alt,
-      })
-    : undefined;
 
   return (
     <article className="group">
@@ -78,11 +68,13 @@ export function ProductCard({
               Add to cart
             </Link>
           ) : variant ? (
-            <QuickAdd variantId={variant.id} wide line={line} />
+            <QuickAdd variantId={variant.id} wide />
           ) : null}
         </div>
       </div>
-      <p className="mt-3 text-[13px] tracking-normal text-taupe">{product.brand}</p>
+      {brandBesideName(product.brand, product.name) ? (
+        <p className="mt-3 text-[13px] tracking-normal text-taupe">{product.brand}</p>
+      ) : null}
       <h3 className={cn("mt-1 font-serif leading-snug", dense ? "text-base" : "text-lg sm:text-xl")}>
         <Link
           href={`/product/${product.slug}`}
@@ -117,7 +109,7 @@ export function ProductCard({
             Add to cart
           </Link>
         ) : variant ? (
-          <QuickAdd variantId={variant.id} wide line={line} />
+          <QuickAdd variantId={variant.id} wide />
         ) : null}
       </div>
     </article>

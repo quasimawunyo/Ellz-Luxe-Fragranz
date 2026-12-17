@@ -31,6 +31,7 @@ describe("money", () => {
 
   it("formats GHS", () => {
     expect(formatMoney(42000, "GHS")).toBe("GH₵420.00");
+    expect(formatMoney(148000, "GHS")).toBe("GH₵1,480.00");
   });
 });
 
