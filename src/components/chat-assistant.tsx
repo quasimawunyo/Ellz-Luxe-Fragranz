@@ -16,15 +16,17 @@ const suggestions = ["What do you recommend?", "How do I pay?", "How does delive
 const SITE_HOST = "ellzluxefragranz.com";
 
 function Linkified({ text }: { text: string }) {
-  return text.split(/(https?:\/\/[^\s)]+[^\s).,])/g).map((part, i) =>
-    /^https?:\/\//.test(part) ? (
-      <a key={i} href={part} className="font-medium underline underline-offset-2" target={part.includes(SITE_HOST) ? undefined : "_blank"} rel="noreferrer">
-        {part.replace(/^https:\/\/(www\.)?(ellzluxefragranz\.com)?/, "") || SITE_HOST}
+  return text.split(/(https?:\/\/[^\s)]+[^\s).,]|wa\.me\/\d+)/g).map((part, i) => {
+    const wa = part.startsWith("wa.me/");
+    if (!wa && !/^https?:\/\//.test(part)) return <span key={i}>{part}</span>;
+    const href = wa ? `https://${part}` : part;
+    const label = wa ? part : part.replace(/^https:\/\/(www\.)?(ellzluxefragranz\.com)?/, "") || SITE_HOST;
+    return (
+      <a key={i} href={href} className="font-medium underline underline-offset-2" target={href.includes(SITE_HOST) ? undefined : "_blank"} rel="noreferrer">
+        {label}
       </a>
-    ) : (
-      <span key={i}>{part}</span>
-    ),
-  );
+    );
+  });
 }
 
 export function ChatAssistant() {

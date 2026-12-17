@@ -3,7 +3,8 @@ import { publicDescription, shopVariants, stockedCollections } from "@/lib/catal
 import { getCollections, getFaqs, getPublishedProducts, getStoreSettings } from "@/lib/catalog/queries";
 import { DEMO_SETTINGS } from "@/lib/catalog/seed";
 import type { CatalogProduct } from "@/lib/catalog/types";
-import { heroSubline, topVisibleBrands, trustStrip, visibleHeadline } from "@/lib/home-hero";
+import { shopShelves } from "@/lib/chat-shelves";
+import { heroSubline, topVisibleBrands, visibleHeadline } from "@/lib/home-hero";
 import { formatMoney } from "@/lib/money";
 import { forLabel } from "@/lib/shop-copy";
 import { isSoldOut } from "@/lib/stock";
@@ -18,7 +19,7 @@ export const shop = {
   email: DEMO_SETTINGS.contactEmail,
 };
 
-const LIMIT = 12_000;
+const LIMIT = 14_000;
 
 function notesOf(product: CatalogProduct) {
   const notes = product.notes;
@@ -58,7 +59,7 @@ function catalogue(
 
 /**
  * Everything the assistant knows, as JSON. Uses the same product, price, and FAQ loaders as the WhatsApp replies.
- * Descriptions are shortened only when the full catalogue would pass Groq's free-plan size.
+ * Descriptions are shortened only when the catalogue would crowd out the shelves, prices, and scent notes.
  */
 export async function loadChatKnowledge(): Promise<string> {
   const [settings, products, faqs, collections] = await Promise.all([
@@ -123,7 +124,7 @@ export async function loadChatKnowledge(): Promise<string> {
       name: brand.name,
       url: `/brands/${brand.slug}`,
     })),
-    highlights: trustStrip(place).map((item) => `${item.title}. ${item.detail}`),
+    shelves: shopShelves(products),
     ordering: {
       payment: "Payment is taken at checkout by mobile money or card. An order is not marked paid until that payment is confirmed.",
       email: "Checkout asks for an email address because the receipt is sent there. Tracking uses the order number and the phone or email from checkout.",
