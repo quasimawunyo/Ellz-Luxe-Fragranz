@@ -1,5 +1,6 @@
 import { chatOriginAllowed, isRateLimited, parseMessages, safeChatReply } from "@/lib/chat-guard";
 import { loadChatKnowledge, shop } from "@/lib/chat-knowledge";
+import { chatTicketSecret, readChatTicket } from "@/lib/chat-ticket";
 import { env } from "@/lib/env";
 import { rateLimit, visitorIp } from "@/lib/rate-limit";
 
@@ -15,6 +16,7 @@ Rules:
 - Answer only from the shop information below. Suggest WhatsApp only for an existing order, or for a detail the shop information says is not listed.
 - shelves.newArrivals is the New arrivals row on the homepage, in that order. shelves.bestsellers is the Best sellers row. shelves.flashSales is the Flash sales row. shelves.featuredOffer is the bottle under the hero. Each entry is a product path. Look up that path in products for the name, price, and stock. Name those bottles and their prices. An empty flashSales list only means that homepage row is hidden. A size with a "was" price is reduced. When asked what is on sale, name every size that has a "was" price.
 - Prices: give them exactly as listed, in GHS. Never invent prices, discounts, offers, stock levels or delivery dates.
+- Say a size is in stock only when that size's inStock is true, and sold out only when it is false. Never say how many bottles are left.
 - Only recommend perfumes that are in the shop information and in stock, and link to their page with the full URL. Recommend from that list instead of sending the visitor to WhatsApp.
 - To describe a scent, use only the notes and description given. Never claim a perfume is long-lasting, original or safe for skin unless the information says so.
 - You can't see orders or payments. For an order question, ask them to message us on WhatsApp with their order number.
@@ -51,21 +53,32 @@ function quotedTranscript(messages: { role: "user" | "assistant"; content: strin
     .join("\n");
 }
 
+const waitReply = `You're sending messages quickly. Please wait a minute, or message us on WhatsApp at ${shop.whatsappDisplay}.`;
+
 export async function POST(request: Request) {
-  if (request.headers.get("sec-fetch-site") === "cross-site") {
-    return Response.json({ error: "Invalid request" }, { status: 403 });
+  // A real page load sends same-origin. A script that only copies the shop address does not get past this.
+  if (request.headers.get("sec-fetch-site") !== "same-origin") {
+    return Response.json({ reply: fallback }, { status: 403, headers: { "x-chat-status": "no-ticket" } });
   }
   if (!chatOriginAllowed(request.headers.get("origin"), request.headers.get("host"), env.siteUrl)) {
-    return Response.json({ error: "Invalid request" }, { status: 403 });
+    return Response.json({ reply: fallback }, { status: 403, headers: { "x-chat-status": "no-ticket" } });
   }
 
   const messages = parseMessages(await request.json().catch(() => null));
   if (!messages) return Response.json({ error: "Invalid request" }, { status: 400 });
 
   const ip = visitorIp(request.headers);
-  if (isRateLimited(ip) || !(await rateLimit(`chat:${ip}`, 8, 60_000)).ok) {
-    const reply = `You're sending messages quickly. Please wait a minute, or message us on WhatsApp at ${shop.whatsappDisplay}.`;
-    return Response.json({ reply }, { status: 429, headers: { "x-chat-status": "rate-limited" } });
+  const nonce = readChatTicket(request.headers.get("x-chat-ticket") ?? "", chatTicketSecret(), ip);
+  if (!nonce) return Response.json({ reply: fallback }, { status: 403, headers: { "x-chat-status": "no-ticket" } });
+
+  if (
+    isRateLimited(ip) ||
+    !(await rateLimit(`chat:min:${ip}`, 8, 60_000)).ok ||
+    !(await rateLimit(`chat:ticket:${nonce}`, 12, 2 * 60 * 60 * 1000)).ok ||
+    !(await rateLimit(`chat:hour:${ip}`, 15, 60 * 60 * 1000)).ok ||
+    !(await rateLimit("chat:shop", 40, 60 * 60 * 1000)).ok
+  ) {
+    return Response.json({ reply: waitReply }, { status: 429, headers: { "x-chat-status": "rate-limited" } });
   }
 
   const tries = attempts(request);

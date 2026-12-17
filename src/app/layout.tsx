@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Outfit, Playfair_Display } from "next/font/google";
 import { ChatAssistant } from "@/components/chat-assistant";
+import { chatTicketSecret, signChatTicket } from "@/lib/chat-ticket";
+import { visitorIp } from "@/lib/rate-limit";
 import { Toaster } from "@/components/ui/toaster";
 import { SiteShell } from "@/components/layout/site-shell";
 import { InstallCapture } from "@/components/layout/install-capture";
@@ -86,7 +88,9 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const hdrs = await headers();
+  const nonce = hdrs.get("x-nonce") ?? undefined;
+  const chatTicket = signChatTicket(chatTicketSecret(), visitorIp(hdrs));
   return (
     <html lang="en" suppressHydrationWarning className={`${outfit.variable} ${playfair.variable} h-full`}>
       <head>
@@ -96,7 +100,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col bg-ivory text-espresso antialiased">
         <SiteShell>{children}</SiteShell>
-        <ChatAssistant />
+        <ChatAssistant ticket={chatTicket} />
         <Toaster />
       </body>
     </html>

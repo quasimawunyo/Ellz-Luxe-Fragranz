@@ -32,6 +32,21 @@ describe("chat guard", () => {
     expect(safeChatReply("See https://evil.example/pay", notes, "059 363 4512")).toBeNull();
   });
 
+  it("drops a stock line that disagrees with the catalogue", () => {
+    const knowledge = JSON.stringify({
+      products: [
+        { name: "Yara", sizes: [{ size: "50 ml", inStock: true }] },
+        { name: "Island Sun", sizes: [{ size: "50 ml", inStock: false }, { size: "100 ml", inStock: true }] },
+      ],
+    });
+    expect(safeChatReply("Yara is in stock.", knowledge, "059 363 4512")).toContain("Yara");
+    expect(safeChatReply("Yara is sold out.", knowledge, "059 363 4512")).toBeNull();
+    expect(safeChatReply("Island Sun 50 ml is in stock.", knowledge, "059 363 4512")).toBeNull();
+    expect(safeChatReply("Island Sun 100 ml is in stock.", knowledge, "059 363 4512")).toContain("100");
+    expect(safeChatReply("Only 2 left of Yara.", knowledge, "059 363 4512")).toBeNull();
+    expect(safeChatReply("Everything is sold out.", knowledge, "059 363 4512")).toBeNull();
+  });
+
   it("accepts the shop site and a local preview, and refuses another website", () => {
     expect(chatOriginAllowed("https://ellzluxefragranz.com", "ellzluxefragranz.com", "https://ellzluxefragranz.com")).toBe(true);
     expect(chatOriginAllowed("http://localhost:3000", "localhost:3000", "https://ellzluxefragranz.com")).toBe(true);

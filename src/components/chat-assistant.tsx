@@ -29,7 +29,7 @@ function Linkified({ text }: { text: string }) {
   });
 }
 
-export function ChatAssistant() {
+export function ChatAssistant({ ticket }: { ticket: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([greeting]);
@@ -67,7 +67,7 @@ export function ChatAssistant() {
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-chat-ticket": ticket },
         body: JSON.stringify({ messages: next.slice(1).slice(-12) }),
       });
       const data = await response.json();

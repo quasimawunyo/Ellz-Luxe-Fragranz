@@ -76,7 +76,67 @@ export function safeChatReply(reply: string, allowedText: string, shopPhone: str
     if (knownNumbers.has(digits)) continue;
     return null;
   }
+  const products = catalogueProducts(allowedText);
+  if (products && !stockClaimsMatch(trimmed, products)) return null;
   return trimmed;
+}
+
+type StockedSize = { size: string; inStock: boolean };
+type StockedProduct = { name: string; sizes: StockedSize[] };
+
+function catalogueProducts(text: string): StockedProduct[] | null {
+  try {
+    const data = JSON.parse(text) as { products?: unknown };
+    if (!Array.isArray(data.products)) return null;
+    const products: StockedProduct[] = [];
+    for (const item of data.products) {
+      if (!item || typeof item !== "object") continue;
+      const record = item as { name?: unknown; sizes?: unknown };
+      const name = String(record.name ?? "").trim();
+      if (name.length < 3) continue;
+      const sizes = Array.isArray(record.sizes)
+        ? record.sizes.map((size) => {
+            const row = size as { size?: unknown; inStock?: unknown };
+            return { size: String(row.size ?? "").trim().toLowerCase(), inStock: row.inStock === true };
+          })
+        : [];
+      products.push({ name, sizes });
+    }
+    return products;
+  } catch {
+    return null;
+  }
+}
+
+const STOCK_OUT = /\b(sold out|out of stock|unavailable|not in stock)\b/i;
+const STOCK_IN = /\b(in stock|back in stock)\b/i;
+
+/** A stock sentence has to match the catalogue. A count of bottles left is never published, so it is refused. */
+function stockClaimsMatch(reply: string, products: StockedProduct[]) {
+  if (/\b\d+\s+(?:bottles?\s+)?left\b/i.test(reply)) return false;
+  const ordered = [...products].sort((a, b) => b.name.length - a.name.length);
+  for (const sentence of reply.split(/(?<=[.!?])\s+/)) {
+    const saysOut = STOCK_OUT.test(sentence);
+    const saysIn = STOCK_IN.test(sentence);
+    if (!saysOut && !saysIn) continue;
+    if (saysOut && saysIn) return false;
+    const lower = sentence.toLowerCase();
+    let named = false;
+    for (const product of ordered) {
+      if (!lower.includes(product.name.toLowerCase())) continue;
+      named = true;
+      const size = product.sizes.find((item) => item.size && lower.includes(item.size));
+      const inStock = size ? size.inStock : product.sizes.some((item) => item.inStock);
+      if (saysIn && !inStock) return false;
+      if (saysOut && inStock) return false;
+    }
+    if (named) continue;
+    if (!/\b(everything|all of them|nothing|none of them)\b/i.test(sentence)) continue;
+    const anyInStock = products.some((product) => product.sizes.some((size) => size.inStock));
+    if (saysOut && anyInStock) return false;
+    if (saysIn && !anyInStock) return false;
+  }
+  return true;
 }
 
 /** Browsers send Origin. A page on another site cannot pretend to be this shop. */
