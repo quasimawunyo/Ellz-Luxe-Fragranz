@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createServiceClient } from "@/lib/supabase/admin";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimit, visitorIp } from "@/lib/rate-limit";
 
 vi.mock("@/lib/supabase/admin", () => ({
   createServiceClient: vi.fn(() => null),
@@ -27,6 +27,11 @@ describe("rateLimit", () => {
     } as never);
     await expect(rateLimit("checkout:rpc", 1, 60_000)).resolves.toMatchObject({ ok: true });
     await expect(rateLimit("checkout:rpc", 1, 60_000)).resolves.toMatchObject({ ok: false });
+  });
+
+  it("uses the platform address instead of a forged forwarded address", () => {
+    const headers = { get: (name: string) => (name === "x-forwarded-for" ? "1.2.3.4" : name === "x-real-ip" ? "5.6.7.8" : null) };
+    expect(visitorIp(headers)).toBe("5.6.7.8");
   });
 
   it("allows the key again after the window expires", async () => {

@@ -8,7 +8,12 @@ describe("publicAuthError", () => {
     );
   });
 
-  it("keeps ordinary auth errors", () => {
-    expect(publicAuthError("Invalid login credentials")).toBe("Invalid login credentials");
+  it("does not repeat the sign-in provider's wording", () => {
+    expect(publicAuthError("Invalid login credentials")).toBe("The email or password is not right.");
+    expect(publicAuthError("Email not confirmed")).toBe("Confirm your email from the message we sent, then sign in.");
+    expect(publicAuthError("User already registered")).toBe(
+      "Check your email to confirm your account, or sign in if you already have one.",
+    );
+    expect(publicAuthError("something unexpected from the database")).toBe("That did not work. Please try again.");
   });
 });

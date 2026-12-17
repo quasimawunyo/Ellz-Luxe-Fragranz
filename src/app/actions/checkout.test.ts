@@ -27,6 +27,8 @@ vi.mock("@/lib/payments/hosted", () => ({
 
 vi.mock("@/lib/rate-limit", () => ({
   clientIp: (header: string | null) => header?.split(",")[0]?.trim() || "anon",
+  visitorIp: (hdrs: { get(name: string): string | null }) =>
+    hdrs.get("x-real-ip")?.split(",")[0]?.trim() || hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon",
   rateLimit: vi.fn(async () => ({ ok: true, remaining: 2 })),
 }));
 

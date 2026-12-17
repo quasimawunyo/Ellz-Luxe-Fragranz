@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { validationState, type FormState } from "@/lib/forms/errors";
 import { contactSchema, newsletterSchema } from "@/lib/validations";
-import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { rateLimit, visitorIp } from "@/lib/rate-limit";
 import { isSupabaseAdminConfigured } from "@/lib/env";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { guardForm } from "@/lib/spam";
@@ -28,7 +28,7 @@ export async function subscribeNewsletter(_prev: FormState | null, formData: For
   const parsed = newsletterSchema.safeParse({ email: formData.get("email") });
   if (!parsed.success) return validationState(parsed.error);
   const hdrs = await headers();
-  const ip = clientIp(hdrs.get("x-forwarded-for"));
+  const ip = visitorIp(hdrs);
   if (!(await hourlyLimit("news", ip, parsed.data.email))) {
     return { error: "Please wait before submitting again." };
   }
@@ -59,7 +59,7 @@ export async function submitContact(_prev: FormState | null, formData: FormData)
   });
   if (!parsed.success) return validationState(parsed.error);
   const hdrs = await headers();
-  const ip = clientIp(hdrs.get("x-forwarded-for"));
+  const ip = visitorIp(hdrs);
   if (!(await hourlyLimit("contact", ip, parsed.data.email || parsed.data.phone))) {
     return { error: "Please wait before sending another message." };
   }

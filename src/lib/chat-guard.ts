@@ -1,3 +1,5 @@
+import { minorFromCedisInput } from "@/lib/money";
+
 export type ChatMessage = { role: "user" | "assistant"; content: string };
 
 const MAX_MESSAGES = 12;
@@ -21,6 +23,79 @@ export function parseMessages(body: unknown): ChatMessage[] | null {
     const message = item as ChatMessage;
     return { role: message.role, content: message.content.trim().slice(0, MAX_CHARS) };
   });
+}
+
+const SHOP_LINK_HOSTS = new Set(["ellzluxefragranz.com", "wa.me", "google.com"]);
+
+function cedisAmounts(text: string) {
+  const found = new Set<number>();
+  for (const match of text.matchAll(/GH₵\s?([\d,]+(?:\.\d{1,2})?)/g)) {
+    const minor = minorFromCedisInput(match[1]);
+    if (minor != null) found.add(minor);
+  }
+  return found;
+}
+
+function phoneForms(value: string) {
+  const digits = value.replace(/\D/g, "");
+  const forms = new Set<string>();
+  if (!digits) return forms;
+  forms.add(digits);
+  if (digits.startsWith("0")) forms.add(`233${digits.slice(1)}`);
+  if (digits.startsWith("233") && digits.length > 3) forms.add(`0${digits.slice(3)}`);
+  return forms;
+}
+
+/**
+ * A model reply may only link to this shop, WhatsApp, or a page already in the shop notes.
+ * A long number that is not the shop phone is dropped, so a tricked reply cannot hand out another account.
+ */
+export function safeChatReply(reply: string, allowedText: string, shopPhone: string): string | null {
+  const trimmed = reply.trim();
+  if (!trimmed || trimmed.length > 4000) return null;
+  const knownNumbers = phoneForms(shopPhone);
+  const urls = trimmed.match(/https?:\/\/[^\s)]+/gi) ?? [];
+  for (const raw of urls) {
+    const clean = raw.replace(/[.,]+$/, "");
+    if (allowedText.includes(clean)) continue;
+    try {
+      const host = new URL(clean).hostname.toLowerCase().replace(/^www\./, "");
+      if (!SHOP_LINK_HOSTS.has(host)) return null;
+    } catch {
+      return null;
+    }
+  }
+  const knownPrices = cedisAmounts(allowedText);
+  for (const price of cedisAmounts(trimmed)) {
+    if (price !== 0 && !knownPrices.has(price)) return null;
+  }
+  const chunks = trimmed.match(/\d[\d\s-]{8,}\d/g) ?? [];
+  for (const chunk of chunks) {
+    const digits = chunk.replace(/\D/g, "");
+    if (digits.length < 10) continue;
+    if (knownNumbers.has(digits)) continue;
+    return null;
+  }
+  return trimmed;
+}
+
+/** Browsers send Origin. A page on another site cannot pretend to be this shop. */
+export function chatOriginAllowed(origin: string | null, host: string | null, siteUrl: string) {
+  if (!origin) return false;
+  let originHost = "";
+  try {
+    originHost = new URL(origin).host.toLowerCase();
+  } catch {
+    return false;
+  }
+  const requestHost = (host ?? "").trim().toLowerCase();
+  let siteHost = "";
+  try {
+    siteHost = new URL(siteUrl).host.toLowerCase();
+  } catch {
+    siteHost = "";
+  }
+  return originHost === requestHost || originHost === siteHost || (siteHost !== "" && originHost === `www.${siteHost}`);
 }
 
 const WINDOW_MS = 60_000;

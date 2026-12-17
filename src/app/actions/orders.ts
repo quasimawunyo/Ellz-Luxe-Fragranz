@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { rateLimit, visitorIp } from "@/lib/rate-limit";
 import { getOrderById, getOrderByNumber } from "@/lib/orders/store";
 import { browserPlacedThisOrder } from "@/lib/orders/placed-cookie";
 import { customerFulfilmentLine, customerPaymentLine, orderLookupMatches } from "@/lib/orders/lookup";
@@ -44,7 +44,7 @@ export async function trackOrderAction(_prev: TrackLookupState, formData: FormDa
   const phone = String(formData.get("phone") ?? "");
 
   const hdrs = await headers();
-  const ip = clientIp(hdrs.get("x-forwarded-for"));
+  const ip = visitorIp(hdrs);
   if (!(await rateLimit(`track:${ip}`, 8, 60_000)).ok) {
     return { error: "Please wait before trying again." };
   }

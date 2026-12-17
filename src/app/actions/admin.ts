@@ -4,7 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { createServiceClient } from "@/lib/supabase/admin";
-import { isSupabaseAdminConfigured } from "@/lib/env";
+import { env, isSupabaseAdminConfigured } from "@/lib/env";
 import { categoryDeleteError, categoryProductCounts } from "@/lib/catalog/helpers";
 import { generateProductDescription, publishingNeedsDescription, resolveProductDescription, type ProductDescriptionInput } from "@/lib/catalog/describe";
 import { productInputSchema } from "@/lib/validations";
@@ -13,8 +13,22 @@ import { recordStaffActivity } from "@/lib/admin/activity";
 import { formatMoney, minorFromCedisInput } from "@/lib/money";
 import { heroFieldProblem, safeHeroImage } from "@/lib/home-hero";
 import { isR2Configured, uploadProductPhoto, uploadSitePhoto } from "@/lib/storage/r2";
+import { reencodePhoto } from "@/lib/storage/prepare";
+import { safeHttpsUrl, safeSnapchatHandle } from "@/lib/security/urls";
 import type { DeliveryMethod } from "@/lib/catalog/types";
 import { parseDeliveryFeeLines } from "@/lib/delivery/fees";
+
+function shopPhotoUrl(url: string) {
+  if (safeHeroImage(url) === url) return true;
+  if (!env.r2PublicBaseUrl) return false;
+  try {
+    const image = new URL(url);
+    const stored = new URL(env.r2PublicBaseUrl);
+    return image.protocol === "https:" && image.host === stored.host;
+  } catch {
+    return false;
+  }
+}
 
 function needDb() {
   if (!isSupabaseAdminConfigured()) {
@@ -88,21 +102,13 @@ export async function saveSettingsAction(_prev: { error?: string; ok?: boolean; 
   let heroImageUrl = String(formData.get("heroImageUrl") ?? "").trim();
   const heroFile = formData.get("heroImageFile");
   if (heroFile instanceof File && heroFile.size > 0) {
-    if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(heroFile.type)) {
-      return { error: "Use a JPEG, PNG, WebP, or AVIF photo.", focus: "heroImageFile" };
-    }
     if (heroFile.size > 5_000_000) return { error: "The hero photo must be under 5 MB.", focus: "heroImageFile" };
     if (!isR2Configured()) return { error: "Photo storage is not ready. Paste an image address instead.", focus: "heroImageUrl" };
     try {
-      const sharp = (await import("sharp")).default;
-      const body = await sharp(Buffer.from(await heroFile.arrayBuffer()))
-        .rotate()
-        .resize({ width: 1600, withoutEnlargement: true })
-        .webp({ quality: 72 })
-        .toBuffer();
-      heroImageUrl = await uploadSitePhoto({ name: "hero", body: new Uint8Array(body), contentType: "image/webp" });
+      const body = await reencodePhoto(new Uint8Array(await heroFile.arrayBuffer()), 5_000_000);
+      heroImageUrl = await uploadSitePhoto({ name: "hero", body, contentType: "image/webp" });
     } catch {
-      return { error: "The hero photo could not be saved. Paste an image address instead.", focus: "heroImageFile" };
+      return { error: "Use a JPEG, PNG, WebP, or AVIF photo.", focus: "heroImageFile" };
     }
   }
   if (heroImageUrl && safeHeroImage(heroImageUrl) !== heroImageUrl) {
@@ -118,14 +124,20 @@ export async function saveSettingsAction(_prev: { error?: string; ok?: boolean; 
   for (const row of privateCurrent.data ?? []) {
     before.set(String(row.key), JSON.stringify(String(row.value ?? "")));
   }
+  const instagram = String(formData.get("instagramUrl") ?? "").trim();
+  const tiktok = String(formData.get("tiktokUrl") ?? "").trim();
+  const snapchat = String(formData.get("snapchatHandle") ?? "").trim();
+  if (instagram && !safeHttpsUrl(instagram)) return { error: "Instagram needs an https link.", focus: "instagramUrl" };
+  if (tiktok && !safeHttpsUrl(tiktok)) return { error: "TikTok needs an https link.", focus: "tiktokUrl" };
+  if (snapchat && !safeSnapchatHandle(snapchat)) return { error: "Enter the Snapchat name only, without a link.", focus: "snapchatHandle" };
   const entries = [
     ["announcement", formData.get("announcement")],
     ["contact_email", formData.get("contactEmail")],
     ["contact_phone", formData.get("contactPhone")],
-    ["instagram_url", formData.get("instagramUrl")],
+    ["instagram_url", instagram],
     ["location", formData.get("location")],
-    ["tiktok_url", formData.get("tiktokUrl")],
-    ["snapchat_handle", formData.get("snapchatHandle")],
+    ["tiktok_url", tiktok],
+    ["snapchat_handle", snapchat],
     ["momo_number", formData.get("momoNumber")],
     ["momo_merchant_id", formData.get("momoMerchantId")],
     ["bank_name", formData.get("bankName")],
@@ -383,28 +395,34 @@ export async function saveProductAction(_prev: { error?: string; ok?: boolean; m
   const file = formData.get("imageFile");
   if (file instanceof File && file.size > 0) {
     if (file.size > 2_000_000) return { error: "Product photos must be 2 MB or smaller." };
-    const allowed = ["image/jpeg", "image/png", "image/webp"];
-    if (!allowed.includes(file.type)) return { error: "Use a JPEG, PNG, or WebP photo." };
+    let body: Uint8Array;
+    try {
+      body = await reencodePhoto(new Uint8Array(await file.arrayBuffer()), 2_000_000);
+    } catch {
+      return { error: "Use a JPEG, PNG, WebP, or AVIF photo." };
+    }
     if (isR2Configured()) {
       try {
         imageUrl = await uploadProductPhoto({
           productId: id,
-          body: new Uint8Array(await file.arrayBuffer()),
-          contentType: file.type,
+          body,
+          contentType: "image/webp",
         });
       } catch (error) {
         return { error: error instanceof Error ? error.message : "The photo could not be saved." };
       }
     } else {
-      const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-      const path = `${id}/${crypto.randomUUID()}.${extension}`;
-      const upload = await admin.storage.from("product-images").upload(path, file, {
-        contentType: file.type,
+      const path = `${id}/${crypto.randomUUID()}.webp`;
+      const upload = await admin.storage.from("product-images").upload(path, body, {
+        contentType: "image/webp",
         upsert: true,
       });
       if (upload.error) return { error: upload.error.message };
       imageUrl = admin.storage.from("product-images").getPublicUrl(path).data.publicUrl;
     }
+  }
+  if (imageUrl && !shopPhotoUrl(imageUrl)) {
+    return { error: "Use a photo already on this shop, or upload one." };
   }
   if (imageUrl) {
     const imageId = String(formData.get("imageId") || `img-${id}`);

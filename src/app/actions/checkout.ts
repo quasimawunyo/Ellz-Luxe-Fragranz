@@ -8,7 +8,7 @@ import { createPendingOrder } from "@/lib/orders/store";
 import { getAuthContext } from "@/lib/auth/session";
 import { notifyAnnexOfOrder } from "@/lib/notify/order";
 import { redirectToHostedPayment } from "@/lib/payments/hosted";
-import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { rateLimit, visitorIp } from "@/lib/rate-limit";
 import { guardForm } from "@/lib/spam";
 
 const QUIET_CHECKOUT_ERROR = "We could not place the order. Please try again.";
@@ -39,7 +39,7 @@ export async function placeOrderAction(_prev: { error?: string } | null, formDat
   if (!parsed.success) return validationState(parsed.error);
 
   const hdrs = await headers();
-  const ip = clientIp(hdrs.get("x-forwarded-for"));
+  const ip = visitorIp(hdrs);
   if (!(await hourlyLimit(ip, parsed.data.email))) {
     return { error: "Please wait before sending another message." };
   }

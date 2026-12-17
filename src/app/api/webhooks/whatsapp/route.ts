@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   const token = url.searchParams.get("hub.verify_token");
   const challenge = url.searchParams.get("hub.challenge");
   if (mode === "subscribe" && env.whatsappVerifyToken && token === env.whatsappVerifyToken && challenge) {
-    return new Response(challenge, { status: 200 });
+    return new Response(challenge, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
   return new Response("Forbidden", { status: 403 });
 }

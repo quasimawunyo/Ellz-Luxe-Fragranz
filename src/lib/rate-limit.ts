@@ -2,9 +2,16 @@ import { createServiceClient } from "@/lib/supabase/admin";
 
 const buckets = new Map<string, { count: number; resetAt: number }>();
 
-export function clientIp(header: string | null) {
+export function clientIp(header: string | null, realIp?: string | null) {
+  const real = realIp?.split(",")[0]?.trim();
+  if (real) return real.slice(0, 80);
   const first = header?.split(",")[0]?.trim();
-  return first || "anon";
+  return (first || "anon").slice(0, 80);
+}
+
+/** Vercel sets x-real-ip. A visitor can put a fake address at the front of x-forwarded-for, so that header is only the fallback. */
+export function visitorIp(hdrs: { get(name: string): string | null }) {
+  return clientIp(hdrs.get("x-forwarded-for"), hdrs.get("x-real-ip"));
 }
 
 function memoryRateLimit(key: string, limit: number, windowMs: number) {

@@ -4,6 +4,7 @@ import { InstagramIcon, SnapchatIcon, TikTokIcon, WhatsAppIcon } from "@/compone
 import { buttonVariants } from "@/components/ui/button";
 import type { StoreSettings } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
+import { safeHttpsUrl, safeSnapchatHandle } from "@/lib/security/urls";
 import { ghanaTelHref, whatsappHref } from "@/lib/whatsapp";
 
 function ContactRow({
@@ -90,13 +91,13 @@ export function StoreSocials({
     label: string;
     Icon: ComponentType<SVGProps<SVGSVGElement>>;
   }[] = [
-    settings.instagramUrl
-      ? { href: settings.instagramUrl, label: "Instagram", Icon: InstagramIcon }
+    safeHttpsUrl(settings.instagramUrl)
+      ? { href: safeHttpsUrl(settings.instagramUrl), label: "Instagram", Icon: InstagramIcon }
       : null,
-    settings.tiktokUrl ? { href: settings.tiktokUrl, label: "TikTok", Icon: TikTokIcon } : null,
-    settings.snapchatHandle
+    safeHttpsUrl(settings.tiktokUrl) ? { href: safeHttpsUrl(settings.tiktokUrl), label: "TikTok", Icon: TikTokIcon } : null,
+    safeSnapchatHandle(settings.snapchatHandle)
       ? {
-          href: `https://www.snapchat.com/add/${settings.snapchatHandle}`,
+          href: `https://www.snapchat.com/add/${safeSnapchatHandle(settings.snapchatHandle)}`,
           label: "Snapchat",
           Icon: SnapchatIcon,
         }

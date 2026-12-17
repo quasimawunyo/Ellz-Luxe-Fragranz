@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getStoreSettings } from "@/lib/catalog/queries";
+import { getAdminStoreSettings } from "@/lib/catalog/queries";
 import { saveSettingsAction } from "@/app/actions/admin";
 import { ActionForm } from "@/components/forms/form-status";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { isSuperAdminRole } from "@/lib/auth/roles";
 export const metadata = { title: "Settings · Shop desk" };
 
 export default async function AdminSettingsPage() {
-  const [settings, auth] = await Promise.all([getStoreSettings(), requireAdmin()]);
+  const [settings, auth] = await Promise.all([getAdminStoreSettings(), requireAdmin()]);
   return (
     <div className="max-w-2xl">
       <h1 className="text-2xl font-semibold">Store settings</h1>

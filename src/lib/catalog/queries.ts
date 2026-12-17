@@ -8,6 +8,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { createUserSupabase } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { averageRating } from "@/lib/reviews/text";
+import { omitPaySecrets, omitWholesaleCost } from "@/lib/catalog/public-catalog";
 import { HERO_DEFAULTS, safeHeroImage } from "@/lib/home-hero";
 import { deliveryFeesFromSetting } from "@/lib/delivery/fees";
 import { AUTHENTICITY_NOTE, DELIVERY_PROMISE, SCENT_FAMILIES, scentSlug } from "@/lib/shop-copy";
@@ -85,10 +86,10 @@ async function readStoreSettings(supabase: NonNullable<Awaited<ReturnType<typeof
     instagramUrl: String(map.instagram_url ?? DEMO_SETTINGS.instagramUrl),
     tiktokUrl: String(map.tiktok_url ?? DEMO_SETTINGS.tiktokUrl),
     snapchatHandle: String(map.snapchat_handle ?? DEMO_SETTINGS.snapchatHandle),
-    momoNumber: settingText(map.momo_number, DEMO_SETTINGS.momoNumber),
-    momoMerchantId: privatePay.momo_merchant_id || settingText(map.momo_merchant_id, DEMO_SETTINGS.momoMerchantId),
-    bankName: privatePay.bank_name || settingText(map.bank_name, DEMO_SETTINGS.bankName),
-    bankAccount: privatePay.bank_account || settingText(map.bank_account, DEMO_SETTINGS.bankAccount),
+    momoNumber: settingText(map.momo_number, ""),
+    momoMerchantId: privatePay.momo_merchant_id || settingText(map.momo_merchant_id, ""),
+    bankName: privatePay.bank_name || settingText(map.bank_name, ""),
+    bankAccount: privatePay.bank_account || settingText(map.bank_account, ""),
     currencyCode: String(map.currency_code ?? "GHS"),
     shippingNote: String(map.shipping_note ?? DEMO_SETTINGS.shippingNote),
     returnsNote: String(map.returns_note ?? DEMO_SETTINGS.returnsNote),
@@ -139,13 +140,22 @@ const cachedStoreSettings = unstable_cache(
   STOREFRONT_CACHE,
 );
 
-export async function getStoreSettings(): Promise<StoreSettings> {
+async function loadStoreSettings(): Promise<StoreSettings> {
   if (!isSupabaseConfigured()) return DEMO_SETTINGS;
   const cached = await cachedStoreSettings();
   if (cached) return cached;
   const supabase = await createUserSupabase();
   if (!supabase) return DEMO_SETTINGS;
   return readStoreSettings(supabase);
+}
+
+/** Shop desk only. Includes the private payment fields. */
+export async function getAdminStoreSettings(): Promise<StoreSettings> {
+  return loadStoreSettings();
+}
+
+export async function getStoreSettings(): Promise<StoreSettings> {
+  return omitPaySecrets(await loadStoreSettings());
 }
 
 export async function getFaqs() {
@@ -344,7 +354,7 @@ const loadAllProducts = cache(async (): Promise<CatalogProduct[]> => {
 
 export async function getPublishedProducts() {
   const all = await loadAllProducts();
-  return all.filter((product) => product.status === "published");
+  return all.filter((product) => product.status === "published").map(omitWholesaleCost);
 }
 
 export async function getAllProductsForAdmin() {

@@ -8,6 +8,7 @@ import { heroSubline, topVisibleBrands, visibleHeadline } from "@/lib/home-hero"
 import { formatMoney } from "@/lib/money";
 import { forLabel } from "@/lib/shop-copy";
 import { isSoldOut } from "@/lib/stock";
+import { safeHttpsUrl, safeSnapchatHandle } from "@/lib/security/urls";
 import { formatGhanaPhone, whatsappHref } from "@/lib/whatsapp";
 
 /** Contact details the assistant gives out. Taken from the shop settings already in this repo. */
@@ -86,9 +87,9 @@ export async function loadChatKnowledge(): Promise<string> {
       openingHours: settings.openingHours.trim() || "Not listed on the shop.",
       about: settings.aboutStory.trim() || undefined,
       announcement: settings.announcement.trim() || undefined,
-      instagram: settings.instagramUrl.trim() || undefined,
-      tiktok: settings.tiktokUrl.trim() || undefined,
-      snapchat: settings.snapchatHandle.trim() || undefined,
+      instagram: safeHttpsUrl(settings.instagramUrl) || undefined,
+      tiktok: safeHttpsUrl(settings.tiktokUrl) || undefined,
+      snapchat: safeSnapchatHandle(settings.snapchatHandle) || undefined,
       scentFamilies: settings.scentFamilies,
       brandOfTheMonth: settings.brandOfTheMonth.trim() || undefined,
       hero: {

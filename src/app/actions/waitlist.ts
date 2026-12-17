@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { validationState, type FormState } from "@/lib/forms/errors";
 import { waitlistSchema } from "@/lib/validations";
-import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { rateLimit, visitorIp } from "@/lib/rate-limit";
 import { isSupabaseAdminConfigured } from "@/lib/env";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { getProductById } from "@/lib/catalog/queries";
@@ -31,7 +31,7 @@ export async function joinWaitlistAction(_prev: FormState | null, formData: Form
   }
 
   const hdrs = await headers();
-  const ip = clientIp(hdrs.get("x-forwarded-for"));
+  const ip = visitorIp(hdrs);
   const windowMs = 60 * 60 * 1000;
   const email = parsed.data.email.toLowerCase();
   if (!(await rateLimit(`wait:ip:${ip}`, 3, windowMs)).ok || !(await rateLimit(`wait:email:${email}`, 3, windowMs)).ok) {

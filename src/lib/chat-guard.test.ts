@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isRateLimited, parseMessages } from "@/lib/chat-guard";
+import { chatOriginAllowed, isRateLimited, parseMessages, safeChatReply } from "@/lib/chat-guard";
 
 const user = (content: string) => ({ role: "user" as const, content });
 
@@ -22,6 +22,21 @@ describe("chat guard", () => {
     ]) {
       expect(parseMessages(body)).toBeNull();
     }
+  });
+
+  it("keeps a shop answer and drops a reply that sends people elsewhere", () => {
+    const notes = "https://ellzluxefragranz.com/product/yara GH₵480.00 https://wa.me/233593634512";
+    expect(safeChatReply("Yara is GH₵480. See https://ellzluxefragranz.com/product/yara", notes, "059 363 4512")).toContain("Yara");
+    expect(safeChatReply("Yara is now GH₵1.00", notes, "059 363 4512")).toBeNull();
+    expect(safeChatReply("Pay this number 0240000000", notes, "059 363 4512")).toBeNull();
+    expect(safeChatReply("See https://evil.example/pay", notes, "059 363 4512")).toBeNull();
+  });
+
+  it("accepts the shop site and a local preview, and refuses another website", () => {
+    expect(chatOriginAllowed("https://ellzluxefragranz.com", "ellzluxefragranz.com", "https://ellzluxefragranz.com")).toBe(true);
+    expect(chatOriginAllowed("http://localhost:3000", "localhost:3000", "https://ellzluxefragranz.com")).toBe(true);
+    expect(chatOriginAllowed("https://evil.example", "ellzluxefragranz.com", "https://ellzluxefragranz.com")).toBe(false);
+    expect(chatOriginAllowed(null, "ellzluxefragranz.com", "https://ellzluxefragranz.com")).toBe(false);
   });
 
   it("limits the ninth message in a minute for that visitor only, until the minute passes", () => {
