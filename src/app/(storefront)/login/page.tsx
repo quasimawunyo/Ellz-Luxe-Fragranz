@@ -9,6 +9,8 @@ import { safeInternalPath } from "@/lib/security/paths";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   ...pageMetadata({ title: "Sign in", description: PAGE_DESCRIPTIONS.login, path: "/login", index: false }),
   robots: { index: false, follow: false },

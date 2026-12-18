@@ -29,7 +29,8 @@ function Linkified({ text }: { text: string }) {
   });
 }
 
-export function ChatAssistant({ ticket }: { ticket: string }) {
+export function ChatAssistant() {
+  const [ticket, setTicket] = useState("");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([greeting]);
@@ -42,6 +43,19 @@ export function ChatAssistant({ ticket }: { ticket: string }) {
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [messages, busy]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/chat-ticket", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { ticket?: string } | null) => {
+        if (!cancelled && data?.ticket) setTicket(data.ticket);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -65,9 +79,15 @@ export function ChatAssistant({ ticket }: { ticket: string }) {
     setInput("");
     setBusy(true);
     try {
+      let pass = ticket;
+      if (!pass) {
+        const issued = await fetch("/api/chat-ticket", { cache: "no-store" }).then((response) => (response.ok ? response.json() : null));
+        pass = issued?.ticket ?? "";
+        if (pass) setTicket(pass);
+      }
       const response = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-chat-ticket": ticket },
+        headers: { "Content-Type": "application/json", "x-chat-ticket": pass },
         body: JSON.stringify({ messages: next.slice(1).slice(-12) }),
       });
       const data = await response.json();

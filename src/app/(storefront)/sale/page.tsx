@@ -8,6 +8,8 @@ import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 import { cn } from "@/lib/utils";
 
+export const revalidate = 300;
+
 export async function generateMetadata() {
   const discounted = (await getPublishedProducts()).filter(isDiscounted);
   return pageMetadata({

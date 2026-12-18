@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { headers } from "next/headers";
 import { Suspense } from "react";
 import { AboutSlideshow } from "@/components/home/about-slideshow";
 import { FlashSales, picturesForFlashSales } from "@/components/home/flash-sales";
@@ -16,6 +15,8 @@ import { HOME_TITLE, PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 import { homeJsonLd } from "@/lib/seo-schema";
 import { whatsappHref } from "@/lib/whatsapp";
 
+export const revalidate = 300;
+
 export const metadata = pageMetadata({
   absoluteTitle: HOME_TITLE,
   description: PAGE_DESCRIPTIONS.home,
@@ -31,13 +32,12 @@ export default function HomePage() {
 }
 
 async function HomeContent() {
-  const [featured, discounted, collections, settings, published, nonce] = await Promise.all([
+  const [featured, discounted, collections, settings, published] = await Promise.all([
     getFeaturedProducts(),
     getDiscountedProducts(),
     getCollections(),
     getStoreSettings(),
     getPublishedProducts(),
-    headers().then((value) => value.get("x-nonce") ?? undefined),
   ]);
   const rating = shopReviewHighlight(published);
   const localBusiness = homeJsonLd(env.siteUrl, settings);
@@ -52,7 +52,7 @@ async function HomeContent() {
 
   return (
     <>
-      <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness).replace(/</g, "\\u003c") }} />
       <HomeHero
         eyebrow={settings.heroEyebrow}
         headline={settings.heroHeadline}

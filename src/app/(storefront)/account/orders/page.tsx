@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = pageMetadata({ title: "Orders", description: PAGE_DESCRIPTIONS.orders, path: "/account/orders", index: false });
 
 export default async function AccountOrdersPage() {

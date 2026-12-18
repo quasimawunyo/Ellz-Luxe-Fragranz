@@ -5,6 +5,8 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { countInboxMessages } from "@/lib/admin/inbox";
 import { countPendingReviews } from "@/lib/reviews/store";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };

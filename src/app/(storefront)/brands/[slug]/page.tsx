@@ -9,6 +9,8 @@ import { getPublishedProducts } from "@/lib/catalog/queries";
 import { pageMetadata } from "@/lib/seo";
 import { brandMetaDescription } from "@/lib/seo-copy";
 
+export const revalidate = 300;
+
 export function generateStaticParams() {
   return HOUSE_BRANDS.map((brand) => ({ slug: brand.slug }));
 }
@@ -48,8 +50,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
         {brand.logo ? (
           <Image
             src={brand.logo}
-            alt=""
-            aria-hidden
+            alt={`${brand.name} logo`}
             width={160}
             height={160}
             unoptimized

@@ -1,18 +1,25 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useRef } from "react";
+
+const trapStyle = {
+  position: "absolute",
+  left: "-9999px",
+  width: "1px",
+  height: "1px",
+  overflow: "hidden",
+} as const;
 
 export function FormGuard() {
   const opened = useRef<HTMLInputElement>(null);
-  const trapId = useId();
   useEffect(() => {
     if (opened.current) opened.current.value = String(Date.now());
   }, []);
   return (
     <>
       <input ref={opened} type="hidden" name="openedAt" defaultValue="" />
-      <div className="absolute -left-[10000px] top-0 h-px w-px overflow-hidden" aria-hidden="true" inert>
-        <input id={trapId} name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      <div aria-hidden="true" inert style={trapStyle}>
+        <input type="text" name="company_website" tabIndex={-1} autoComplete="off" defaultValue="" />
       </div>
     </>
   );

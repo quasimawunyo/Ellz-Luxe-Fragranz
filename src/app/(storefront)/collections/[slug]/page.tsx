@@ -5,6 +5,14 @@ import { isDiscounted } from "@/lib/catalog/helpers";
 import { getCollectionProducts, getPublishedProducts } from "@/lib/catalog/queries";
 import { pageMetadata } from "@/lib/seo";
 import { collectionMetaDescription } from "@/lib/seo-copy";
+import { getCollections } from "@/lib/catalog/queries";
+
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  const collections = await getCollections();
+  return collections.map((collection) => ({ slug: collection.slug }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

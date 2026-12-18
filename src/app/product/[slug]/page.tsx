@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { headers } from "next/headers";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { ProductGallery } from "@/components/product/gallery";
@@ -9,11 +9,18 @@ import { bottleSizeLabel, primaryImage, shelfDescription, shopVariants } from "@
 import { forLabel, scentSlug } from "@/lib/shop-copy";
 import { productMetaDescription, productMetaTitle } from "@/lib/seo-copy";
 import { isSoldOut } from "@/lib/stock";
-import { getDiscountedProducts, getProductBySlug, getRelated, getStoreSettings } from "@/lib/catalog/queries";
+import { getDiscountedProducts, getProductBySlug, getPublishedProducts, getRelated, getStoreSettings } from "@/lib/catalog/queries";
 import { averageRating } from "@/lib/reviews/text";
 import { listApprovedReviews } from "@/lib/reviews/store";
 import { pageMetadata } from "@/lib/seo";
 import { env } from "@/lib/env";
+
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  const products = await getPublishedProducts();
+  return products.map((product) => ({ slug: product.slug }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -37,25 +44,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ size?: string }>;
 }) {
   const { slug } = await params;
-  const { size: sizeQuery } = await searchParams;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
-  const [related, settings, reviews, nonce] = await Promise.all([
+  const [related, settings, reviews] = await Promise.all([
     getRelated(product),
     getStoreSettings(),
     listApprovedReviews(product.id),
-    headers().then((value) => value.get("x-nonce") ?? undefined),
   ]);
   const rating = averageRating(reviews.map((review) => review.rating));
   const variants = shopVariants(product);
-  const requested = Number(sizeQuery);
-  const variant = variants.find((item) => item.sizeMl === requested) ?? variants[0];
+  const variant = variants[0];
   const description = shelfDescription(product);
   const size = bottleSizeLabel(variant);
   const origin = env.siteUrl.replace(/\/$/, "");
@@ -100,7 +102,7 @@ export default async function ProductPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-28 pt-4 lg:py-10">
-      <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Breadcrumbs
         items={[
           { href: "/", label: "Home" },
@@ -129,16 +131,18 @@ export default async function ProductPage({
             {[product.brand, product.concentration, size].filter(Boolean).join(", ")}
           </p>
           <p className="mt-6 max-w-lg leading-7 text-espresso/80">{description}</p>
-          <PurchaseForm
-            variants={variants}
-            selectedId={variant?.id ?? ""}
-            productId={product.id}
-            productSlug={product.slug}
-            productName={product.name}
-            currencyCode={settings.currencyCode}
-            deliveryPromise={settings.deliveryPromise}
-            shopPhone={settings.contactPhone}
-          />
+          <Suspense fallback={null}>
+            <PurchaseForm
+              variants={variants}
+              selectedId={variant?.id ?? ""}
+              productId={product.id}
+              productSlug={product.slug}
+              productName={product.name}
+              currencyCode={settings.currencyCode}
+              deliveryPromise={settings.deliveryPromise}
+              shopPhone={settings.contactPhone}
+            />
+          </Suspense>
           {product.notes.top.length || product.notes.heart.length || product.notes.base.length ? (
             <dl className="mt-10 space-y-4 border-t border-espresso/10 pt-8 text-sm">
               {product.notes.top.length ? (

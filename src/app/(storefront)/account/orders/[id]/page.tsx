@@ -6,6 +6,8 @@ import { bottleSizeLabel, orderShippingIsQuoted } from "@/lib/catalog/helpers";
 import { Price } from "@/components/ui/price";
 import { pageMetadata } from "@/lib/seo";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return pageMetadata({

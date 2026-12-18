@@ -4,6 +4,8 @@ import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 import { faqJsonLd } from "@/lib/seo-schema";
 
+export const revalidate = 300;
+
 export const metadata = pageMetadata({
   title: "Shop questions, Accra",
   description: PAGE_DESCRIPTIONS.faq,

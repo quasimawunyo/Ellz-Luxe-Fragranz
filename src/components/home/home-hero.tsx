@@ -184,7 +184,7 @@ export function HomeCollections({
             >
               {tile.photo ? (
                 <span className="pointer-events-none absolute inset-y-3 right-3 w-[38%] overflow-hidden rounded-xl">
-                  <Image src={tile.photo} alt="" fill sizes="(min-width: 1024px) 12vw, 25vw" className="object-cover" />
+                  <Image src={tile.photo} alt={tile.name} fill sizes="(min-width: 1024px) 12vw, 25vw" className="object-cover" />
                 </span>
               ) : null}
               <span className="relative z-10 flex w-[58%] flex-col">

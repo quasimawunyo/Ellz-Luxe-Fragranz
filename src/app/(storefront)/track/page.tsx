@@ -3,6 +3,8 @@ import { TrackLookup } from "@/components/orders/track-lookup";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = pageMetadata({
   title: "Track an order in Ghana",
   description: PAGE_DESCRIPTIONS.track,

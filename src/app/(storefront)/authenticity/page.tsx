@@ -3,6 +3,8 @@ import { getStoreSettings } from "@/lib/catalog/queries";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
+export const revalidate = 300;
+
 export const metadata = pageMetadata({
   title: "Authenticity in Ghana",
   description: PAGE_DESCRIPTIONS.authenticity,

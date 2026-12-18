@@ -5,6 +5,12 @@ import { getStoreSettings } from "@/lib/catalog/queries";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
+export const revalidate = 300;
+
+export function generateStaticParams() {
+  return [{ slug: "privacy" }, { slug: "terms" }, { slug: "shipping" }, { slug: "returns" }];
+}
+
 const PAGES = {
   privacy: { title: "Privacy policy", key: "privacyNote" as const },
   terms: { title: "Terms and conditions", key: "termsNote" as const },

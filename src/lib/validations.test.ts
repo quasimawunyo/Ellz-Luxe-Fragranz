@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validationState } from "@/lib/forms/errors";
-import { addToCartSchema, checkoutSchema, contactSchema, newsletterSchema, productInputSchema, shopFilterSchema, signInSchema } from "@/lib/validations";
+import { addToCartSchema, checkoutSchema, contactSchema, newsletterSchema, productInputSchema, shopFilterSchema, signInSchema, trackOrderSchema } from "@/lib/validations";
 
 describe("validation", () => {
   it("accepts a Ghana checkout payload", () => {
@@ -90,5 +90,11 @@ describe("validation", () => {
     const parsed = shopFilterSchema.parse({});
     expect(parsed.sort).toBe("featured");
     expect(parsed.page).toBe(1);
+  });
+
+  it("rejects a tracking lookup without a real order number and phone", () => {
+    expect(trackOrderSchema.safeParse({ orderNumber: "", phone: "0241234567" }).success).toBe(false);
+    expect(trackOrderSchema.safeParse({ orderNumber: "ELF-ABC", phone: "12" }).success).toBe(false);
+    expect(trackOrderSchema.safeParse({ orderNumber: "ELF-ABC", phone: "0241234567" }).success).toBe(true);
   });
 });

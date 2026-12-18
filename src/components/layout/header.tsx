@@ -82,6 +82,23 @@ export function Header({
   const pathname = usePathname();
   const liveCart = useCartLive();
   const count = liveCart?.cart.itemCount ?? cartCount;
+  const [session, setSession] = useState({ signedIn, isAdmin, ready });
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/session", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { signedIn?: boolean; isAdmin?: boolean } | null) => {
+        if (cancelled || !data) return;
+        setSession({ signedIn: Boolean(data.signedIn), isAdmin: Boolean(data.isAdmin), ready: true });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const signedInNow = session.signedIn;
+  const isAdminNow = session.isAdmin;
+  const readyNow = session.ready;
   const [seenPath, setSeenPath] = useState(pathname);
   if (pathname !== seenPath) {
     setSeenPath(pathname);
@@ -194,7 +211,7 @@ export function Header({
             })}
           </nav>
           <div className="flex shrink-0 items-center justify-end">
-            {ready && isAdmin ? (
+            {readyNow && isAdminNow ? (
               <Link href="/admin" className="hidden min-h-11 items-center px-2 text-[14px] tracking-normal text-gold-ink lg:inline-flex">
                 Admin
               </Link>
@@ -220,8 +237,8 @@ export function Header({
             <span className="hidden lg:contents">
               <ThemeToggle className="text-espresso hover:text-champagne" />
             </span>
-            {ready ? (
-              <Link href={signedIn ? "/account" : "/login"} className="hidden size-11 place-items-center hover:text-champagne lg:grid" aria-label={signedIn ? "Account" : "Log in"}>
+            {readyNow ? (
+              <Link href={signedInNow ? "/account" : "/login"} className="hidden size-11 place-items-center hover:text-champagne lg:grid" aria-label={signedInNow ? "Account" : "Log in"}>
                 <User className="size-[18px]" strokeWidth={1.75} aria-hidden />
               </Link>
             ) : (
@@ -230,7 +247,7 @@ export function Header({
             <SavedHeartLink className="hidden size-11 place-items-center hover:text-champagne lg:grid" />
             <Link href="/cart" className="relative grid size-11 shrink-0 place-items-center" aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}>
               <ShoppingBag className="size-[18px]" strokeWidth={1.75} aria-hidden />
-              {ready && count > 0 ? (
+              {readyNow && count > 0 ? (
                 <span className="absolute right-0 top-0 grid size-4 place-items-center rounded-full bg-leaf text-[9px] font-medium text-snow">
                   {count}
                 </span>
@@ -339,14 +356,14 @@ export function Header({
               </Link>
             ))}
           </div>
-          {isAdmin ? (
+          {isAdminNow ? (
             <Link href="/admin" className="mt-6 flex min-h-11 items-center text-sm" onClick={() => setOpen(false)}>
               Admin
             </Link>
           ) : null}
         </nav>
       ) : null}
-      {ready ? <MobileNav cartCount={count} signedIn={signedIn} /> : null}
+      {readyNow ? <MobileNav cartCount={count} signedIn={signedInNow} /> : null}
     </>
   );
 }
@@ -371,7 +388,7 @@ function SearchMatches({
             <li key={hit.slug}>
               <Link href={`/product/${hit.slug}`} prefetch className="flex items-center gap-3 px-3 py-2" onClick={onPick}>
                 <span className="relative size-12 shrink-0 overflow-hidden bg-espresso/5">
-                  {hit.imageUrl ? <Image src={hit.imageUrl} alt="" fill className="object-cover" sizes="48px" /> : null}
+                  {hit.imageUrl ? <Image src={hit.imageUrl} alt={hit.name} fill className="object-cover" sizes="48px" /> : null}
                 </span>
                 <span>
                   <span className="block text-sm font-medium">{hit.name}</span>

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { CartHydrate, CartLive, EMPTY_CART } from "@/components/cart/cart-live";
+import { CartLive, EMPTY_CART } from "@/components/cart/cart-live";
+import { CartLoader } from "@/components/cart/cart-loader";
 import { PublicAnnouncement } from "@/components/layout/public-announcement";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
@@ -8,8 +9,6 @@ import { SiteChrome } from "@/components/layout/site-chrome";
 import { TrustAndPay } from "@/components/layout/trust-and-pay";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
 import { BrandGrid } from "@/components/brand/brand-grid";
-import { getAuthContext } from "@/lib/auth/session";
-import { resolveCart } from "@/lib/cart/store";
 import { discountedVariantOffers, primaryImage, sellingVariant } from "@/lib/catalog/helpers";
 import { getDiscountedProducts, getStorefrontNav, getStoreSettings } from "@/lib/catalog/queries";
 
@@ -41,14 +40,7 @@ function salePopupProducts(products: Awaited<ReturnType<typeof getDiscountedProd
 }
 
 async function ChromeHeader() {
-  const [settings, session, nav] = await Promise.all([
-    getStoreSettings(),
-    Promise.all([resolveCart(), getAuthContext()]).catch(() => null),
-    getStorefrontNav(),
-  ]);
-  const cartCount = session?.[0].itemCount ?? 0;
-  const signedIn = Boolean(session?.[1].user);
-  const isAdmin = session?.[1].role === "admin" || session?.[1].role === "super_admin";
+  const [settings, nav] = await Promise.all([getStoreSettings(), getStorefrontNav()]);
 
   return (
     <>
@@ -58,7 +50,7 @@ async function ChromeHeader() {
         message={settings.deliveryPromise}
         announcement={settings.announcement}
       />
-      <Header cartCount={cartCount} signedIn={signedIn} isAdmin={isAdmin} showSale={nav.showSale} showGifts={nav.showGifts} stockedSlugs={nav.stockedSlugs} />
+      <Header cartCount={0} signedIn={false} isAdmin={false} showSale={nav.showSale} showGifts={nav.showGifts} stockedSlugs={nav.stockedSlugs} />
     </>
   );
 }
@@ -85,11 +77,6 @@ async function ChromeExtras() {
   );
 }
 
-async function CartSeed() {
-  const cart = await resolveCart().catch(() => EMPTY_CART);
-  return <CartHydrate cart={cart} />;
-}
-
 export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <CartLive initial={EMPTY_CART}>
@@ -107,9 +94,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       >
         {children}
       </SiteChrome>
-      <Suspense fallback={null}>
-        <CartSeed />
-      </Suspense>
+      <CartLoader />
     </CartLive>
   );
 }

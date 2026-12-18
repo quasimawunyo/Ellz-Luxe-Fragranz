@@ -5,6 +5,8 @@ import { HOUSE_BRANDS } from "@/lib/catalog/brands";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
+export const revalidate = 300;
+
 export const metadata = pageMetadata({
   title: "Perfume brands in Ghana",
   description: PAGE_DESCRIPTIONS.brands,
@@ -23,7 +25,7 @@ export default function BrandsPage() {
               {brand.logo ? (
                 <Image
                   src={brand.logo}
-                  alt=""
+                  alt={brand.name}
                   width={180}
                   height={72}
                   unoptimized

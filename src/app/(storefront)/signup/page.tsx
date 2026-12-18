@@ -7,6 +7,8 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = pageMetadata({
   title: "Create account",
   description: PAGE_DESCRIPTIONS.signup,

@@ -1,18 +1,18 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { DEMO_CATEGORIES, DEMO_COLLECTIONS, DEMO_FAQS, DEMO_PRODUCTS, DEMO_SETTINGS } from "@/lib/catalog/seed";
-import { filterProducts, homepageNewArrivals, isDiscounted, paginate, relatedProducts, shopFacets, stockedCategories, stockedCollections } from "@/lib/catalog/helpers";
+import { filterProducts, homepageNewArrivals, isDiscounted, paginate, relatedProducts, stockedCollections } from "@/lib/catalog/helpers";
 import type { CatalogProduct, StoreSettings } from "@/lib/catalog/types";
 import { readJsonCookie, writeJsonCookie } from "@/lib/cookies/json-cookie";
 import { isSupabaseConfigured } from "@/lib/env";
-import { createUserSupabase } from "@/lib/supabase/server";
+import { createPublicSupabase } from "@/lib/supabase/public";
 import { createServiceClient } from "@/lib/supabase/admin";
+import { browseShop } from "@/lib/catalog/shop-browse";
 import { averageRating } from "@/lib/reviews/text";
 import { omitPaySecrets, omitWholesaleCost } from "@/lib/catalog/public-catalog";
 import { HERO_DEFAULTS, safeHeroImage } from "@/lib/home-hero";
 import { deliveryFeesFromSetting } from "@/lib/delivery/fees";
 import { AUTHENTICITY_NOTE, DELIVERY_PROMISE, SCENT_FAMILIES, scentSlug, sharedDeliveryText } from "@/lib/shop-copy";
-import { shopFilterSchema, type ShopFilters } from "@/lib/validations";
 
 const STOCK_COOKIE = "elf_stock";
 
@@ -71,7 +71,7 @@ function settingText(value: unknown, fallback: string) {
   return text || fallback;
 }
 
-async function readStoreSettings(supabase: NonNullable<Awaited<ReturnType<typeof createUserSupabase>>> | NonNullable<ReturnType<typeof createServiceClient>>): Promise<StoreSettings> {
+async function readStoreSettings(supabase: NonNullable<ReturnType<typeof createPublicSupabase>> | NonNullable<ReturnType<typeof createServiceClient>>): Promise<StoreSettings> {
   const [{ data }, privatePay] = await Promise.all([
     supabase.from("store_settings").select("key, value"),
     readPrivatePaySettings(),
@@ -144,7 +144,7 @@ async function loadStoreSettings(): Promise<StoreSettings> {
   if (!isSupabaseConfigured()) return DEMO_SETTINGS;
   const cached = await cachedStoreSettings();
   if (cached) return cached;
-  const supabase = await createUserSupabase();
+  const supabase = createPublicSupabase();
   if (!supabase) return DEMO_SETTINGS;
   return readStoreSettings(supabase);
 }
@@ -158,9 +158,28 @@ export async function getStoreSettings(): Promise<StoreSettings> {
   return omitPaySecrets(await loadStoreSettings());
 }
 
+const cachedFaqs = unstable_cache(
+  async () => {
+    const supabase = createServiceClient() ?? createPublicSupabase();
+    if (!supabase) return null;
+    const { data } = await supabase.from("faq_items").select("*").order("position");
+    if (!data?.length) return null;
+    return data.map((row) => ({
+      id: row.id,
+      question: row.question,
+      answer: row.answer,
+      requiresOwnerReview: row.requires_owner_review,
+    }));
+  },
+  ["elf-faqs"],
+  STOREFRONT_CACHE,
+);
+
 export async function getFaqs() {
   if (!isSupabaseConfigured()) return DEMO_FAQS;
-  const supabase = await createUserSupabase();
+  const cached = await cachedFaqs();
+  if (cached) return cached;
+  const supabase = createPublicSupabase();
   if (!supabase) return DEMO_FAQS;
   const { data } = await supabase.from("faq_items").select("*").order("position");
   if (!data?.length) return DEMO_FAQS;
@@ -194,7 +213,7 @@ export async function getCollections() {
   if (!isSupabaseConfigured()) return DEMO_COLLECTIONS;
   const cached = await cachedCollections();
   if (cached) return cached;
-  const supabase = await createUserSupabase();
+  const supabase = createPublicSupabase();
   if (!supabase) return DEMO_COLLECTIONS;
   const { data } = await supabase.from("collections").select("*").order("name");
   if (!data?.length) return DEMO_COLLECTIONS;
@@ -223,7 +242,7 @@ export async function getCategories() {
   if (!isSupabaseConfigured()) return DEMO_CATEGORIES;
   const cached = await cachedCategories();
   if (cached) return cached;
-  const supabase = await createUserSupabase();
+  const supabase = createPublicSupabase();
   if (!supabase) return DEMO_CATEGORIES;
   const { data } = await supabase.from("categories").select("*").order("name");
   if (!data?.length) return DEMO_CATEGORIES;
@@ -344,7 +363,7 @@ const loadAllProducts = cache(async (): Promise<CatalogProduct[]> => {
   }
   const cached = await cachedCatalog();
   if (cached) return cached;
-  const supabase = await createUserSupabase();
+  const supabase = createPublicSupabase();
   if (!supabase) {
     const overlay = await demoStockOverlay();
     return withCategoryNames(applyStock(DEMO_PRODUCTS, overlay), DEMO_CATEGORIES);
@@ -396,58 +415,23 @@ export async function getRelated(product: CatalogProduct) {
   return relatedProducts(product, await getPublishedProducts());
 }
 
-function oneParam(value: string | string[] | undefined) {
-  const text = (Array.isArray(value) ? value[0] : value)?.trim();
-  return text || undefined;
-}
-
 export async function queryShop(raw: Record<string, string | string[] | undefined>) {
-  const audience = oneParam(raw.for);
-  const parsed = shopFilterSchema.safeParse({
-    q: oneParam(raw.q),
-    collection: oneParam(raw.collection),
-    category: oneParam(raw.category),
-    brand: oneParam(raw.brand),
-    for: audience === "him" || audience === "her" || audience === "unisex" ? audience : undefined,
-    scent: oneParam(raw.scent),
-    size: oneParam(raw.size),
-    min: oneParam(raw.min),
-    max: oneParam(raw.max),
-    sort: oneParam(raw.sort),
-    arrival: oneParam(raw.arrival),
-    page: oneParam(raw.page),
-  });
-  const filters: ShopFilters = parsed.success
-    ? parsed.data
-    : { sort: "featured", page: 1 };
-
   const [collections, products, categories, settings] = await Promise.all([
     getCollections(),
     getPublishedProducts(),
     getCategories(),
     getStoreSettings(),
   ]);
-  const collection = collections.find(
-    (item) => item.slug === filters.collection || item.id === filters.collection,
-  );
-  const scoped = { ...filters, collection: collection?.id ?? filters.collection };
-  const priced = {
-    ...scoped,
-    min: filters.min != null ? filters.min * 100 : undefined,
-    max: filters.max != null ? filters.max * 100 : undefined,
-  };
-  const browse = filterProducts(products, { ...priced, q: undefined });
-  const filtered = filters.q ? filterProducts(products, priced) : browse;
-  const families = settings.scentFamilies.map((name) => ({ slug: scentSlug(name), name }));
+  const result = browseShop(raw, { collections, products, categories, settings });
+  const filtered = result.filters.q ? filterProducts(products, {
+    ...result.filters,
+    collection: result.collections.find((item) => item.slug === result.filters.collection || item.id === result.filters.collection)?.id ?? result.filters.collection,
+    min: result.filters.min != null ? result.filters.min * 100 : undefined,
+    max: result.filters.max != null ? result.filters.max * 100 : undefined,
+  }) : result.browse;
   return {
-    filters,
-    facets: shopFacets(products, priced, families),
-    families,
-    saleRunning: products.some(isDiscounted),
-    collections: stockedCollections(collections, products),
-    categories: stockedCategories(categories, products),
-    browse,
-    ...paginate(filtered, filters.page),
+    ...result,
+    ...paginate(filtered, result.filters.page),
   };
 }
 

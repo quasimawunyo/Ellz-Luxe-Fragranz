@@ -27,7 +27,7 @@ export function SiteChrome({
         Skip to content
       </a>
       {header}
-      <main id="main" className="flex-1 pb-16 lg:pb-0">
+      <main id="main" className="flex-1 pb-40 lg:pb-0">
         {children}
       </main>
       {extras}

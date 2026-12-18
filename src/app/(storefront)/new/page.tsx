@@ -7,6 +7,8 @@ import { homepageNewArrivals, isDiscounted } from "@/lib/catalog/helpers";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
+export const revalidate = 300;
+
 export const metadata = pageMetadata({
   title: "New arrivals in Accra",
   description: PAGE_DESCRIPTIONS.new,

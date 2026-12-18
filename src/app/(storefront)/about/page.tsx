@@ -9,6 +9,8 @@ import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 import { customerHours } from "@/lib/shop-copy";
 import { whatsappHref } from "@/lib/whatsapp";
 
+export const revalidate = 300;
+
 export const metadata = pageMetadata({
   title: "About the shop in Accra",
   description: PAGE_DESCRIPTIONS.about,
@@ -25,7 +27,7 @@ export default async function AboutPage() {
       <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-[1.75rem] bg-espresso/5">
         <Image
           src="/images/story.jpg"
-          alt="Perfume bottles"
+          alt="Perfume bottles on display at EllzLuxe Fragranz"
           fill
           sizes="(min-width: 768px) 48rem, 100vw"
           className="object-cover"

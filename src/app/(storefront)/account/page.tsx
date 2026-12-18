@@ -8,6 +8,8 @@ import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = pageMetadata({ title: "Account", description: PAGE_DESCRIPTIONS.account, path: "/account", index: false });
 
 export default async function AccountPage() {

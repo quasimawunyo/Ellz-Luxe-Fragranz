@@ -1,18 +1,15 @@
-import { headers } from "next/headers";
 import Link from "next/link";
 import { env } from "@/lib/env";
 import { breadcrumbJsonLd } from "@/lib/seo-schema";
 
-export async function Breadcrumbs({
+export function Breadcrumbs({
   items,
 }: {
   items: { href?: string; label: string }[];
 }) {
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <>
       <script
-        nonce={nonce}
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(env.siteUrl, items)).replace(/</g, "\\u003c") }}
       />

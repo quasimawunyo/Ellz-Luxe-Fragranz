@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { rateLimit, visitorIp } from "@/lib/rate-limit";
+import { trackOrderSchema } from "@/lib/validations";
 import { getOrderById, getOrderByNumber } from "@/lib/orders/store";
 import { browserPlacedThisOrder } from "@/lib/orders/placed-cookie";
 import { customerFulfilmentLine, customerPaymentLine, orderLookupMatches } from "@/lib/orders/lookup";
@@ -40,8 +41,12 @@ function publicTrack(order: StoreOrder): TrackedOrder {
 }
 
 export async function trackOrderAction(_prev: TrackLookupState, formData: FormData): Promise<TrackLookupState> {
-  const orderNumber = String(formData.get("orderNumber") ?? "");
-  const phone = String(formData.get("phone") ?? "");
+  const parsed = trackOrderSchema.safeParse({
+    orderNumber: formData.get("orderNumber"),
+    phone: formData.get("phone"),
+  });
+  if (!parsed.success) return { error: LOOKUP_MISS };
+  const { orderNumber, phone } = parsed.data;
 
   const hdrs = await headers();
   const ip = visitorIp(hdrs);

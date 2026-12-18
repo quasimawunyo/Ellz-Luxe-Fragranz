@@ -6,6 +6,8 @@ import { getCollections, getPublishedProducts } from "@/lib/catalog/queries";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
+export const revalidate = 300;
+
 export const metadata = pageMetadata({
   title: "Collections in Accra",
   description: PAGE_DESCRIPTIONS.collections,

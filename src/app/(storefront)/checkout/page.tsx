@@ -10,6 +10,8 @@ import { quoteDelivery } from "@/lib/delivery/fees";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = pageMetadata({
   title: "Checkout in Ghana",
   description: PAGE_DESCRIPTIONS.checkout,

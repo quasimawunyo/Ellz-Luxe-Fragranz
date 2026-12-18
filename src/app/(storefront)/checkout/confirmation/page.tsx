@@ -18,6 +18,8 @@ import { formatMoney } from "@/lib/money";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = pageMetadata({
   title: "Order confirmation",
   description: PAGE_DESCRIPTIONS.confirmation,

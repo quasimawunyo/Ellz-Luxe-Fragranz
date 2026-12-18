@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { env, isSupabaseConfigured } from "@/lib/env";
-import { contentSecurityPolicy } from "@/lib/security/csp";
+import { isPrivatePath, publicContentSecurityPolicy } from "@/lib/security/csp";
 import { canonicalRedirect } from "@/lib/site-url";
 
 function sessionNeedsRefresh(request: NextRequest) {
@@ -23,13 +23,36 @@ function sessionNeedsRefresh(request: NextRequest) {
   }
 }
 
-function withCsp(request: NextRequest, nonce: string) {
+function isCatalogPath(pathname: string) {
+  return (
+    pathname === "/shop" ||
+    pathname.startsWith("/shop/") ||
+    pathname.startsWith("/product/") ||
+    pathname === "/collections" ||
+    pathname.startsWith("/collections/") ||
+    pathname === "/brands" ||
+    pathname.startsWith("/brands/") ||
+    pathname.startsWith("/legal/")
+  );
+}
+
+function applyCache(response: NextResponse, pathname: string) {
+  if (isPrivatePath(pathname) || response.cookies.getAll().length > 0) {
+    response.headers.set("Cache-Control", "private, no-store");
+    return;
+  }
+  if (isCatalogPath(pathname)) {
+    response.headers.set("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  }
+}
+
+function withCsp(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
-  const csp = contentSecurityPolicy(nonce);
-  requestHeaders.set("x-nonce", nonce);
+  const csp = publicContentSecurityPolicy();
   requestHeaders.set("Content-Security-Policy", csp);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
+  applyCache(response, request.nextUrl.pathname);
   return response;
 }
 
@@ -40,8 +63,7 @@ export async function proxy(request: NextRequest) {
   );
   if (redirectTo) return NextResponse.redirect(redirectTo, 308);
 
-  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  let response = withCsp(request, nonce);
+  let response = withCsp(request);
   const { pathname } = request.nextUrl;
   const isProtected = pathname.startsWith("/account") || pathname.startsWith("/admin");
 
@@ -65,8 +87,9 @@ export async function proxy(request: NextRequest) {
       },
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = withCsp(request, nonce);
+        response = withCsp(request);
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        applyCache(response, pathname);
       },
     },
   });

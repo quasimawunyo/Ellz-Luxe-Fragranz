@@ -36,7 +36,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
               }`}
               aria-label={`Show image ${image.position + 1}`}
             >
-              <Image src={image.url} alt="" aria-hidden fill sizes="64px" className="object-cover" />
+              <Image src={image.url} alt={image.alt || name} fill sizes="64px" className="object-cover" />
             </button>
           ))}
         </div>

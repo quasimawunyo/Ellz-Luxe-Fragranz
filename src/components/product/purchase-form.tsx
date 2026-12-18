@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAddToCart } from "@/components/cart/use-add-to-cart";
 import { AddToCartButton } from "@/components/product/add-to-cart-button";
 import { QuantitySelector } from "@/components/product/quantity-selector";
@@ -40,8 +40,11 @@ export function PurchaseForm({
   shopPhone?: string;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const formRef = useRef<HTMLFormElement>(null);
-  const [currentId, setCurrentId] = useState(selectedId);
+  const requested = Number(searchParams.get("size"));
+  const requestedId = variants.find((item) => item.sizeMl === requested)?.id;
+  const [currentId, setCurrentId] = useState(requestedId ?? selectedId);
   const [areaQuote, setAreaQuote] = useState<DeliveryQuote | null>(null);
   const [place, setPlace] = useState({ region: "Greater Accra", area: "" });
   const selected = variants.find((variant) => variant.id === currentId) ?? variants[0];

@@ -20,6 +20,21 @@ export const newsletterSchema = z.object({
   email: z.email("Enter a valid email address."),
 });
 
+export const trackOrderSchema = z.object({
+  orderNumber: z
+    .string()
+    .trim()
+    .min(4, "Enter your order number.")
+    .max(40, "Enter your order number.")
+    .regex(/^[A-Za-z0-9-]+$/, "Enter your order number."),
+  phone: z
+    .string()
+    .trim()
+    .min(9, "Enter a valid phone number.")
+    .max(20, "Enter a valid phone number.")
+    .regex(/^[0-9+\s-]+$/, "Enter a valid phone number."),
+});
+
 export const waitlistSchema = z.object({
   productId: z.string().min(1, "Choose a perfume."),
   email: z.email("Enter a valid email address."),
