@@ -8,7 +8,7 @@ import { getVariantById, getStoreSettings } from "@/lib/catalog/queries";
 import { bottleSizeLabel } from "@/lib/catalog/helpers";
 import { lineTotalMinor } from "@/lib/money";
 import { assertPurchasableQuantity } from "@/lib/inventory";
-import { assertAvailableQuantity, isSoldOut, maxPurchasable } from "@/lib/stock";
+import { assertAvailableQuantity, CART_QUANTITY_CAP, isSoldOut, maxPurchasable } from "@/lib/stock";
 
 const CART_ITEMS_COOKIE = "elf_cart";
 const CART_ID_COOKIE = "elf_cart_id";
@@ -36,6 +36,14 @@ function cartIdCookieOptions() {
   };
 }
 
+function cleanCartItems(items: CartItem[]): CartItem[] {
+  return items.flatMap((item) => {
+    const quantity = Number(item.quantity);
+    if (!item.variantId || !Number.isInteger(quantity) || quantity < 1) return [];
+    return [{ variantId: item.variantId, quantity: Math.min(quantity, CART_QUANTITY_CAP) }];
+  });
+}
+
 export async function getCartItems(): Promise<CartItem[]> {
   if (isSupabaseAdminConfigured()) {
     const admin = createServiceClient();
@@ -46,11 +54,11 @@ export async function getCartItems(): Promise<CartItem[]> {
         .select("variant_id, quantity")
         .eq("cart_id", cartId);
       if (data) {
-        return data.map((row) => ({ variantId: row.variant_id, quantity: row.quantity }));
+        return cleanCartItems(data.map((row) => ({ variantId: row.variant_id, quantity: row.quantity })));
       }
     }
   }
-  return (await readCookieCart()).items;
+  return cleanCartItems((await readCookieCart()).items);
 }
 
 type VariantRow = {

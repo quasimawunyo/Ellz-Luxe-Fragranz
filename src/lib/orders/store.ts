@@ -1,7 +1,7 @@
 import { createServiceClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured } from "@/lib/env";
 import { readJsonCookie, writeJsonCookie } from "@/lib/cookies/json-cookie";
-import { decrementStock } from "@/lib/inventory";
+import { assertPurchasableQuantity, decrementStock } from "@/lib/inventory";
 import { getVariantById, setDemoStock } from "@/lib/catalog/queries";
 import { stockLimitMessage } from "@/lib/stock";
 import { resolveCart, clearCart } from "@/lib/cart/store";
@@ -135,6 +135,7 @@ export async function createPendingOrder(input: CheckoutInput, userId: string | 
   for (const line of cart.lines) {
     const live = await getVariantById(line.variantId);
     if (!live || live.variant.visible === false) throw new Error("A cart item is no longer available.");
+    assertPurchasableQuantity(line.quantity);
     const unitMinor = live.variant.priceMinor;
     const priced = unitPriceProblem(unitMinor);
     if (priced) throw new Error(priced);

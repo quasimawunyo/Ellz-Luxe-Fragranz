@@ -12,12 +12,12 @@ export const DELIVERY_ZONE_FEES: DeliveryZoneFee[] = [
 ];
 
 export function zoneFeeLabel(feeCedis: DeliveryZoneFee["feeCedis"]) {
-  if (typeof feeCedis !== "number") return "[fee]";
+  if (typeof feeCedis !== "number") return "Contact us for details";
   return formatMoney(Math.round(feeCedis * 100));
 }
 
 export function deliveryFromLabel() {
   const amounts = DELIVERY_ZONE_FEES.flatMap((zone) => (typeof zone.feeCedis === "number" ? [zone.feeCedis] : []));
-  if (!amounts.length) return "from GH₵[X]";
+  if (!amounts.length) return "Contact us for details";
   return `from ${formatMoney(Math.round(Math.min(...amounts) * 100))}`;
 }

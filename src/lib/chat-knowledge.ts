@@ -6,7 +6,7 @@ import type { CatalogProduct } from "@/lib/catalog/types";
 import { shopShelves } from "@/lib/chat-shelves";
 import { heroSubline, topVisibleBrands, visibleHeadline } from "@/lib/home-hero";
 import { formatMoney } from "@/lib/money";
-import { forLabel } from "@/lib/shop-copy";
+import { customerHours, forLabel } from "@/lib/shop-copy";
 import { isSoldOut } from "@/lib/stock";
 import { safeHttpsUrl, safeSnapchatHandle } from "@/lib/security/urls";
 import { formatGhanaPhone, whatsappHref } from "@/lib/whatsapp";
@@ -84,7 +84,7 @@ export async function loadChatKnowledge(): Promise<string> {
       phone: formatGhanaPhone(phone),
       whatsapp: whatsappHref(phone),
       email,
-      openingHours: settings.openingHours.trim() || "Not listed on the shop.",
+      openingHours: customerHours(settings.openingHours) || "Not listed on the shop.",
       about: settings.aboutStory.trim() || undefined,
       announcement: settings.announcement.trim() || undefined,
       instagram: safeHttpsUrl(settings.instagramUrl) || undefined,

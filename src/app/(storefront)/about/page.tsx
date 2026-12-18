@@ -6,6 +6,7 @@ import { getStoreSettings } from "@/lib/catalog/queries";
 import { cn } from "@/lib/utils";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_DESCRIPTIONS } from "@/lib/seo-copy";
+import { customerHours } from "@/lib/shop-copy";
 import { whatsappHref } from "@/lib/whatsapp";
 
 export const metadata = pageMetadata({
@@ -32,10 +33,10 @@ export default async function AboutPage() {
       </div>
       <div className="mt-10">
         {settings.aboutStory ? <p>{settings.aboutStory}</p> : null}
-        {settings.openingHours ? (
+        {customerHours(settings.openingHours) ? (
           <section className="mt-8">
             <h2 className="font-serif text-2xl">Opening hours</h2>
-            <p className="mt-3 whitespace-pre-line">{settings.openingHours}</p>
+            <p className="mt-3 whitespace-pre-line">{customerHours(settings.openingHours)}</p>
           </section>
         ) : null}
         {settings.location ? (

@@ -198,6 +198,35 @@ describe("createPendingOrder", () => {
     expect(tables.orders.some((row) => row.order_status === "cancelled")).toBe(false);
   });
 
+  it("refuses a cart quantity above 6", async () => {
+    const { resolveCart } = await import("@/lib/cart/store");
+    vi.mocked(resolveCart).mockResolvedValueOnce({
+      lines: [
+        {
+          variantId: "var-1",
+          quantity: 7,
+          sku: "YARA-50",
+          label: "50 ml",
+          productId: "prod-1",
+          productName: "Yara",
+          productSlug: "yara",
+          imageUrl: "",
+          imageAlt: "",
+          unitMinor: 48000,
+          lineMinor: 336000,
+          stock: 4,
+          available: 4,
+          maxQuantity: 4,
+        },
+      ],
+      subtotalMinor: 336000,
+      currencyCode: "GHS",
+      itemCount: 7,
+    });
+    await expect(createPendingOrder(checkout, null)).rejects.toThrow(/up to 6/);
+    expect(tables.payments).toHaveLength(0);
+  });
+
   it("refuses a database price under GH₵50", async () => {
     const { getVariantById } = await import("@/lib/catalog/queries");
     vi.mocked(getVariantById).mockResolvedValueOnce({

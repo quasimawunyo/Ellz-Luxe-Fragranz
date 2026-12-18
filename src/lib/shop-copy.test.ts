@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { deliveryQuoteMessage } from "@/lib/shop-copy";
+import { customerHours, deliveryQuoteMessage } from "@/lib/shop-copy";
 import { whatsappHref } from "@/lib/whatsapp";
 import { averageRating, reviewDisplayName, reviewTextProblem } from "@/lib/reviews/text";
+
+describe("opening hours", () => {
+  it("hides a bracketed hours placeholder", () => {
+    expect(customerHours("[HOURS - Quasi to fill]")).toBe("");
+    expect(customerHours("")).toBe("");
+    expect(customerHours("  9 to 6  ")).toBe("9 to 6");
+  });
+});
 
 describe("delivery quote", () => {
   it("names the bottle and size and does not name a fee", () => {

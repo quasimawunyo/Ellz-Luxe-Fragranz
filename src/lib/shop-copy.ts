@@ -13,9 +13,13 @@ export function sharedDeliveryText(text: string) {
   return PREVIOUS_DELIVERY_WINDOWS.reduce((next, previous) => next.replaceAll(previous, DELIVERY_WINDOW), text);
 }
 
-export const OPENING_HOURS_PLACEHOLDER = "[HOURS - Quasi to fill]";
-
 export const SHOP_MAPS_URL = "https://www.google.com/maps/search/?api=1&query=PLACEHOLDER";
+
+export function customerHours(hours?: string) {
+  const text = hours?.trim() ?? "";
+  if (!text || /\[[^\]]+\]/.test(text)) return "";
+  return text;
+}
 
 export function brandBesideName(brand: string, name: string) {
   const house = brand.trim();

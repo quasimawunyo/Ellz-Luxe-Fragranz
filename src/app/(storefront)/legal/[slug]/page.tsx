@@ -71,42 +71,34 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
   );
 }
 
-function Draft({ children }: { children: string }) {
-  return <p className="mt-3 text-sm text-taupe">{children}</p>;
-}
-
 function TermsDraft() {
   return (
     <div className="mt-10 space-y-10">
       <section>
         <h2 className="font-serif text-2xl">Pricing errors</h2>
-        <Draft>[DRAFT - Quasi to review]</Draft>
         <p className="mt-3 leading-8">
           If a bottle is listed at a price that is obviously wrong, we may cancel the order and refund the full amount, even after payment has been taken.
         </p>
       </section>
       <section>
         <h2 className="font-serif text-2xl">Cancellations</h2>
-        <Draft>[DRAFT - Quasi to review]</Draft>
         <p className="mt-3 leading-8">
           You can ask us to cancel an order on WhatsApp or by email before it is sent. We can also cancel an order, including one placed at a wrong price, and we will tell you when we do.
         </p>
       </section>
       <section>
         <h2 className="font-serif text-2xl">Refunds</h2>
-        <Draft>[DRAFT - Quasi to review]</Draft>
         <p className="mt-3 leading-8">
-          A refund is paid back to the same mobile money wallet or card used to pay, within [X] working days.
+          A refund is paid back to the same mobile money wallet or card used to pay. Contact us for details.
         </p>
       </section>
       <section>
         <h2 className="font-serif text-2xl">Business details</h2>
-        <Draft>[DRAFT - Quasi to review]</Draft>
         <p className="mt-3 leading-8">
-          Legal name [LEGAL BUSINESS NAME]. Ells Luxe Annex, Pantang, Accra, Ghana. WhatsApp 0593634512. Email info@ellzluxefragranz.com.
+          Ells Luxe Annex, Pantang, Accra, Ghana. WhatsApp 0593634512. Email info@ellzluxefragranz.com.
         </p>
       </section>
-      <p className="leading-8">Last updated: 17 December 2026. [DRAFT - Quasi to review]</p>
+      <p className="leading-8">Last updated: 17 December 2026.</p>
     </div>
   );
 }
@@ -116,21 +108,18 @@ function PrivacyDraft() {
     <div className="mt-10 space-y-10">
       <section>
         <h2 className="font-serif text-2xl">Who handles customer data</h2>
-        <Draft>[DRAFT - Quasi to review]</Draft>
         <p className="mt-3 leading-8">
           Moolre takes the payment. Vercel hosts the website. Supabase stores the shop database and customer accounts. The Ask us assistant keeps the conversation in your browser until you leave or refresh the page. The message is sent to Groq to write a reply and is not saved in the shop database.
         </p>
       </section>
       <section>
         <h2 className="font-serif text-2xl">What we collect and why</h2>
-        <Draft>[DRAFT - Quasi to review]</Draft>
         <p className="mt-3 leading-8">
-          We collect your name, email, phone, delivery area, and order so we can take payment, pack the bottle, and reply to you. We keep it for [X] months.
+          We collect your name, email, phone, delivery area, and order so we can take payment, pack the bottle, and reply to you. Contact us for details on how long we keep it.
         </p>
       </section>
       <section>
         <h2 className="font-serif text-2xl">Cookies and browser storage</h2>
-        <Draft>[DRAFT - Quasi to review]</Draft>
         <ul className="mt-3 list-disc space-y-2 pl-5 leading-8">
           <li>elf_cart and elf_cart_id remember the bottles in your cart.</li>
           <li>elf_coupon remembers a coupon code during checkout.</li>
@@ -143,13 +132,11 @@ function PrivacyDraft() {
       </section>
       <section>
         <h2 className="font-serif text-2xl">Your rights</h2>
-        <Draft>[DRAFT - Quasi to review]</Draft>
         <p className="mt-3 leading-8">
-          Under Ghana&apos;s Data Protection Act, 2012 (Act 843), you can ask to see, correct, or delete the personal data we hold about you. Email info@ellzluxefragranz.com or WhatsApp 0593634512. This page is a draft for the shop owner to review. It is not final legal advice.
+          Under Ghana&apos;s Data Protection Act, 2012 (Act 843), you can ask to see, correct, or delete the personal data we hold about you. Email info@ellzluxefragranz.com or WhatsApp 0593634512. This page is not final legal advice.
         </p>
       </section>
-      <p className="leading-8">Data Protection Commission registration: [DPC REG NO.]</p>
-      <p className="mt-3 leading-8">Last updated: 17 December 2026. [DRAFT - Quasi to review]</p>
+      <p className="mt-3 leading-8">Last updated: 17 December 2026.</p>
     </div>
   );
 }
@@ -157,11 +144,10 @@ function PrivacyDraft() {
 function ReturnsDraft() {
   return (
     <div className="mt-10 space-y-3 leading-8">
-      <Draft>[DRAFT - Quasi to review]</Draft>
-      <p>Tell us about a damaged or wrong item within [X] days of delivery.</p>
+      <p>Tell us about a damaged or wrong item. Contact us for details.</p>
       <p>We need a photo or an unboxing video.</p>
-      <p>Who pays return delivery: [X].</p>
-      <p>A refund is paid back to the same mobile money wallet or card, within [X] working days.</p>
+      <p>Contact us to ask who pays return delivery.</p>
+      <p>A refund is paid back to the same mobile money wallet or card. Contact us for details.</p>
     </div>
   );
 }
