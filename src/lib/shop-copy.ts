@@ -13,7 +13,13 @@ export function sharedDeliveryText(text: string) {
   return PREVIOUS_DELIVERY_WINDOWS.reduce((next, previous) => next.replaceAll(previous, DELIVERY_WINDOW), text);
 }
 
-export const SHOP_MAPS_URL = "https://www.google.com/maps/search/?api=1&query=PLACEHOLDER";
+export const SHOP_MAPS_PLACE = "Ells Luxe Annex, Pantang";
+
+export function shopMapsUrl(place = SHOP_MAPS_PLACE) {
+  const query = place.trim();
+  if (!query) return "";
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
 
 export function customerHours(hours?: string) {
   const text = hours?.trim() ?? "";

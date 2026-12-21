@@ -21,3 +21,7 @@ export function deliveryFromLabel() {
   if (!amounts.length) return "Contact us for details";
   return `from ${formatMoney(Math.round(Math.min(...amounts) * 100))}`;
 }
+
+export function deliveryFeesReady() {
+  return DELIVERY_ZONE_FEES.some((zone) => typeof zone.feeCedis === "number");
+}

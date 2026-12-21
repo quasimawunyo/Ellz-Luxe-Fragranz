@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { customerHours, deliveryQuoteMessage } from "@/lib/shop-copy";
+import { customerHours, deliveryQuoteMessage, shopMapsUrl } from "@/lib/shop-copy";
 import { whatsappHref } from "@/lib/whatsapp";
 import { averageRating, reviewDisplayName, reviewTextProblem } from "@/lib/reviews/text";
+
+describe("shop maps", () => {
+  it("searches Google Maps for the Pantang shop", () => {
+    expect(shopMapsUrl()).toBe("https://www.google.com/maps/search/?api=1&query=Ells%20Luxe%20Annex%2C%20Pantang");
+    expect(shopMapsUrl()).not.toContain("PLACEHOLDER");
+  });
+});
 
 describe("opening hours", () => {
   it("hides a bracketed hours placeholder", () => {

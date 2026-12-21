@@ -1,6 +1,7 @@
-import { DELIVERY_ZONE_FEES, deliveryFromLabel, zoneFeeLabel } from "@/lib/delivery/zones";
+import { DELIVERY_ZONE_FEES, deliveryFeesReady, deliveryFromLabel, zoneFeeLabel } from "@/lib/delivery/zones";
 
 export function DeliveryFeeTable() {
+  if (!deliveryFeesReady()) return null;
   return (
     <div className="text-sm leading-6">
       <p>Delivery estimate: {deliveryFromLabel()}.</p>
