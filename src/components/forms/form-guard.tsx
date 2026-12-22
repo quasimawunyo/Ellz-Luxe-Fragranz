@@ -19,7 +19,14 @@ export function FormGuard() {
     <>
       <input ref={opened} type="hidden" name="openedAt" defaultValue="" />
       <div aria-hidden="true" inert style={trapStyle}>
-        <input type="text" name="company_website" tabIndex={-1} autoComplete="off" defaultValue="" />
+        <input
+          type="text"
+          name="company_website"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          defaultValue=""
+        />
       </div>
     </>
   );
