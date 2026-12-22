@@ -21,10 +21,14 @@ export function contentSecurityPolicy(nonce: string) {
   return csp(`script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""} https://vercel.live`);
 }
 
-/** Cacheable pages cannot carry a per-request nonce, so scripts stay limited to this origin. */
-export function publicContentSecurityPolicy() {
+/** Cacheable pages cannot carry a per-request nonce, so inline scripts are allowed by hash. */
+export function publicContentSecurityPolicy(hashes: string[] = []) {
   const isDev = process.env.NODE_ENV === "development";
-  return csp(`script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://vercel.live`);
+  if (isDev) {
+    return csp(`script-src 'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live`);
+  }
+  const hashed = hashes.length ? ` ${hashes.join(" ")}` : "";
+  return csp(`script-src 'self'${hashed} https://vercel.live`);
 }
 
 export function isPrivatePath(pathname: string) {

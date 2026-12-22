@@ -1,8 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { env, isSupabaseConfigured } from "@/lib/env";
-import { isPrivatePath, publicContentSecurityPolicy } from "@/lib/security/csp";
+import { contentSecurityPolicy, isPrivatePath, publicContentSecurityPolicy } from "@/lib/security/csp";
+import { inlineScriptHashes } from "@/lib/security/inline-hashes";
 import { canonicalRedirect } from "@/lib/site-url";
+
+const CSP_PASS_HEADER = "x-ellz-csp-pass";
 
 function sessionNeedsRefresh(request: NextRequest) {
   const chunks = request.cookies
@@ -36,6 +39,15 @@ function isCatalogPath(pathname: string) {
   );
 }
 
+function isHtmlPageRequest(request: NextRequest) {
+  if (request.headers.get("rsc") === "1") return false;
+  const accept = request.headers.get("accept") ?? "";
+  if (accept.includes("text/x-component")) return false;
+  const last = request.nextUrl.pathname.split("/").pop() ?? "";
+  if (last.includes(".") && !last.endsWith(".html")) return false;
+  return accept.includes("text/html") || accept.includes("*/*") || accept === "";
+}
+
 function applyCache(response: NextResponse, pathname: string) {
   if (isPrivatePath(pathname) || response.cookies.getAll().length > 0) {
     response.headers.set("Cache-Control", "private, no-store");
@@ -46,13 +58,62 @@ function applyCache(response: NextResponse, pathname: string) {
   }
 }
 
-function withCsp(request: NextRequest) {
+function stripHtmlCors(response: NextResponse) {
+  response.headers.delete("access-control-allow-origin");
+  response.headers.delete("Access-Control-Allow-Origin");
+}
+
+function newNonce() {
+  return Buffer.from(crypto.randomUUID()).toString("base64");
+}
+
+function isCspPass(request: NextRequest) {
+  return request.headers.get(CSP_PASS_HEADER) === "1";
+}
+
+async function hashedHtmlResponse(request: NextRequest) {
+  const headers = new Headers();
+  headers.set("accept", "text/html");
+  headers.set(CSP_PASS_HEADER, "1");
+  const cookie = request.headers.get("cookie");
+  if (cookie) headers.set("cookie", cookie);
+  const page = await fetch(request.url, { headers, redirect: "manual" });
+  const html = await page.text();
+  const response = new NextResponse(html, { status: page.status, headers: page.headers });
+  response.headers.delete("content-encoding");
+  response.headers.delete("content-length");
+  response.headers.delete("transfer-encoding");
+  response.headers.set("Content-Security-Policy", publicContentSecurityPolicy(inlineScriptHashes(html)));
+  applyCache(response, request.nextUrl.pathname);
+  stripHtmlCors(response);
+  return response;
+}
+
+async function policyFor(request: NextRequest) {
+  if (isPrivatePath(request.nextUrl.pathname)) return contentSecurityPolicy(newNonce());
+  return publicContentSecurityPolicy();
+}
+
+async function withCsp(request: NextRequest) {
+  if (!isCspPass(request) && isHtmlPageRequest(request) && process.env.NODE_ENV !== "development") {
+    try {
+      return await hashedHtmlResponse(request);
+    } catch {
+      // Fall through to the normal page response if the hash pass cannot run.
+    }
+  }
+
   const requestHeaders = new Headers(request.headers);
-  const csp = publicContentSecurityPolicy();
+  const csp = await policyFor(request);
   requestHeaders.set("Content-Security-Policy", csp);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
-  applyCache(response, request.nextUrl.pathname);
+  if (isCspPass(request)) {
+    response.headers.set("Cache-Control", "private, no-store");
+  } else {
+    applyCache(response, request.nextUrl.pathname);
+  }
+  stripHtmlCors(response);
   return response;
 }
 
@@ -63,7 +124,7 @@ export async function proxy(request: NextRequest) {
   );
   if (redirectTo) return NextResponse.redirect(redirectTo, 308);
 
-  let response = withCsp(request);
+  let response = await withCsp(request);
   const { pathname } = request.nextUrl;
   const isProtected = pathname.startsWith("/account") || pathname.startsWith("/admin");
 
@@ -85,11 +146,12 @@ export async function proxy(request: NextRequest) {
       getAll() {
         return request.cookies.getAll();
       },
-      setAll(cookiesToSet) {
+      async setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = withCsp(request);
+        response = await withCsp(request);
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         applyCache(response, pathname);
+        stripHtmlCors(response);
       },
     },
   });
